@@ -81,9 +81,55 @@ label.flabel{display:block;font-size:13px;font-weight:700;color:var(--muted);mar
 .myseat{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0;padding:14px 16px;border-radius:16px;background:rgba(242,184,75,.13);border:1.5px solid rgba(242,184,75,.55);text-align:center}
 .myseat .big{font-size:26px;font-weight:800;color:var(--amber2);line-height:1.15}
 .myseat .sub{font-size:13px;color:var(--muted)}
-.seatbtns{display:flex;gap:6px;flex:none}
-.seatbtns button{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:17px;font-weight:800}
-.seatbtns button:disabled{opacity:.25}
+/* ---- Sơ đồ bàn tròn chỗ ngồi ---- */
+.tablewrap{position:relative;width:min(100%,440px);aspect-ratio:1/1;margin:8px auto 2px}
+.tabletop{
+  position:absolute;left:50%;top:50%;width:47%;height:47%;transform:translate(-50%,-50%);
+  border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  text-align:center;color:var(--amber2);
+  background:radial-gradient(circle at 50% 38%,#2a3568,#141c40 68%,#0d1330);
+  border:2px solid rgba(242,184,75,.5);
+  box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 0 0 6px rgba(242,184,75,.08),inset 0 0 34px rgba(0,0,0,.45);
+}
+.tabletop .tt-name{font-family:"Playfair Display",serif;font-weight:800;letter-spacing:.24em;margin-left:.24em;font-size:15px}
+.tabletop .tt-sub{font-size:12px;font-weight:700;color:var(--muted)}
+.chair{
+  position:absolute;transform:translate(-50%,-50%);width:var(--cw,72px);
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;padding:0;color:var(--ink);font-family:inherit;
+}
+button.chair{cursor:pointer}
+.chair .cnum{
+  width:calc(var(--cw,72px)*.58);height:calc(var(--cw,72px)*.58);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;flex:none;
+  font-size:calc(var(--cw,72px)*.27);font-weight:800;color:var(--amber2);
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:2px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.4);
+}
+.chair .cname{
+  max-width:100%;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1.35;
+  background:rgba(10,15,36,.78);border:1px solid var(--line);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.chair .crole{font-size:10.5px;font-weight:800;line-height:1.2}
+.chair.empty .cnum{border-style:dashed;color:var(--dim);background:rgba(10,15,36,.45);box-shadow:none}
+.chair.empty .cname{color:var(--dim);border-style:dashed}
+button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
+.chair.mine .cnum{background:linear-gradient(180deg,var(--amber2),var(--amber));color:#2a1c02;border-color:transparent;
+  box-shadow:0 0 0 3px rgba(242,184,75,.35),0 10px 24px rgba(0,0,0,.45)}
+.chair.mine .cname{background:rgba(242,184,75,.2);border-color:rgba(242,184,75,.65);color:var(--amber2)}
+.chair.sel .cnum{border-color:var(--amber);box-shadow:0 0 0 3px rgba(242,184,75,.55),0 10px 24px rgba(0,0,0,.45)}
+.chair.sel .cname{border-color:var(--amber);color:var(--amber2)}
+.chair.dead{opacity:.42}
+.chair.dead .cname{text-decoration:line-through}
+.chair .ctag{
+  position:absolute;top:-9px;right:2px;z-index:2;padding:1px 7px;border-radius:999px;
+  font-size:10px;font-weight:800;background:var(--amber);color:#2a1c02;white-space:nowrap;
+}
+.chair .cdot{position:absolute;top:1px;left:calc(50% - var(--cw,72px)*.32);width:10px;height:10px;border-radius:50%;
+  background:var(--red);border:2px solid var(--bg2);z-index:2}
+.seathint{line-height:1.55;margin:8px 0 2px}
+.seathint b{color:var(--amber2)}
 .badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(242,184,75,.18);color:var(--amber2);flex:none}
 .badge.grey{background:rgba(167,173,214,.16);color:var(--muted)}
 .badge.red{background:rgba(229,83,75,.2);color:#ffb3ae}
@@ -269,7 +315,7 @@ label.flabel{display:block;font-size:13px;font-weight:700;color:var(--muted);mar
 var SUPABASE_URL="https://lhclujbunbapajghsvgh.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoY2x1amJ1bmJhcGFqZ2hzdmdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNDA4MDUsImV4cCI6MjExMDkxNjgwNX0.qsn471uVQqevJuVemGbBakQK-iI48it7YHbhl_RPeUw";
 var MQTT_BROKERS=["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081"];
-var BUILD="masoi-4";
+var BUILD="masoi-5";
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
@@ -672,7 +718,7 @@ function connectTransport(code,isHost,onRaw){
 var C={mode:null,code:null,name:null,myId:null,transport:null,view:null,
        keyPair:null,hostKey:null,myCid:null,joinTimer:null,pingTimer:null,
        status:"",error:""};
-var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,phaseKey:"",holdRole:false,flipAnim:false,infoOpen:false,galleryOpen:false,galleryIdx:0,installOpen:false,lynchSel:null,lynchConfirm:false};
+var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,phaseKey:"",holdRole:false,flipAnim:false,infoOpen:false,galleryOpen:false,galleryIdx:0,installOpen:false,lynchSel:null,lynchConfirm:false,seatSel:null};
 
 /* ================= CHỦ PHÒNG: trạng thái thật của ván ================= */
 var G=null;
@@ -680,7 +726,7 @@ function newGame(hostName){
   var target=8;
   G={phase:"lobby",code:C.code,target:target,deck:preset(target),
      discussMin:3,
-     players:[{id:uid(),name:hostName,isHost:true,online:true,cid:"host",key:null,
+     players:[{id:uid(),name:hostName,isHost:true,online:true,cid:"host",key:null,seat:1,
                role:null,alive:true,ready:false,loverId:null,turned:false,elderLives:2}],
      night:0,taskDone:{},nd:null,
      lastGuard:null,lastSilence:null,doubleBiteNext:false,
@@ -694,12 +740,32 @@ function alivePlayers(){return G.players.filter(function(p){return p.alive;});}
 function isPack(p){return p&&(ROLES[p.role]&&ROLES[p.role].faction==="wolf"||p.turned);}
 function packAlive(){return alivePlayers().filter(isPack);}
 function hostPlayer(){return G.players.find(function(p){return p.isHost;})||G.players[0];}
-/* Số ghế = vị trí trong danh sách người chơi (1,2,3...), gán theo thứ tự
-   vào phòng. Chủ phòng đổi thứ tự trong sảnh trước khi chia bài để khớp
-   vị trí ngồi thật; từ lúc chia bài số ghế cố định cả ván, rớt mạng vào
-   lại đúng tên về đúng ghế, chơi ván mới trong cùng phòng giữ nguyên ghế. */
-function seatOf(p){return p?G.players.indexOf(p)+1:0;}
+/* Chỗ ngồi quanh bàn tròn: bàn có số ghế bằng số người chơi của ván
+   (số người chủ phòng setup; nếu vào phòng đông hơn setup thì bàn nở
+   thêm ghế cho đủ người đã vào). Ghế đánh số 1..N quanh vòng. Vào
+   phòng được xếp ghế trống đầu tiên, rồi mỗi người tự bấm ghế trống
+   đúng vị trí mình đang ngồi ngoài đời để đổi sang; chủ phòng xếp lại
+   được cho bất kỳ ai (ghế đích có người thì hai người đổi chỗ). Mỗi
+   máy tự xoay sơ đồ để ghế của chính mình luôn ở dưới cùng, người bên
+   trái/phải ngoài đời ở đúng bên trái/phải, người đối diện ở phía
+   trên. Từ lúc chia bài ghế cố định cả ván, rớt mạng vào lại đúng tên
+   về đúng ghế, chơi ván mới trong cùng phòng giữ nguyên ghế. */
+function seatCount(){return Math.max(G.target,G.players.length);}
+function seatOf(p){return p&&p.seat?p.seat:0;}
 function label(p){return p?("Số "+seatOf(p)+" · "+p.name):"?";}
+function normalizeSeats(){
+  /* Giữ mỗi người một ghế riêng trong 1..seatCount(): ghế ngoài vòng
+     (setup bị giảm) hoặc chưa có ghế thì nhận ghế trống đầu tiên. */
+  var n=seatCount(),used={};
+  G.players.forEach(function(p){
+    if(p.seat>=1&&p.seat<=n&&!used[p.seat])used[p.seat]=p.id;
+    else p.seat=null;
+  });
+  G.players.forEach(function(p){
+    if(p.seat)return;
+    for(var s=1;s<=n;s++)if(!used[s]){p.seat=s;used[s]=p.id;break;}
+  });
+}
 
 function pushViews(){
   if(!G)return;
@@ -736,7 +802,7 @@ function hostOnRaw(msg){
       if(obj.t==="ping"){return;}
       if(obj.t==="hello"){pushViews();return;}
       if(obj.t==="leave"){
-        if(G.phase==="lobby"){G.players=G.players.filter(function(x){return x.id!==p.id;});}
+        if(G.phase==="lobby"){G.players=G.players.filter(function(x){return x.id!==p.id;});normalizeSeats();}
         else p.online=false;
         pushViews();return;
       }
@@ -774,9 +840,9 @@ function handleJoin(msg){
       C.transport.send({kind:"reject",cid:msg.cid,reason:"Phòng đã đủ 18 người."});
       return;
     }
-    player={id:uid(),name:name,isHost:false,online:true,cid:msg.cid,key:null,
+    player={id:uid(),name:name,isHost:false,online:true,cid:msg.cid,key:null,seat:null,
             role:null,alive:true,ready:false,loverId:null,turned:false,elderLives:2};
-    G.players.push(player);
+    G.players.push(player);normalizeSeats();
   }
   if(msg.idPub&&!player.idPub)player.idPub=msg.idPub;
   completeJoin(player,msg.cid,msg.pub);
@@ -815,6 +881,7 @@ function hostSetTarget(n){
   if(G.phase!=="lobby")return;
   G.target=Math.max(6,Math.min(18,n));
   G.deck=preset(G.target);
+  normalizeSeats();
   pushViews();
 }
 function hostQuickPick(){if(G.phase==="lobby"){G.deck=preset(G.target);pushViews();}}
@@ -824,19 +891,31 @@ function hostDeckDelta(role,delta){
   if(v<0||v>ROLES[role].max)return;
   G.deck[role]=v;pushViews();
 }
-function hostMoveSeat(id,dir){
+function hostPlaceSeat(id,seat){
+  /* Chủ phòng xếp một người sang ghế đích trước khi chia bài: ghế đích
+     trống thì người đó chuyển sang, ghế đích có người thì hai người
+     đổi chỗ cho nhau. */
   if(G.phase!=="lobby")return;
-  var i=G.players.findIndex(function(p){return p.id===id;});
-  var j=i+dir;
-  if(i<0||j<0||j>=G.players.length)return;
-  var t=G.players[i];G.players[i]=G.players[j];G.players[j]=t;
+  var p=P(id);if(!p)return;
+  seat=parseInt(seat,10);
+  if(!(seat>=1&&seat<=seatCount())||seat===p.seat)return;
+  var occ=G.players.find(function(x){return x.seat===seat;});
+  if(occ)occ.seat=p.seat;
+  p.seat=seat;
   pushViews();
+}
+function hostMoveSeat(id,dir){
+  var p=P(id);if(!p||G.phase!=="lobby")return;
+  var n=seatCount(),seat=p.seat+dir;
+  if(seat<1)seat=n;if(seat>n)seat=1;
+  hostPlaceSeat(id,seat);
 }
 function hostKick(id){
   if(G.phase!=="lobby")return;
   var p=P(id);if(!p||p.isHost)return;
   sendToGuest(p,{t:"closed",reason:"Chủ phòng đã mời bạn ra khỏi phòng."});
   G.players=G.players.filter(function(x){return x.id!==id;});
+  normalizeSeats();
   pushViews();
 }
 function startGame(){
@@ -859,6 +938,7 @@ function playAgain(){
   G.players.forEach(function(p){p.role=null;p.alive=true;p.ready=false;p.loverId=null;p.turned=false;p.elderLives=2;});
   G.phase="lobby";G.night=0;G.winner=null;G.log=[];G.dawnInfo=null;G.voteInfo=null;G.silencedToday=null;G.notices={};G.cupidReturned=false;G.gameoverInfo=null;G.pendingLoverDeath=null;
   if(G.target!==G.players.length){/* giữ nguyên setup, chủ phòng tự chỉnh */}
+  normalizeSeats();
   pushViews();
 }
 
@@ -1201,6 +1281,15 @@ function hostSkipHunter(){
 function handleAction(pid,msg){
   var p=P(pid);if(!p)return;
   var a=msg.a;
+  if(a==="claimSeat"&&G.phase==="lobby"){
+    /* Người chơi tự chọn ghế trống đúng vị trí mình đang ngồi ngoài
+       đời. Ghế đã có người thì không chiếm được — chủ phòng mới xếp
+       lại được cho người khác. */
+    var seat=parseInt(msg.seat,10);
+    if(!(seat>=1&&seat<=seatCount()))return;
+    if(G.players.some(function(x){return x.id!==pid&&x.seat===seat;}))return;
+    p.seat=seat;pushViews();return;
+  }
   if(a==="ready"&&G.phase==="reveal"){p.ready=!!msg.ready;pushViews();return;}
   if(a==="hunterShot"&&G.phase==="day"&&G.daySub==="hunter_pick"&&G.votePending&&G.votePending.lynchedId===pid){
     var shotT=P(msg.target);
@@ -1332,7 +1421,7 @@ function handleAction(pid,msg){
 
 /* ---------- View riêng cho từng máy (không lộ vai người khác) ---------- */
 function publicPlayers(viewer){
-  return G.players.map(function(p){
+  return G.players.slice().sort(function(a,b){return a.seat-b.seat;}).map(function(p){
     /* Không lộ thân phận người chết: vai chỉ hiện khi ván kết thúc
        để lật bài mọi người. Ngoại lệ Chán đời nằm ở winner text. */
     var role=(G.phase==="gameover")?p.role:null;
@@ -1346,7 +1435,7 @@ function nightActionFor(p){
   if(tasks.length===0)return null;
   var nd=G.nd,alive=alivePlayers(),td=taskDoneOf(p);
   function opts(list,disabledFn,noteFn){
-    return list.map(function(x){
+    return list.slice().sort(function(a,b){return a.seat-b.seat;}).map(function(x){
       return{id:x.id,name:x.name,seat:seatOf(x),disabled:disabledFn?!!disabledFn(x):false,
              note:noteFn?noteFn(x)||"":""};
     });
@@ -1479,7 +1568,7 @@ function cupidInfoFor(me){
 function buildView(pid){
   var me=P(pid);
   var v={build:BUILD,phase:G.phase,code:G.code,night:G.night,
-    players:publicPlayers(me),joined:G.players.length,
+    players:publicPlayers(me),joined:G.players.length,seatCount:seatCount(),
     me:{id:me.id,name:me.name,seat:seatOf(me),isHost:me.isHost,alive:me.alive,role:me.role,
         turned:me.turned,ready:me.ready,
         loverName:me.loverId&&P(me.loverId)?label(P(me.loverId)):null,
@@ -1512,7 +1601,7 @@ function buildView(pid){
     if(G.daySub==="hunter_pick"&&G.votePending){
       v.hunterPick={amHunter:G.votePending.lynchedId===me.id,
         done:G.votePending.hunterDone,
-        options:alivePlayers().filter(function(x){return x.id!==me.id;})
+        options:alivePlayers().filter(function(x){return x.id!==me.id;}).sort(function(a,b){return a.seat-b.seat;})
           .map(function(x){return{id:x.id,name:x.name,seat:seatOf(x)};})};
     }
     v.phaseKey="day"+G.night+"-"+G.daySub;
@@ -1520,7 +1609,7 @@ function buildView(pid){
   if(G.phase==="hunter"&&G.hunterCtx){
     v.hunter={amHunter:G.hunterCtx.hunterId===me.id,
       hunterName:label(P(G.hunterCtx.hunterId)),
-      options:alivePlayers().filter(function(x){return x.id!==me.id;})
+      options:alivePlayers().filter(function(x){return x.id!==me.id;}).sort(function(a,b){return a.seat-b.seat;})
         .map(function(x){return{id:x.id,name:x.name,seat:seatOf(x)};})};
     v.phaseKey="hunter"+G.night+"-"+G.hunterCtx.after;
   }
@@ -1768,17 +1857,63 @@ function myRoleHtml(v){
 function mySeatHtml(v){
   return '<div class="myseat"><div><div class="sub">Bạn là</div>'+
     '<div class="big">Số '+v.me.seat+" · "+esc(v.me.name)+"</div>"+
-    '<div class="sub">Nhớ số ghế của mình — mọi người gọi nhau theo số cho dễ nhớ</div></div></div>';
+    '<div class="sub">Trên sơ đồ bàn tròn, ghế của bạn luôn ở dưới cùng</div></div></div>';
+}
+/* Sơ đồ bàn tròn: bàn ở giữa, ghế quanh vòng đúng số người của ván.
+   Mỗi máy tự xoay vòng để ghế của chính mình ở dưới cùng — người ngồi
+   bên trái ngoài đời hiện ở phía trái, bên phải ở phía phải, người
+   đối diện ở phía trên, nên ai cũng nhận ra ai dù chưa quen nhau.
+   Trong sảnh ghế bấm được để chọn chỗ; vào ván rồi chỉ xem. */
+function tableHtml(v,interactive){
+  var n=v.seatCount||v.players.length;
+  var bySeat={};
+  v.players.forEach(function(p){bySeat[p.seat]=p;});
+  var cw=n<=8?72:n<=12?62:n<=15?54:48;
+  var R=n<=8?37.5:n<=12?39:n<=15?40.5:41;
+  var alive=v.players.filter(function(p){return p.alive;}).length;
+  var centerSub=v.phase==="lobby"
+    ?(v.joined+"/"+n+" ghế đã có người")
+    :("Còn "+alive+" người sống");
+  var h='<div class="tablewrap" style="--cw:'+cw+'px" role="group" aria-label="Sơ đồ chỗ ngồi quanh bàn tròn, ghế của bạn ở dưới cùng">'+
+    '<div class="tabletop"><span style="line-height:0">'+icon("moon","#f2b84b",30)+"</span>"+
+    '<span class="tt-name">BÀN TRÒN</span><span class="tt-sub">'+centerSub+"</span></div>";
+  for(var seat=1;seat<=n;seat++){
+    var p=bySeat[seat];
+    var a=-(seat-v.me.seat)*2*Math.PI/n;
+    var x=(50+R*Math.sin(a)).toFixed(2),y=(50+R*Math.cos(a)).toFixed(2);
+    var cls="chair",inner="",label2="";
+    if(!p){
+      cls+=" empty";
+      inner='<span class="cnum">'+seat+'</span><span class="cname">Trống</span>';
+      label2="Ghế "+seat+" đang trống"+(interactive?" — bấm để ngồi vào ghế này":"");
+    }else{
+      var mine=p.id===v.me.id;
+      if(mine)cls+=" mine";
+      if(!p.alive)cls+=" dead";
+      if(interactive&&UI.seatSel===p.id)cls+=" sel";
+      inner=(mine?'<span class="ctag">Bạn</span>'
+              :interactive&&UI.seatSel===p.id?'<span class="ctag">Đang xếp</span>'
+              :p.isHost?'<span class="ctag">★</span>':"")+
+        (!p.online?'<span class="cdot" title="Mất mạng"></span>':"")+
+        '<span class="cnum">'+seat+'</span>'+
+        '<span class="cname">'+esc(p.name)+"</span>"+
+        (p.role&&v.phase==="gameover"
+          ?'<span class="crole" style="color:'+ROLES[p.role].color+'">'+esc(ROLES[p.role].name)+"</span>":"");
+      label2="Ghế "+seat+": "+p.name+(mine?" (bạn)":"")+(p.isHost?", chủ phòng":"")+
+        (p.alive?"":", đã chết")+(!p.online?", mất mạng":"");
+    }
+    var style='style="left:'+x+"%;top:"+y+'%"';
+    h+=interactive
+      ?'<button type="button" class="'+cls+'" '+style+' data-act="seatTap" data-arg="'+seat+'" aria-label="'+esc(label2)+'">'+inner+"</button>"
+      :'<div class="'+cls+'" '+style+' title="'+esc(label2)+'">'+inner+"</div>";
+  }
+  return h+"</div>";
 }
 function playerList(v,showReady){
-  var canReorder=v.me.isHost&&v.phase==="lobby";
-  return '<div class="plist">'+v.players.map(function(p,idx){
+  return '<div class="plist">'+v.players.map(function(p){
     return '<div class="prow'+(p.alive?"":" dead")+'">'+
       '<span class="ava seat">'+p.seat+'</span>'+
       '<span class="grow">'+esc(seatLabel(p))+(p.id===v.me.id?' <span class="muted">(bạn)</span>':"")+'</span>'+
-      (canReorder?'<span class="seatbtns">'+
-        '<button data-act="seatMove" data-arg="'+p.id+':-1" '+(idx===0?"disabled":"")+' aria-label="Đưa '+esc(seatLabel(p))+' lên ghế trên">↑</button>'+
-        '<button data-act="seatMove" data-arg="'+p.id+':1" '+(idx===v.players.length-1?"disabled":"")+' aria-label="Đưa '+esc(seatLabel(p))+' xuống ghế dưới">↓</button></span>':"")+
       (p.isHost?'<span class="badge">Chủ phòng</span>':"")+
       (!p.alive?'<span class="badge grey">Đã chết</span>':"")+
       (p.role&&v.phase==="gameover"?'<span class="badge">'+esc(ROLES[p.role].name)+'</span>':"")+
@@ -1922,11 +2057,16 @@ function renderLobby(v){
      '<p class="muted small">Bạn bè mở app, nhập tên và mã phòng ở trên để vào. QR chứa mã phòng để quét đọc mã. Đã vào: <b style="color:var(--ink)">'+v.joined+" người</b></p>"+
      '<button class="btn small" data-act="copyCode" style="margin:6px auto 0">Sao chép mã phòng</button></div>';
   h+=mySeatHtml(v);
-  h+='<div class="card"><b>Người chơi ('+v.joined+')</b>'+
-     (v.me.isHost
-       ?'<p class="muted small" style="line-height:1.55">Số ghế gán theo thứ tự vào phòng. Trước khi chia bài, bấm ↑ ↓ để xếp lại số ghế cho khớp vị trí ngồi thật quanh vòng — từ lúc chia bài số ghế cố định cả ván.</p>'
-       :'<p class="muted small" style="line-height:1.55">Số ghế gán theo thứ tự vào phòng, chủ phòng có thể xếp lại trước khi chia bài cho khớp chỗ ngồi thật. Sau khi chia bài số ghế cố định cả ván.</p>')+
-     playerList(v,false)+"</div>";
+  var selPlayer=UI.seatSel?v.players.find(function(p){return p.id===UI.seatSel;}):null;
+  h+='<div class="card"><b>Chỗ ngồi quanh bàn</b>'+
+     tableHtml(v,true)+
+     (selPlayer
+       ?'<p class="muted small center seathint">Đang xếp chỗ cho <b>'+esc(seatLabel(selPlayer))+'</b> — bấm ghế đích để chuyển sang, ghế đích có người thì hai người đổi chỗ. Bấm lại vào người đó để hủy.</p>'
+       :v.me.isHost
+         ?'<p class="muted small center seathint">Bấm <b>ghế trống</b> đúng vị trí bạn đang ngồi ngoài đời để đổi ghế của bạn. Xếp chỗ cho người khác: bấm vào người đó, rồi bấm ghế đích.</p>'
+         :'<p class="muted small center seathint">Bấm <b>ghế trống</b> đúng vị trí bạn đang ngồi ngoài đời. Ghế của bạn luôn ở dưới cùng, người bên trái/phải và đối diện hiện đúng vị trí như ngoài đời.</p>')+
+     "</div>";
+  h+='<div class="card"><b>Người chơi ('+v.joined+')</b>'+playerList(v,false)+"</div>";
   if(v.me.isHost){
     var deck=v.host.deck,total=deckTotal(deck),pack=packCount(deck);
     h+='<div class="card"><h3 style="font-size:20px">Setup ván</h3>'+
@@ -1974,7 +2114,7 @@ function renderReveal(v){
   h+=holdRoleHtml(v,true);
   h+='<div style="height:12px"></div><button class="btn '+(v.me.ready?"":"primary")+'" data-act="ready">'+
      (v.me.ready?"Đã sẵn sàng ✓ (bấm để hủy)":"Tôi đã xem vai, sẵn sàng")+"</button>";
-  h+='<div class="card"><b>Đã xem vai: '+v.readyCount+" / "+v.joined+"</b>"+playerList(v,true)+"</div>";
+  h+='<div class="card"><b>Đã xem vai: '+v.readyCount+" / "+v.joined+"</b>"+tableHtml(v,false)+playerList(v,true)+"</div>";
   if(v.me.isHost){
     h+=hostBar('<button class="btn primary" data-act="startNight">Bắt đầu đêm 1 — cả làng đi ngủ</button>');
   }else{
@@ -2086,6 +2226,7 @@ function renderNight(v){
          ?"Bạn không có chức năng đêm nay. Nhắm mắt chờ trời sáng — màn hình mọi người đều sáng như nhau."
          :"Bạn đã chết — giữ im lặng, chờ trời sáng.")+"</p></div>";
   }
+  h+='<div class="card"><b>Chỗ ngồi quanh bàn</b>'+tableHtml(v,false)+"</div>";
   $("app").innerHTML=h;
 }
 function renderDawnWait(v){
@@ -2123,7 +2264,7 @@ function renderDawn(v){
   h+=cupidBannerHtml(v);
   h+=deathsHtml(v.dawnInfo?v.dawnInfo.deaths:[]);
   h+=privateInfoHtml(v);
-  h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+playerList(v,false)+"</div>";
+  h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+tableHtml(v,false)+playerList(v,false)+"</div>";
   h+=holdRoleHtml(v);
   if(v.me.isHost){
     h+=hostBar('<button class="btn primary" data-act="dawnContinue">Bắt đầu thảo luận</button>');
@@ -2151,7 +2292,7 @@ function renderDay(v){
         '<button class="btn ghost" data-act="timer" data-arg="reset">Đặt lại '+v.timer.discussMin+" phút</button></div>";
     }
     h+="</div>";
-    h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+playerList(v,false)+"</div>";
+    h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+tableHtml(v,false)+playerList(v,false)+"</div>";
     h+=logHtml(v)+holdRoleHtml(v);
     if(v.me.isHost){
       /* Chỉ máy chủ phòng có chỗ nhập kết quả vote ngoài đời.
@@ -2191,7 +2332,7 @@ function renderDay(v){
     }else{
       h+='<div class="card center" style="padding:34px 18px"><h3 style="font-size:24px">Đã có kết quả vote</h3>'+
          '<p class="muted">Chờ chủ phòng công bố kết quả.</p></div>'+
-         '<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+playerList(v,false)+"</div>";
+         '<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+tableHtml(v,false)+playerList(v,false)+"</div>";
     }
     if(v.me.isHost){
       var hd=v.hunterPick&&v.hunterPick.done;
@@ -2211,7 +2352,7 @@ function renderDay(v){
       h+='<p style="font-weight:700;font-size:18px">Không ai bị treo cổ.</p>';
     }
     h+="</div>";
-    h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+playerList(v,false)+"</div>";
+    h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+tableHtml(v,false)+playerList(v,false)+"</div>";
     h+=logHtml(v)+holdRoleHtml(v);
     if(v.me.isHost){
       h+=hostBar('<button class="btn primary" data-act="voteContinue">Đêm tiếp theo — cả làng đi ngủ</button>');
@@ -2271,7 +2412,7 @@ function renderGameover(v){
     h+="</div>";
   }
   h+=privateInfoHtml(v);
-  h+='<div class="card"><b>Lật bài — Số ghế · Tên · Vai</b>'+playerList(v,false)+"</div>";
+  h+='<div class="card"><b>Lật bài — Số ghế · Tên · Vai</b>'+tableHtml(v,false)+playerList(v,false)+"</div>";
   h+=logHtml(v);
   if(v.me.isHost){
     h+=hostBar('<button class="btn primary" data-act="playAgain">Chơi ván mới trong phòng này</button>');
@@ -2412,7 +2553,7 @@ function render(){
   var key=v.phaseKey||v.phase;
   if(UI.phaseKey!==key){
     UI.phaseKey=key;UI.sel=[];UI.silenceSel=null;UI.wolfStepSeen=0;UI.witchSave=null;UI.witchPoison=null;UI.holdRole=false;
-    UI.lynchSel=null;UI.lynchConfirm=false;
+    UI.lynchSel=null;UI.lynchConfirm=false;UI.seatSel=null;
     if(v.action&&v.action.selected)UI.sel=v.action.selected.slice();
     if(v.action&&v.action.type==="witch"){
       UI.witchSave=v.action.selectedSave||null;
@@ -2487,6 +2628,24 @@ document.addEventListener("click",function(e){
     case "kick":hostKick(arg);break;
     case "seatMove":{
       var sp=arg.split(":");hostMoveSeat(sp[0],parseInt(sp[1],10));break;
+    }
+    case "seatTap":{
+      if(!v||v.phase!=="lobby")break;
+      var seatTapN=parseInt(arg,10);
+      var occ=v.players.find(function(p){return p.seat===seatTapN;});
+      if(v.me.isHost&&UI.seatSel){
+        var selId=UI.seatSel;UI.seatSel=null;
+        if(occ&&occ.id===selId){render();break;}
+        hostPlaceSeat(selId,seatTapN);break;
+      }
+      if(occ&&occ.id===v.me.id){toast("Đây là ghế của bạn — ghế của bạn luôn ở dưới cùng sơ đồ.");break;}
+      if(occ){
+        if(v.me.isHost){UI.seatSel=occ.id;render();}
+        else toast("Ghế "+seatTapN+" đã có "+occ.name+" ngồi. Bấm ghế trống đúng chỗ bạn đang ngồi nhé.");
+        break;
+      }
+      sendAct({a:"claimSeat",seat:seatTapN});
+      break;
     }
     case "start":startGame();break;
     case "ready":sendAct({a:"ready",ready:!v.me.ready});break;
@@ -2585,16 +2744,16 @@ setInterval(function(){
 /* Mốc kiểm chứng nội bộ: mô phỏng người chơi khác trên máy chủ phòng */
 window.__masoi={
   addFake:function(name){
-    var p={id:uid(),name:name,isHost:false,online:true,cid:null,key:null,
+    var p={id:uid(),name:name,isHost:false,online:true,cid:null,key:null,seat:null,
            role:null,alive:true,ready:false,loverId:null,turned:false,elderLives:2};
-    G.players.push(p);pushViews();return p.id;
+    G.players.push(p);normalizeSeats();pushViews();return p.id;
   },
   actAs:function(pid,msg){msg.t="act";handleAction(pid,msg);maybeEndNight();},
   state:function(){return G;},
   viewFor:function(pid){return buildView(pid);},
   host:{startGame:startGame,startNight:startNight,maybeEndNight:maybeEndNight,
         announceDawn:hostAnnounceDawn,dawnContinue:hostDawnContinue,
-        enterVoteResult:hostEnterVoteResult,announceFinal:hostAnnounceFinal,moveSeat:hostMoveSeat,
+        enterVoteResult:hostEnterVoteResult,announceFinal:hostAnnounceFinal,moveSeat:hostMoveSeat,placeSeat:hostPlaceSeat,
         voteContinue:hostVoteContinue,playAgain:playAgain,setTarget:hostSetTarget,
         deckDelta:hostDeckDelta,quickPick:hostQuickPick}
 };
