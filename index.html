@@ -169,6 +169,18 @@ label.flabel{display:block;font-size:13px;font-weight:700;color:var(--muted);mar
 .myrole .pill b{color:var(--ink);font-size:18px}
 .myrole svg{flex:none}
 .witchnotice{margin:12px 0;padding:16px;border-radius:15px;text-align:center;font-size:21px;font-weight:800;line-height:1.4;background:rgba(229,83,75,.16);border:1.5px solid rgba(229,83,75,.6);color:#ffc9c4}
+.silencenotice{margin:12px 0;padding:20px 16px;border-radius:16px;text-align:center;background:linear-gradient(180deg,rgba(179,136,235,.34),rgba(124,82,201,.26));border:2.5px solid #b388eb;color:#f1eaff;box-shadow:0 10px 30px rgba(124,82,201,.35)}
+.silencenotice .sn-title{display:flex;align-items:center;justify-content:center;gap:10px;font-size:28px;font-weight:800;line-height:1.25}
+.silencenotice .sn-sub{margin-top:7px;font-size:16px;font-weight:700;line-height:1.55;color:#e0d2ff}
+.cupidbanner{margin:12px 0;padding:16px;border-radius:16px;text-align:center;background:linear-gradient(180deg,rgba(242,139,180,.32),rgba(199,46,101,.24));border:2.5px solid #f28bb4;color:#ffeef5;box-shadow:0 10px 30px rgba(199,46,101,.32)}
+.cupidbanner .cb-title{display:flex;align-items:center;justify-content:center;gap:9px;font-size:24px;font-weight:800;line-height:1.25;letter-spacing:.02em}
+.cupidbanner .cb-line{margin-top:7px;font-size:17px;font-weight:700;line-height:1.5;color:#ffd9e8}
+.cupidbanner .cb-line b{color:#fff;font-size:18px}
+.wolfbanner{margin:12px 0;padding:16px;border-radius:16px;text-align:center;background:linear-gradient(180deg,rgba(229,83,75,.32),rgba(160,32,32,.24));border:2.5px solid #e5534b;color:#ffe9e7;box-shadow:0 10px 30px rgba(160,32,32,.32)}
+.wolfbanner .wb-title{display:flex;align-items:center;justify-content:center;gap:9px;font-size:24px;font-weight:800;line-height:1.25;letter-spacing:.02em}
+.wolfbanner .wb-line{margin-top:7px;font-size:17px;font-weight:700;line-height:1.55;color:#ffc9c4}
+.wolfname{color:#ff8a7a;font-weight:800}
+.opt .note.wolfnote{color:#ff8a7a;font-weight:800}
 .phasebanner{text-align:center;margin:4px 0 0}
 .phasebanner .pb-night{font-size:12.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--amber)}
 .phasebanner .pb-name{font-family:"Playfair Display",serif;font-size:clamp(30px,9vw,40px);font-weight:800;line-height:1.15;margin-top:2px}
@@ -269,13 +281,13 @@ function $(id){return document.getElementById(id);}
 var ROLES={
   wolf:     {name:"Sói",faction:"wolf",color:"#e5534b",max:6,desc:"Thức cùng đàn sói mỗi đêm, bỏ phiếu cắn một người. Đa số thắng, hòa thì app chọn ngẫu nhiên trong số hòa."},
   cub:      {name:"Sói con",faction:"wolf",color:"#f08a5d",max:1,desc:"Như Sói. Nếu Sói con chết, đêm hôm sau đàn sói được cắn hai người khác nhau — app tự biết và chỉ báo cho đàn sói."},
-  silencer: {name:"Sói câm lặng",faction:"wolf",color:"#b388eb",max:1,desc:"Như Sói, thêm chọn một người bị câm lặng ngày hôm sau ngay trên cùng màn hình đàn sói (chỉ gật/lắc, vẫn vote ngoài đời được). Không trùng người hai đêm liên tiếp."},
+  silencer: {name:"Sói câm lặng",faction:"wolf",color:"#b388eb",max:1,desc:"Như Sói, thêm chọn một người bị câm lặng ngày hôm sau ngay trên cùng màn hình đàn sói (chỉ gật/lắc, vẫn vote ngoài đời được). Chỉ người bị câm lặng mới biết: sáng hôm sau máy của riêng người đó hiện thông báo, những người khác không được biết ai bị câm lặng. Không trùng người hai đêm liên tiếp."},
   villager: {name:"Dân làng",faction:"village",color:"#8fd0a8",max:12,desc:"Không có chức năng ban đêm. Ban ngày thảo luận và vote ngoài đời để tìm sói."},
   seer:     {name:"Tiên tri",faction:"village",color:"#6ec3e8",max:1,desc:"Mỗi đêm soi một người, biết người đó là Sói hay không phải Sói."},
   guard:    {name:"Bảo vệ",faction:"village",color:"#4cc38a",max:1,desc:"Mỗi đêm bảo vệ một người khỏi bị sói cắn. Không bảo vệ cùng một người hai đêm liên tiếp."},
   witch:    {name:"Phù thủy",faction:"village",color:"#c792ea",max:1,desc:"Có một thuốc cứu và một thuốc độc, mỗi loại dùng một lần. Chỉ khi bình cứu còn chưa dùng mới được biết nạn nhân của sói; đã dùng bình cứu rồi thì các đêm sau không được biết nạn nhân nữa."},
   hunter:   {name:"Thợ săn",faction:"village",color:"#f2b84b",max:1,desc:"Mỗi đêm chỉ định một người: nếu thợ săn chết trong đêm đó, người bị chỉ định chết theo. Nếu bị vote treo cổ ban ngày, thợ săn chọn người bắn theo ngay lúc đó, trước khi công bố kết quả cuối."},
-  cupid:    {name:"Cupid",faction:"village",color:"#f28bb4",max:1,desc:"Đêm đầu ghép đôi hai người khác (không ghép chính Cupid). Hai người được ghép cùng Cupid thành một phe thứ ba riêng, ba người biết nhau và mỗi đêm đều thấy nhau trên máy để trao đổi. Một người trong cặp đôi chết trong đêm thì người kia chết theo ngay đêm đó; bị vote treo cổ ban ngày thì người kia chết ngay trong đêm liền sau ngày vote đó, sáng hôm sau công bố cùng kết quả đêm, chỉ hiện tên. Phe Cupid thắng khi trở thành phe sống sót cuối cùng. Phe dân chỉ thắng khi sói chết hết và phe Cupid cũng không còn nữa; sói chết hết mà phe Cupid còn sống thì ván chơi tiếp, phe dân đối đầu phe Cupid. Nếu cả hai người trong cặp đôi đã chết mà Cupid còn sống, Cupid rời phe Cupid, quay về phe dân và chơi như dân làng thường, thắng thua theo phe dân. Nếu Cupid chết trước khi cặp đôi chết hết, cặp đôi vẫn là phe thứ ba như cũ."},
+  cupid:    {name:"Cupid",faction:"village",color:"#f28bb4",max:1,desc:"Đêm đầu ghép đôi hai người khác (không ghép chính Cupid). Hai người được ghép cùng Cupid thành một phe thứ ba riêng, ba người biết nhau: máy của cả ba người hiện một băng phe Cupid màu hồng riêng, tách khỏi chức năng gốc, xuyên suốt cả ban đêm lẫn ban ngày, ghi rõ người yêu và Cupid là ai. Một người trong cặp đôi chết trong đêm thì người kia chết theo ngay đêm đó; bị vote treo cổ ban ngày thì người kia chết ngay trong đêm liền sau ngày vote đó, sáng hôm sau công bố cùng kết quả đêm, chỉ hiện tên. Phe Cupid thắng khi trở thành phe sống sót cuối cùng. Phe dân chỉ thắng khi sói chết hết và phe Cupid cũng không còn nữa; sói chết hết mà phe Cupid còn sống thì ván chơi tiếp, phe dân đối đầu phe Cupid. Nếu cả hai người trong cặp đôi đã chết mà Cupid còn sống, Cupid rời phe Cupid, quay về phe dân và chơi như dân làng thường, thắng thua theo phe dân. Nếu Cupid chết trước khi cặp đôi chết hết, cặp đôi vẫn là phe thứ ba như cũ."},
   elder:    {name:"Già làng",faction:"village",color:"#d8c690",max:1,desc:"Sói cắn hai lần mới chết. Bị treo cổ hoặc đầu độc thì chết ngay."},
   halfwolf: {name:"Bán sói (Kẻ bị nguyền)",faction:"village",color:"#9aa5e8",max:1,desc:"Phe dân, chơi như dân làng: không có chức năng ban đêm. Nếu bị sói cắn thì không chết mà trở thành sói, từ đêm hôm sau thức dậy cùng đàn sói. Được bảo vệ hoặc được phù thủy cứu thì không hóa sói."},
   jester:   {name:"Chán đời",faction:"solo",color:"#e8e36e",max:1,desc:"Thắng riêng nếu bị vote treo cổ ban ngày, ván kết thúc ngay khi đó."}
@@ -1056,17 +1068,18 @@ function hostAnnounceDawn(){
   }
   G.lastGuard=G.nd.guardTarget;
   G.lastSilence=G.nd.silencerTarget;
+  /* Ai bị câm lặng là thông tin riêng của người đó: không đưa vào
+     thông báo buổi sáng, nhật ký diễn biến hay view của người khác.
+     Chỉ máy của chính người bị câm lặng mới hiện (me.silencedToday). */
   G.dawnInfo={night:G.night,
-    deaths:pd.deaths.map(function(id){var p=P(id);return{id:id,name:p.name,seat:seatOf(p)};}),
-    silencedName:G.silencedToday?label(P(G.silencedToday)):null};
-  G.log.unshift("Đêm "+G.night+": "+(pd.deaths.length?pd.deaths.map(function(id){return label(P(id));}).join(", ")+" đã chết.":"không ai chết.")+
-    (G.silencedToday?" "+label(P(G.silencedToday))+" bị câm lặng hôm nay.":""));
+    deaths:pd.deaths.map(function(id){var p=P(id);return{id:id,name:p.name,seat:seatOf(p)};})};
+  G.log.unshift("Đêm "+G.night+": "+(pd.deaths.length?pd.deaths.map(function(id){return label(P(id));}).join(", ")+" đã chết.":"không ai chết."));
   G.pendingDawn=null;
   /* App tự kiểm tra thắng thua ngay khi công bố buổi sáng. */
   var w=checkWinner();
   if(w){
     G.winner=w;G.phase="gameover";
-    G.gameoverInfo={kind:"dawn",night:G.night,deaths:G.dawnInfo.deaths,silencedName:G.dawnInfo.silencedName};
+    G.gameoverInfo={kind:"dawn",night:G.night,deaths:G.dawnInfo.deaths};
   }else G.phase="dawn";
   pushViews();
 }
@@ -1324,7 +1337,7 @@ function publicPlayers(viewer){
        để lật bài mọi người. Ngoại lệ Chán đời nằm ở winner text. */
     var role=(G.phase==="gameover")?p.role:null;
     return{id:p.id,name:p.name,seat:seatOf(p),alive:p.alive,online:!!p.online,isHost:p.isHost,
-           silenced:G.silencedToday===p.id,role:role,ready:p.ready};
+           role:role,ready:p.ready};
   });
 }
 function nightActionFor(p){
@@ -1359,7 +1372,7 @@ function nightActionFor(p){
     var act={type:"wolves",primaryDone:!!td.wolves,step:nd.wolfRounds+1,
       title:nd.doubleBite?("Đêm nay đàn sói cắn hai người — chọn nạn nhân "+Math.min(nd.wolfRounds+1,2)+"/2"):"Đàn sói — bỏ phiếu cắn một người",
       hint:(nd.doubleBite?"Đêm nay đàn sói cắn hai người khác nhau. ":"")+
-        "Mỗi sói một phiếu, đa số thắng, hòa app chọn ngẫu nhiên. Chọn xong bấm Xong. Đàn sói: "+packAlive().map(function(w){return label(w);}).join(", ")+".",
+        "Mỗi sói một phiếu, đa số thắng, hòa app chọn ngẫu nhiên. Chọn xong bấm Xong. Đồng bọn sói của bạn ở băng Phe Sói màu đỏ phía trên.",
       skipLabel:"Không cắn ai",
       options:opts(alive.filter(function(x){return !isPack(x);}),
                    function(x){return nd.wolfVictims.indexOf(x.id)>=0;},
@@ -1368,12 +1381,16 @@ function nightActionFor(p){
                      return voteNotes[x.id]?voteNotes[x.id].join(", ")+" chọn":"";
                    }),
       selected:nd.wolfVotes[p.id]&&nd.wolfVotes[p.id]!=="__none"?[nd.wolfVotes[p.id]]:[]};
+    /* Ghi chú phiếu của đồng bọn sói tô màu đỏ phe sói. */
+    act.options.forEach(function(o){if(voteNotes[o.id])o.noteWolf=true;});
     if(p.role==="silencer"){
       act.silenceDone=!!td.silence;
       act.silenceSelected=nd.silencerTarget||null;
       act.silenceOptions=opts(alive.filter(function(x){return x.id!==p.id;}),
                    function(x){return x.id===G.lastSilence;},
                    function(x){return x.id===G.lastSilence?"Đã câm lặng đêm trước":"";});
+      /* Đồng bọn sói trong bảng chọn câm lặng cũng tô đỏ như nhau. */
+      act.silenceOptions.forEach(function(o){var x=P(o.id);if(x&&isPack(x))o.isWolf=true;});
     }
     return withBase(act);
   }
@@ -1440,11 +1457,24 @@ function nightActionFor(p){
   if(tasks.indexOf("cupidFaction")>=0){
     return withBase({type:"cupidFaction",primaryDone:!!td.cupidFaction,
       title:G.night===1?"Bạn thuộc cặp đôi":"Phe Cupid — trao đổi",
-      hint:"Phe của bạn gồm: "+(factionInfo?factionInfo.join(", "):"")+
-        ". Một người trong cặp đôi chết thì người kia chết theo. Trao đổi xong bấm Xong.",
+      hint:"Xem băng Phe Cupid màu hồng ở trên để biết người yêu và Cupid của bạn. Một người trong cặp đôi chết thì người kia chết theo. Trao đổi xong bấm Xong.",
       options:[],selected:[]});
   }
   return null;
+}
+/* Thông tin băng phe Cupid: chỉ gửi cho chính 3 người phe Cupid,
+   và chỉ khi cặp đôi đã được ghép. Cupid thấy cả cặp đôi; mỗi người
+   trong cặp thấy người còn lại và Cupid. Cupid đã quay về phe dân
+   (cặp đôi chết hết) thì không còn băng nữa. */
+function cupidInfoFor(me){
+  if(!inCupidFaction(me)||cupidReturnedNow())return null;
+  var lovers=G.players.filter(function(p){return p.loverId;});
+  if(lovers.length!==2)return null;
+  function brief(p){return p?{seat:seatOf(p),name:p.name,alive:p.alive}:null;}
+  return{amCupid:me.role==="cupid",
+    lover:me.loverId?brief(P(me.loverId)):null,
+    pair:lovers.map(brief),
+    cupid:brief(G.players.find(function(p){return p.role==="cupid";}))};
 }
 function buildView(pid){
   var me=P(pid);
@@ -1453,6 +1483,7 @@ function buildView(pid){
     me:{id:me.id,name:me.name,seat:seatOf(me),isHost:me.isHost,alive:me.alive,role:me.role,
         turned:me.turned,ready:me.ready,
         loverName:me.loverId&&P(me.loverId)?label(P(me.loverId)):null,
+        cupidInfo:cupidInfoFor(me),
         cupidReturned:me.role==="cupid"&&cupidReturnedNow(),
         result:myResult(me),
         cupidFaction:inCupidFaction(me)
@@ -1460,13 +1491,16 @@ function buildView(pid){
              .map(function(x){return label(x)+(x.role==="cupid"?" (Cupid)":"");})
           :null,
         pack:isPack(me)?packAlive().map(function(w){return label(w);}):null,
+        packInfo:isPack(me)?G.players.filter(isPack).map(function(w){
+          return{seat:seatOf(w),name:w.name,alive:w.alive,isMe:w.id===me.id};}):null,
         elderLives:me.role==="elder"?me.elderLives:null,
         potions:me.role==="witch"?{save:G.potions.save,poison:G.potions.poison}:null,
         seerLog:G.seerLog[me.id]||[],
+        silencedToday:G.silencedToday===me.id&&me.alive,
         notice:G.notices[me.id]||null},
     readyCount:G.players.filter(function(p){return p.ready;}).length,
     log:G.log.slice(0,8),winner:G.winner,gameoverInfo:G.gameoverInfo,dawnInfo:G.dawnInfo,
-    silencedToday:G.silencedToday,hostNow:Date.now()};
+    hostNow:Date.now()};
   if(G.phase==="night"){
     v.action=nightActionFor(me);
     v.phaseKey="night"+G.night;
@@ -1725,8 +1759,9 @@ function myRoleHtml(v){
      để ai cũng nhớ mình là vai gì, nhất là người không có chức năng
      ban đêm chỉ ngồi chờ. */
   var role=v.me.role;if(!role||!ROLES[role])return"";
+  var wolf=v.me.packInfo?' class="wolfname"':"";
   return '<div class="myrole"><span class="pill">'+roleIcon(role,22)+
-    '<span>Bạn là <b>'+esc(ROLES[role].name)+"</b>"+
+    '<span>Bạn là <b'+wolf+'>'+esc(ROLES[role].name)+"</b>"+
     (v.me.turned?' <span style="color:#ffb3ae">· đã hóa sói</span>':"")+
     "</span></span></div>";
 }
@@ -1745,7 +1780,6 @@ function playerList(v,showReady){
         '<button data-act="seatMove" data-arg="'+p.id+':-1" '+(idx===0?"disabled":"")+' aria-label="Đưa '+esc(seatLabel(p))+' lên ghế trên">↑</button>'+
         '<button data-act="seatMove" data-arg="'+p.id+':1" '+(idx===v.players.length-1?"disabled":"")+' aria-label="Đưa '+esc(seatLabel(p))+' xuống ghế dưới">↓</button></span>':"")+
       (p.isHost?'<span class="badge">Chủ phòng</span>':"")+
-      (p.silenced&&p.alive?'<span class="badge red">Câm lặng</span>':"")+
       (!p.alive?'<span class="badge grey">Đã chết</span>':"")+
       (p.role&&v.phase==="gameover"?'<span class="badge">'+esc(ROLES[p.role].name)+'</span>':"")+
       (showReady?(p.ready?'<span class="badge">Đã xem vai</span>':'<span class="badge grey">Chưa xem</span>'):"")+
@@ -1757,7 +1791,8 @@ function roleCardHtml(v,flip){
   var role=v.me.role;if(!role)return"";
   var f=factionInfo(v);
   var extra="";
-  if(v.me.pack)extra+='<p>Đàn sói gồm: <b style="color:var(--ink)">'+esc(v.me.pack.join(", "))+"</b></p>";
+  if(v.me.packInfo)extra+='<p>Đàn sói gồm: '+v.me.packInfo.map(function(w){
+    return '<span class="wolfname">'+esc(seatLabel(w))+(w.isMe?" (Bạn)":"")+(w.alive?"":" (đã chết)")+"</span>";}).join(", ")+"</p>";
   if(v.me.loverName)extra+='<p>Người yêu của bạn: <b style="color:var(--ink)">'+esc(v.me.loverName)+"</b></p>";
   if(v.me.cupidFaction&&v.me.cupidFaction.length>1)extra+='<p>Phe Cupid gồm: <b style="color:var(--ink)">'+esc(v.me.cupidFaction.join(", "))+"</b></p>";
   if(v.me.turned)extra+='<p><b style="color:#ffb3ae">Bạn đã hóa thành sói.</b></p>';
@@ -1784,6 +1819,45 @@ function holdRoleHtml(v,big){
     '<span class="cb-moon">'+icon("moon","#f2b84b",34)+"</span>"+
     '<span class="cb-title">Lá bài của tôi</span>'+
     '<span class="cb-hint">Giữ để xem</span></button>';
+}
+function silencedNoticeHtml(v){
+  /* Chỉ máy của chính người bị câm lặng mới có me.silencedToday,
+     nên thông báo này không hiện trên máy của bất kỳ ai khác. */
+  if(!v.me.silencedToday)return"";
+  return '<div class="silencenotice" role="status"><div class="sn-title">'+icon("silencer","#d9c6ff",32)+
+    "<span>Bạn bị câm lặng hôm nay</span></div>"+
+    '<div class="sn-sub">Hôm nay bạn không được nói — chỉ gật/lắc đầu, vẫn vote giơ tay được như thường.</div></div>';
+}
+function wolfBannerHtml(v){
+  /* Băng Phe Sói màu đỏ chung cho mọi con sói: đồng bọn sói đều tô
+     cùng một màu đỏ, tách biệt với băng hồng phe Cupid và màu thường.
+     Chỉ máy của sói mới có me.packInfo nên người khác không thấy. */
+  var pack=v.me.packInfo;if(!pack||!pack.length)return"";
+  var names=pack.map(function(w){
+    return '<span class="wolfname">'+esc(seatLabel(w))+(w.isMe?" (Bạn)":"")+(w.alive?"":" (đã chết)")+"</span>";
+  }).join(", ");
+  return '<div class="wolfbanner" role="status"><div class="wb-title">'+icon("wolf","#ff8a7a",28)+
+    "<span>"+(v.me.turned?"Bạn đã hóa sói — Phe Sói":"Bạn thuộc Phe Sói")+"</span>"+
+    icon("wolf","#ff8a7a",28)+"</div>"+
+    '<div class="wb-line">Đàn sói: '+names+"</div></div>";
+}
+function cupidBannerHtml(v){
+  /* Băng phe Cupid màu hồng, tách hẳn khỏi phần chức năng gốc:
+     người được ghép đôi vẫn thấy chức năng của mình riêng, băng này
+     chỉ nói mình thuộc phe Cupid và phe gồm những ai. Chỉ 3 người
+     phe Cupid mới có me.cupidInfo nên máy người khác không hiện. */
+  var ci=v.me.cupidInfo;if(!ci)return"";
+  function who(o){return o?("<b>"+esc(seatLabel(o))+"</b>"+(o.alive?"":' <span>(đã chết)</span>')):"";}
+  var lines="";
+  if(ci.amCupid){
+    lines='<div class="cb-line">Cặp đôi bạn ghép: '+who(ci.pair[0])+" ♥ "+who(ci.pair[1])+"</div>";
+  }else{
+    lines='<div class="cb-line">Người yêu của bạn: '+who(ci.lover)+"</div>"+
+          '<div class="cb-line">Cupid: '+who(ci.cupid)+"</div>";
+  }
+  return '<div class="cupidbanner" role="status"><div class="cb-title">'+icon("cupid","#ffb3cd",28)+
+    "<span>"+(ci.amCupid?"Bạn là Cupid — Phe Cupid":"Bạn thuộc Phe Cupid")+"</span>"+
+    icon("cupid","#ffb3cd",28)+"</div>"+lines+"</div>";
 }
 function privateInfoHtml(v){
   var bits=[];
@@ -1845,7 +1919,7 @@ function renderLobby(v){
   h+='<div class="card center"><div class="small muted" style="font-weight:800;letter-spacing:.16em">MÃ PHÒNG</div>'+
      '<div class="roomcode">'+esc(v.code)+"</div>"+
      '<div class="qrbox" id="qr"></div>'+
-     '<p class="muted small">Bạn bè mở app, nhập tên và mã phòng ở trên để vào. Quét QR là vào thẳng phòng này. Đã vào: <b style="color:var(--ink)">'+v.joined+" người</b></p>"+
+     '<p class="muted small">Bạn bè mở app, nhập tên và mã phòng ở trên để vào. QR chứa mã phòng để quét đọc mã. Đã vào: <b style="color:var(--ink)">'+v.joined+" người</b></p>"+
      '<button class="btn small" data-act="copyCode" style="margin:6px auto 0">Sao chép mã phòng</button></div>';
   h+=mySeatHtml(v);
   h+='<div class="card"><b>Người chơi ('+v.joined+')</b>'+
@@ -1908,12 +1982,12 @@ function renderReveal(v){
   }
   $("app").innerHTML=h;
 }
-function optionsHtml(action){
+function optionsHtml(v,action){
   var h='<div class="opts">'+action.options.map(function(o){
     var sel=UI.sel.indexOf(o.id)>=0;
     return '<button class="opt'+(sel?" sel":"")+'" data-act="opt" data-arg="'+o.id+'" '+((o.disabled||action.primaryDone)?"disabled":"")+'>'+
-      '<span class="ava seat">'+(o.seat||"")+"</span>"+esc(seatLabel(o))+
-      (o.note?'<span class="note">'+esc(o.note)+"</span>":"")+
+      '<span class="ava seat">'+(o.seat||"")+"</span>"+esc(seatLabel(o))+(o.id===v.me.id?" (Bạn)":"")+
+      (o.note?'<span class="note'+(o.noteWolf?" wolfnote":"")+'">'+esc(o.note)+"</span>":"")+
       (sel?'<span class="note" style="color:var(--amber2)">Đã chọn</span>':"")+"</button>";
   }).join("");
   if(action.skipLabel){
@@ -1931,10 +2005,6 @@ function actionHtml(v){
   if(a.type==="witch"&&a.victimNotice){
     h+='<div class="witchnotice" role="status">'+esc(a.victimNotice)+"</div>";
   }
-  if(a.factionInfo&&a.type!=="cupidFaction"){
-    h+='<p class="muted" style="line-height:1.6">Phe Cupid của bạn gồm: <b style="color:var(--ink)">'+
-       esc(a.factionInfo.join(", "))+"</b></p>";
-  }
   if(a.done){
     h+='<button class="btn primary" disabled>Đã xong ✓</button>'+
        '<p class="muted small center">Chờ mọi người thao tác xong, trời sẽ sáng.</p>';
@@ -1943,14 +2013,14 @@ function actionHtml(v){
   }else if(a.type==="seerResult"){
     h+='<button class="btn primary" data-act="seerAck">Đã xem — Xong</button>';
   }else if(a.primaryDone&&a.factionPending){
-    h+='<p class="muted center">Chức năng của bạn đã xong. Nhận thông tin phe Cupid ở trên rồi bấm Xong.</p>'+
+    h+='<p class="muted center">Chức năng của bạn đã xong. Xem băng Phe Cupid màu hồng ở trên rồi bấm Xong.</p>'+
        '<button class="btn primary" data-act="cupidFactionAck">Xong</button>';
   }else if(a.type==="witch"){
     if(a.victims&&a.victims.length&&(a.potions.save||a.selectedSave)){
       h+='<b>Bình cứu</b><div class="opts">'+a.victims.map(function(x){
         var sel=UI.witchSave===x.id;
         return '<button class="opt'+(sel?" sel":"")+'" data-act="witchSave" data-arg="'+x.id+'">'+
-          '<span class="ava seat">'+(x.seat||"")+"</span>Cứu "+esc(seatLabel(x))+"</button>";
+          '<span class="ava seat">'+(x.seat||"")+"</span>Cứu "+esc(seatLabel(x))+(x.id===v.me.id?" (Bạn)":"")+"</button>";
       }).join("")+
       '<button class="opt'+(!UI.witchSave?" sel":"")+'" data-act="witchSave" data-arg="">Không cứu</button></div>';
     }else if(a.potions.save){
@@ -1962,7 +2032,7 @@ function actionHtml(v){
       h+='<b>Bình độc</b><div class="opts">'+a.options.map(function(o){
         var sel=UI.witchPoison===o.id;
         return '<button class="opt'+(sel?" sel":"")+'" data-act="witchPoison" data-arg="'+o.id+'">'+
-          '<span class="ava seat">'+(o.seat||"")+"</span>Đầu độc "+esc(seatLabel(o))+"</button>";
+          '<span class="ava seat">'+(o.seat||"")+"</span>Đầu độc "+esc(seatLabel(o))+(o.id===v.me.id?" (Bạn)":"")+"</button>";
       }).join("")+
       '<button class="opt'+(!UI.witchPoison?" sel":"")+'" data-act="witchPoison" data-arg="">Không đầu độc</button></div>';
     }else{
@@ -1970,15 +2040,17 @@ function actionHtml(v){
     }
     h+='<button class="btn primary" data-act="witchConfirm">Xong</button>';
   }else{
-    h+=optionsHtml(a);
+    h+=optionsHtml(v,a);
     var ready=UI.sel.length===(a.type==="cupid"?2:1);
     if(a.type==="wolves"&&a.silenceOptions&&!a.silenceDone){
       h+='<b style="display:block;margin-top:6px">Sói câm lặng — chọn người câm lặng ngày mai</b>'+
-         '<p class="muted small">Người đó ngày mai không được nói, chỉ gật/lắc, vẫn vote ngoài đời được. Không trùng người đêm trước.</p>'+
+         '<p class="muted small">Người đó ngày mai không được nói, chỉ gật/lắc, vẫn vote ngoài đời được. Chỉ người đó được biết — sáng mai máy của riêng người đó hiện thông báo, người khác không biết ai bị câm lặng. Không trùng người đêm trước.</p>'+
          '<div class="opts">'+a.silenceOptions.map(function(o){
            var sel=UI.silenceSel===o.id;
            return '<button class="opt'+(sel?" sel":"")+'" data-act="silenceOpt" data-arg="'+o.id+'" '+(o.disabled?"disabled":"")+'>'+
-             '<span class="ava seat">'+(o.seat||"")+"</span>"+esc(seatLabel(o))+
+             '<span class="ava seat">'+(o.seat||"")+"</span>"+
+             (o.isWolf?'<span class="wolfname">'+esc(seatLabel(o))+"</span>":esc(seatLabel(o)))+
+             (o.id===v.me.id?" (Bạn)":"")+
              (o.note?'<span class="note">'+esc(o.note)+"</span>":"")+
              (sel?'<span class="note" style="color:var(--amber2)">Đã chọn</span>':"")+"</button>";
          }).join("")+
@@ -2003,6 +2075,8 @@ function renderNight(v){
      '<div class="pb-name">Ban đêm</div></div>'+
      '<p class="muted small center" style="margin:6px 0 0">Mọi chức năng đang mở song song — thao tác xong bấm Xong trên máy mình.</p>';
   h+=myRoleHtml(v);
+  h+=wolfBannerHtml(v);
+  h+=cupidBannerHtml(v);
   if(v.action){
     h+=actionHtml(v);
   }else{
@@ -2020,6 +2094,8 @@ function renderDawnWait(v){
   h+='<div class="phasebanner"><div class="pb-night">Hết đêm '+v.night+'</div>'+
      '<div class="pb-name">Trời sắp sáng</div></div>';
   h+=myRoleHtml(v);
+  h+=wolfBannerHtml(v);
+  h+=cupidBannerHtml(v);
   h+='<div class="card nightwait"><div class="moon">'+icon("sun","#f2b84b",72)+"</div>"+
     "<h2>Trời sáng</h2><p>"+
     (v.me.isHost?"Gọi cả làng thức dậy, rồi bấm công bố kết quả buổi sáng ở dưới."
@@ -2042,11 +2118,10 @@ function renderDawn(v){
   h+='<div class="announce"><div style="color:var(--amber)">'+icon("sun","#f2b84b",52)+"</div>"+
      '<h2 class="big">Trời sáng — đêm '+v.night+"</h2></div>";
   h+=mySeatHtml(v);
+  h+=silencedNoticeHtml(v);
+  h+=wolfBannerHtml(v);
+  h+=cupidBannerHtml(v);
   h+=deathsHtml(v.dawnInfo?v.dawnInfo.deaths:[]);
-  if(v.dawnInfo&&v.dawnInfo.silencedName){
-    h+='<div class="deathrow" style="background:rgba(179,136,235,.12);border-color:rgba(179,136,235,.4)">'+
-       "<span><b>"+esc(v.dawnInfo.silencedName)+"</b> bị câm lặng hôm nay: không được nói, chỉ gật/lắc, vẫn vote ngoài đời được.</span></div>";
-  }
   h+=privateInfoHtml(v);
   h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+playerList(v,false)+"</div>";
   h+=holdRoleHtml(v);
@@ -2062,8 +2137,9 @@ function renderDay(v){
   h+='<h2 class="center" style="font-size:30px;margin-top:8px">Ngày '+v.night+"</h2>";
   h+=mySeatHtml(v);
   if(!v.me.alive)h+='<p class="center" style="color:#ffb3ae;font-weight:700">Bạn đã chết — giữ im lặng, xem làng thảo luận.</p>';
-  var silenced=v.players.find(function(p){return p.silenced&&p.alive;});
-  if(silenced)h+='<p class="center muted">Hôm nay <b style="color:var(--ink)">'+esc(seatLabel(silenced))+"</b> bị câm lặng.</p>";
+  h+=silencedNoticeHtml(v);
+  h+=wolfBannerHtml(v);
+  h+=cupidBannerHtml(v);
   h+=privateInfoHtml(v);
   if(v.daySub==="discuss"){
     h+='<div class="card center"><div class="small muted" style="font-weight:800;letter-spacing:.14em">THẢO LUẬN</div>'+
@@ -2146,6 +2222,8 @@ function renderDay(v){
 function renderHunter(v){
   document.body.classList.remove("night");
   var h=topbar(v);
+  h+=wolfBannerHtml(v);
+  h+=cupidBannerHtml(v);
   if(v.hunter&&v.hunter.amHunter){
     h+='<div class="card"><h3 style="font-size:24px">Thợ săn — bắn theo một người</h3>'+
        '<p class="muted">Bạn đã chết. Chọn một người để bắn theo trước khi ván tiếp tục.</p>'+
@@ -2179,9 +2257,9 @@ function renderGameover(v){
   h+=mySeatHtml(v);
   var gi=v.gameoverInfo;
   if(gi&&gi.kind==="dawn"){
+    h+=silencedNoticeHtml(v);
     h+='<div class="card"><b>Kết quả buổi sáng — đêm '+gi.night+"</b>"+
-       deathsHtml(gi.deaths)+
-       (gi.silencedName?'<p class="muted small">'+esc(gi.silencedName)+" bị câm lặng.</p>":"")+"</div>";
+       deathsHtml(gi.deaths)+"</div>";
   }else if(gi&&gi.kind==="vote"&&gi.voteInfo){
     h+='<div class="card"><b>Kết quả vote — ngày '+gi.night+"</b>";
     if(gi.voteInfo.lynched){
