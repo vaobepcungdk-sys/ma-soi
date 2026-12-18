@@ -164,6 +164,10 @@ label.flabel{display:block;font-size:13px;font-weight:700;color:var(--muted);mar
 .nightwait .moon{width:72px;height:72px;color:var(--amber);margin-bottom:16px;line-height:0}
 .nightwait h2{font-size:31px}
 .nightwait p{color:var(--muted);line-height:1.65;max-width:340px;margin:10px 0 0}
+.myrole{display:flex;justify-content:center;margin:14px 0 2px}
+.myrole .pill{display:inline-flex;align-items:center;gap:9px;padding:10px 18px;border-radius:999px;background:rgba(10,15,36,.55);border:1.5px solid var(--line);font-size:16.5px;font-weight:700;color:var(--muted)}
+.myrole .pill b{color:var(--ink);font-size:18px}
+.myrole svg{flex:none}
 .witchnotice{margin:12px 0;padding:16px;border-radius:15px;text-align:center;font-size:21px;font-weight:800;line-height:1.4;background:rgba(229,83,75,.16);border:1.5px solid rgba(229,83,75,.6);color:#ffc9c4}
 .phasebanner{text-align:center;margin:4px 0 0}
 .phasebanner .pb-night{font-size:12.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--amber)}
@@ -1716,6 +1720,16 @@ function seatLabel(o){
   if(!o)return"?";
   return o.seat?("Số "+o.seat+" · "+o.name):o.name;
 }
+function myRoleHtml(v){
+  /* Tên chức năng của chính người chơi, hiện sẵn trên màn hình đêm
+     để ai cũng nhớ mình là vai gì, nhất là người không có chức năng
+     ban đêm chỉ ngồi chờ. */
+  var role=v.me.role;if(!role||!ROLES[role])return"";
+  return '<div class="myrole"><span class="pill">'+roleIcon(role,22)+
+    '<span>Bạn là <b>'+esc(ROLES[role].name)+"</b>"+
+    (v.me.turned?' <span style="color:#ffb3ae">· đã hóa sói</span>':"")+
+    "</span></span></div>";
+}
 function mySeatHtml(v){
   return '<div class="myseat"><div><div class="sub">Bạn là</div>'+
     '<div class="big">Số '+v.me.seat+" · "+esc(v.me.name)+"</div>"+
@@ -1988,6 +2002,7 @@ function renderNight(v){
   h+='<div class="phasebanner"><div class="pb-night">Đêm '+v.night+'</div>'+
      '<div class="pb-name">Ban đêm</div></div>'+
      '<p class="muted small center" style="margin:6px 0 0">Mọi chức năng đang mở song song — thao tác xong bấm Xong trên máy mình.</p>';
+  h+=myRoleHtml(v);
   if(v.action){
     h+=actionHtml(v);
   }else{
@@ -2004,6 +2019,7 @@ function renderDawnWait(v){
   var h=topbar(v);
   h+='<div class="phasebanner"><div class="pb-night">Hết đêm '+v.night+'</div>'+
      '<div class="pb-name">Trời sắp sáng</div></div>';
+  h+=myRoleHtml(v);
   h+='<div class="card nightwait"><div class="moon">'+icon("sun","#f2b84b",72)+"</div>"+
     "<h2>Trời sáng</h2><p>"+
     (v.me.isHost?"Gọi cả làng thức dậy, rồi bấm công bố kết quả buổi sáng ở dưới."
