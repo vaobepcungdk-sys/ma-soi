@@ -226,6 +226,13 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 .wolfbanner .wb-title{display:flex;align-items:center;justify-content:center;gap:9px;font-size:24px;font-weight:800;line-height:1.25;letter-spacing:.02em}
 .wolfbanner .wb-line{margin-top:7px;font-size:17px;font-weight:700;line-height:1.55;color:#ffc9c4}
 .wolfname{color:#ff8a7a;font-weight:800}
+.seerresult{margin:12px 0;padding:22px 16px;border-radius:16px;text-align:center}
+.seerresult.wolf{background:linear-gradient(180deg,rgba(229,83,75,.44),rgba(160,32,32,.34));border:3px solid #ff6b61;color:#fff0ee;box-shadow:0 12px 36px rgba(160,32,32,.48)}
+.seerresult.safe{background:linear-gradient(180deg,rgba(76,195,138,.30),rgba(31,110,74,.24));border:3px solid #4cc38a;color:#eafff3;box-shadow:0 12px 36px rgba(31,110,74,.36)}
+.seerresult .sr-who{font-size:20px;font-weight:800;line-height:1.4}
+.seerresult .sr-verdict{display:flex;align-items:center;justify-content:center;gap:11px;font-size:40px;font-weight:900;line-height:1.15;letter-spacing:.02em;margin-top:7px}
+.seerresult .sr-verdict svg{flex:none}
+.seerresult .sr-sub{margin-top:9px;font-size:15px;font-weight:700;line-height:1.5;opacity:.94}
 .opt .note.wolfnote{color:#ff8a7a;font-weight:800}
 .phasebanner{text-align:center;margin:4px 0 0}
 .phasebanner .pb-night{font-size:12.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--amber)}
@@ -315,7 +322,7 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 var SUPABASE_URL="https://lhclujbunbapajghsvgh.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoY2x1amJ1bmJhcGFqZ2hzdmdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNDA4MDUsImV4cCI6MjExMDkxNjgwNX0.qsn471uVQqevJuVemGbBakQK-iI48it7YHbhl_RPeUw";
 var MQTT_BROKERS=["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081"];
-var BUILD="masoi-5";
+var BUILD="masoi-6";
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
@@ -333,7 +340,7 @@ var ROLES={
   guard:    {name:"Bảo vệ",faction:"village",color:"#4cc38a",max:1,desc:"Mỗi đêm bảo vệ một người khỏi bị sói cắn. Không bảo vệ cùng một người hai đêm liên tiếp."},
   witch:    {name:"Phù thủy",faction:"village",color:"#c792ea",max:1,desc:"Có một thuốc cứu và một thuốc độc, mỗi loại dùng một lần. Chỉ khi bình cứu còn chưa dùng mới được biết nạn nhân của sói; đã dùng bình cứu rồi thì các đêm sau không được biết nạn nhân nữa."},
   hunter:   {name:"Thợ săn",faction:"village",color:"#f2b84b",max:1,desc:"Mỗi đêm chỉ định một người: nếu thợ săn chết trong đêm đó, người bị chỉ định chết theo. Nếu bị vote treo cổ ban ngày, thợ săn chọn người bắn theo ngay lúc đó, trước khi công bố kết quả cuối."},
-  cupid:    {name:"Cupid",faction:"village",color:"#f28bb4",max:1,desc:"Đêm đầu ghép đôi hai người khác (không ghép chính Cupid). Hai người được ghép cùng Cupid thành một phe thứ ba riêng, ba người biết nhau: máy của cả ba người hiện một băng phe Cupid màu hồng riêng, tách khỏi chức năng gốc, xuyên suốt cả ban đêm lẫn ban ngày, ghi rõ người yêu và Cupid là ai. Một người trong cặp đôi chết trong đêm thì người kia chết theo ngay đêm đó; bị vote treo cổ ban ngày thì người kia chết ngay trong đêm liền sau ngày vote đó, sáng hôm sau công bố cùng kết quả đêm, chỉ hiện tên. Phe Cupid thắng khi trở thành phe sống sót cuối cùng. Phe dân chỉ thắng khi sói chết hết và phe Cupid cũng không còn nữa; sói chết hết mà phe Cupid còn sống thì ván chơi tiếp, phe dân đối đầu phe Cupid. Nếu cả hai người trong cặp đôi đã chết mà Cupid còn sống, Cupid rời phe Cupid, quay về phe dân và chơi như dân làng thường, thắng thua theo phe dân. Nếu Cupid chết trước khi cặp đôi chết hết, cặp đôi vẫn là phe thứ ba như cũ."},
+  cupid:    {name:"Cupid",faction:"village",color:"#f28bb4",max:1,desc:"Đêm đầu ghép đôi hai người khác (không ghép chính Cupid). Hai người được ghép cùng Cupid thành một phe thứ ba riêng, ba người biết nhau: giữ tay vào lá bài của tôi, máy của cả ba người hiện một băng phe Cupid màu hồng riêng, tách khỏi chức năng gốc, ghi rõ người yêu và Cupid là ai. Một người trong cặp đôi chết trong đêm thì người kia chết theo ngay đêm đó; bị vote treo cổ ban ngày thì người kia chết ngay trong đêm liền sau ngày vote đó, sáng hôm sau công bố cùng kết quả đêm, chỉ hiện tên. Phe Cupid thắng khi trở thành phe sống sót cuối cùng. Phe dân chỉ thắng khi sói chết hết và phe Cupid cũng không còn nữa; sói chết hết mà phe Cupid còn sống thì ván chơi tiếp, phe dân đối đầu phe Cupid. Nếu cả hai người trong cặp đôi đã chết mà Cupid còn sống, Cupid rời phe Cupid, quay về phe dân và chơi như dân làng thường, thắng thua theo phe dân. Nếu Cupid chết trước khi cặp đôi chết hết, cặp đôi vẫn là phe thứ ba như cũ."},
   elder:    {name:"Già làng",faction:"village",color:"#d8c690",max:1,desc:"Sói cắn hai lần mới chết. Bị treo cổ hoặc đầu độc thì chết ngay."},
   halfwolf: {name:"Bán sói (Kẻ bị nguyền)",faction:"village",color:"#9aa5e8",max:1,desc:"Phe dân, chơi như dân làng: không có chức năng ban đêm. Nếu bị sói cắn thì không chết mà trở thành sói, từ đêm hôm sau thức dậy cùng đàn sói. Được bảo vệ hoặc được phù thủy cứu thì không hóa sói."},
   jester:   {name:"Chán đời",faction:"solo",color:"#e8e36e",max:1,desc:"Thắng riêng nếu bị vote treo cổ ban ngày, ván kết thúc ngay khi đó."}
@@ -964,7 +971,7 @@ function startNight(){
   var dbl=G.doubleBiteNext;G.doubleBiteNext=false;
   G.nd={cupidPair:null,guardTarget:null,guardDone:false,
         wolfVotes:{},wolfVictims:[],wolfRounds:0,wolvesDone:false,doubleBite:dbl,
-        silencerTarget:null,seerTarget:null,seerAck:false,
+        silencerTarget:null,seerTarget:null,
         witchDone:false,witchSave:null,witchPoison:null,
         hunterTarget:null,hunterDone:false};
   G.taskDone={};
@@ -1384,10 +1391,9 @@ function handleAction(pid,msg){
     nd.seerTarget=msg.target;
     if(!G.seerLog[pid])G.seerLog[pid]=[];
     G.seerLog[pid].push({name:se.name,seat:seatOf(se),isWolf:isPack(se),night:G.night});
-    pushViews();return;
-  }
-  if(a==="seerAck"&&p.role==="seer"&&nd.seerTarget&&!td.seer){
-    nd.seerAck=true;
+    /* Soi xong là xong luôn: tự coi Tiên tri đã hoàn thành chức năng
+       đêm nay, không cần bấm Đã xem/Xong thêm nữa. Kết quả vẫn hiện
+       rõ trên máy Tiên tri (xem seerResult) tới hết đêm và sáng hôm sau. */
     markDoneWithFaction(p,"seer");
     pushViews();return;
   }
@@ -1461,7 +1467,7 @@ function nightActionFor(p){
     var act={type:"wolves",primaryDone:!!td.wolves,step:nd.wolfRounds+1,
       title:nd.doubleBite?("Đêm nay đàn sói cắn hai người — chọn nạn nhân "+Math.min(nd.wolfRounds+1,2)+"/2"):"Đàn sói — bỏ phiếu cắn một người",
       hint:(nd.doubleBite?"Đêm nay đàn sói cắn hai người khác nhau. ":"")+
-        "Mỗi sói một phiếu, đa số thắng, hòa app chọn ngẫu nhiên. Chọn xong bấm Xong. Đồng bọn sói của bạn ở băng Phe Sói màu đỏ phía trên.",
+        "Mỗi sói một phiếu, đa số thắng, hòa app chọn ngẫu nhiên. Chọn xong bấm Xong. Đồng bọn sói của bạn ở băng Phe Sói màu đỏ trong lá bài của tôi phía dưới — giữ tay vào lá bài để xem.",
       skipLabel:"Không cắn ai",
       options:opts(alive.filter(function(x){return !isPack(x);}),
                    function(x){return nd.wolfVictims.indexOf(x.id)>=0;},
@@ -1498,10 +1504,13 @@ function nightActionFor(p){
       selected:nd.guardTarget?[nd.guardTarget]:[]});
   }
   if(p.role==="seer"){
-    if(nd.seerTarget&&!td.seer){
+    if(nd.seerTarget){
+      /* Đã soi = đã xong (primaryDone), chỉ còn hiện kết quả thật rõ
+         trên máy Tiên tri, không có nút bấm nào thêm. */
       var t=P(nd.seerTarget);
-      return withBase({type:"seerResult",primaryDone:false,title:"Kết quả soi",
+      return withBase({type:"seerResult",primaryDone:true,title:"Kết quả soi",
         hint:label(t)+(isPack(t)?" là SÓI.":" không phải Sói."),
+        result:{name:t.name,seat:seatOf(t),isWolf:isPack(t),night:G.night},
         options:[],selected:[]});
     }
     return withBase({type:"seer",primaryDone:!!td.seer,title:"Tiên tri — chọn một người để soi",
@@ -1546,7 +1555,7 @@ function nightActionFor(p){
   if(tasks.indexOf("cupidFaction")>=0){
     return withBase({type:"cupidFaction",primaryDone:!!td.cupidFaction,
       title:G.night===1?"Bạn thuộc cặp đôi":"Phe Cupid — trao đổi",
-      hint:"Xem băng Phe Cupid màu hồng ở trên để biết người yêu và Cupid của bạn. Một người trong cặp đôi chết thì người kia chết theo. Trao đổi xong bấm Xong.",
+      hint:"Giữ tay vào lá bài của tôi ở dưới để xem băng Phe Cupid màu hồng, biết người yêu và Cupid của bạn. Một người trong cặp đôi chết thì người kia chết theo. Trao đổi xong bấm Xong.",
       options:[],selected:[]});
   }
   return null;
@@ -1844,9 +1853,9 @@ function seatLabel(o){
   return o.seat?("Số "+o.seat+" · "+o.name):o.name;
 }
 function myRoleHtml(v){
-  /* Tên chức năng của chính người chơi, hiện sẵn trên màn hình đêm
-     để ai cũng nhớ mình là vai gì, nhất là người không có chức năng
-     ban đêm chỉ ngồi chờ. */
+  /* Tên chức năng của chính người chơi. Không hiện ở trên cùng màn
+     hình nữa (người bên cạnh liếc sang là lộ) — chỉ hiện trong khu
+     lá bài của tôi khi giữ tay xem bài, xem roleCardHtml. */
   var role=v.me.role;if(!role||!ROLES[role])return"";
   var wolf=v.me.packInfo?' class="wolfname"':"";
   return '<div class="myrole"><span class="pill">'+roleIcon(role,22)+
@@ -1923,17 +1932,17 @@ function playerList(v,showReady){
   }).join("")+"</div>";
 }
 function roleCardHtml(v,flip){
+  /* Chỉ hiện khi đang giữ tay xem lá bài của tôi: tên vai + băng phe
+     (Phe Sói đỏ / Phe Cupid hồng) nằm hết ở đây, phía dưới màn hình.
+     Phần trên màn hình đêm/ngày của mọi người giống hệt nhau, người
+     bên cạnh liếc sang không thấy phe hay chức năng của mình. */
   var role=v.me.role;if(!role)return"";
   var f=factionInfo(v);
   var extra="";
-  if(v.me.packInfo)extra+='<p>Đàn sói gồm: '+v.me.packInfo.map(function(w){
-    return '<span class="wolfname">'+esc(seatLabel(w))+(w.isMe?" (Bạn)":"")+(w.alive?"":" (đã chết)")+"</span>";}).join(", ")+"</p>";
-  if(v.me.loverName)extra+='<p>Người yêu của bạn: <b style="color:var(--ink)">'+esc(v.me.loverName)+"</b></p>";
-  if(v.me.cupidFaction&&v.me.cupidFaction.length>1)extra+='<p>Phe Cupid gồm: <b style="color:var(--ink)">'+esc(v.me.cupidFaction.join(", "))+"</b></p>";
-  if(v.me.turned)extra+='<p><b style="color:#ffb3ae">Bạn đã hóa thành sói.</b></p>';
   if(v.me.cupidReturned)extra+='<p><b style="color:#8fe3bb">Cặp đôi đã chết hết — bạn đã quay về phe dân, chơi như dân làng thường, thắng thua theo phe dân.</b></p>';
   return '<div class="cardstage">'+playcardHtml(role,f,"SỐ "+v.me.seat+" · "+v.me.name.toUpperCase(),flip)+"</div>"+
     '<div class="holdhint">Thả tay để úp bài lại</div>'+
+    myRoleHtml(v)+wolfBannerHtml(v)+cupidBannerHtml(v)+
     '<div class="card cardbelow"><p>'+esc(ROLES[role].desc)+"</p>"+extra+"</div>";
 }
 function holdRoleHtml(v,big){
@@ -1994,15 +2003,31 @@ function cupidBannerHtml(v){
     "<span>"+(ci.amCupid?"Bạn là Cupid — Phe Cupid":"Bạn thuộc Phe Cupid")+"</span>"+
     icon("cupid","#ffb3cd",28)+"</div>"+lines+"</div>";
 }
+function seerResultHtml(s){
+  /* Kết quả soi hiện thật rõ: là Sói thì băng đỏ chữ thật lớn kèm
+     icon sói, không phải Sói thì băng xanh. Chỉ máy Tiên tri mới
+     có dữ liệu này nên máy người khác không thấy. */
+  if(!s)return"";
+  return '<div class="seerresult '+(s.isWolf?"wolf":"safe")+'" role="status">'+
+    '<div class="sr-who">'+esc(seatLabel(s))+"</div>"+
+    '<div class="sr-verdict">'+icon(s.isWolf?"wolf":"guard",s.isWolf?"#ffd9d4":"#c9f5de",42)+
+    "<span>"+(s.isWolf?"LÀ SÓI":"KHÔNG PHẢI SÓI")+"</span></div>"+
+    '<div class="sr-sub">Kết quả soi đêm '+s.night+"</div></div>";
+}
 function privateInfoHtml(v){
   var bits=[];
   if(v.me.notice)bits.push('<div class="callbox"><div class="call" style="font-size:16px">'+esc(v.me.notice)+"</div></div>");
   if(v.me.seerLog&&v.me.seerLog.length){
-    bits.push('<div class="card"><b>Kết quả soi của bạn</b><div class="plist">'+
-      v.me.seerLog.map(function(s){
-        return '<div class="prow"><span class="ava seat">'+(s.seat||"")+'</span><span class="grow">Đêm '+s.night+": "+esc(seatLabel(s))+'</span>'+
-          (s.isWolf?'<span class="badge red">SÓI</span>':'<span class="badge">Không phải Sói</span>')+"</div>";
-      }).join("")+"</div></div>");
+    /* Kết quả mới nhất hiện băng lớn cho dễ nhìn (kể cả khi đêm vừa
+       kết thúc ngay lúc soi xong), các đêm trước liệt kê ở dưới. */
+    bits.push(seerResultHtml(v.me.seerLog[v.me.seerLog.length-1]));
+    if(v.me.seerLog.length>1){
+      bits.push('<div class="card"><b>Kết quả soi các đêm trước</b><div class="plist">'+
+        v.me.seerLog.slice(0,-1).map(function(s){
+          return '<div class="prow"><span class="ava seat">'+(s.seat||"")+'</span><span class="grow">Đêm '+s.night+": "+esc(seatLabel(s))+'</span>'+
+            (s.isWolf?'<span class="badge red">SÓI</span>':'<span class="badge">Không phải Sói</span>')+"</div>";
+        }).join("")+"</div></div>");
+    }
   }
   if(v.me.potions){
     bits.push('<p class="muted small center">Bình cứu: '+(v.me.potions.save?"còn":"đã dùng")+
@@ -2141,19 +2166,22 @@ function optionsHtml(v,action){
 function actionHtml(v){
   var a=v.action;
   var h='<div class="card"><h3 style="font-size:22px">'+esc(a.title)+"</h3>"+
-        '<p class="muted" style="line-height:1.6">'+esc(a.hint)+"</p>";
+        (a.type==="seerResult"&&a.result?"":'<p class="muted" style="line-height:1.6">'+esc(a.hint)+"</p>");
   if(a.type==="witch"&&a.victimNotice){
     h+='<div class="witchnotice" role="status">'+esc(a.victimNotice)+"</div>";
   }
-  if(a.done){
+  if(a.type==="seerResult"){
+    /* Soi xong là xong luôn, không nút Đã xem/Xong: chỉ hiện kết quả
+       thật rõ và chờ trời sáng như mọi người đã xong chức năng. */
+    h+=seerResultHtml(a.result)+
+       '<p class="muted small center">Đã soi xong ✓ — chờ mọi người thao tác xong, trời sẽ sáng.</p>';
+  }else if(a.done){
     h+='<button class="btn primary" disabled>Đã xong ✓</button>'+
        '<p class="muted small center">Chờ mọi người thao tác xong, trời sẽ sáng.</p>';
   }else if(a.type==="cupidFaction"){
     h+='<button class="btn primary" data-act="cupidFactionAck">Xong</button>';
-  }else if(a.type==="seerResult"){
-    h+='<button class="btn primary" data-act="seerAck">Đã xem — Xong</button>';
   }else if(a.primaryDone&&a.factionPending){
-    h+='<p class="muted center">Chức năng của bạn đã xong. Xem băng Phe Cupid màu hồng ở trên rồi bấm Xong.</p>'+
+    h+='<p class="muted center">Chức năng của bạn đã xong. Giữ tay vào lá bài của tôi ở dưới để xem băng Phe Cupid màu hồng, rồi bấm Xong.</p>'+
        '<button class="btn primary" data-act="cupidFactionAck">Xong</button>';
   }else if(a.type==="witch"){
     if(a.victims&&a.victims.length&&(a.potions.save||a.selectedSave)){
@@ -2214,9 +2242,6 @@ function renderNight(v){
   h+='<div class="phasebanner"><div class="pb-night">Đêm '+v.night+'</div>'+
      '<div class="pb-name">Ban đêm</div></div>'+
      '<p class="muted small center" style="margin:6px 0 0">Mọi chức năng đang mở song song — thao tác xong bấm Xong trên máy mình.</p>';
-  h+=myRoleHtml(v);
-  h+=wolfBannerHtml(v);
-  h+=cupidBannerHtml(v);
   if(v.action){
     h+=actionHtml(v);
   }else{
@@ -2227,6 +2252,7 @@ function renderNight(v){
          :"Bạn đã chết — giữ im lặng, chờ trời sáng.")+"</p></div>";
   }
   h+='<div class="card"><b>Chỗ ngồi quanh bàn</b>'+tableHtml(v,false)+"</div>";
+  h+=holdRoleHtml(v);
   $("app").innerHTML=h;
 }
 function renderDawnWait(v){
@@ -2234,13 +2260,12 @@ function renderDawnWait(v){
   var h=topbar(v);
   h+='<div class="phasebanner"><div class="pb-night">Hết đêm '+v.night+'</div>'+
      '<div class="pb-name">Trời sắp sáng</div></div>';
-  h+=myRoleHtml(v);
-  h+=wolfBannerHtml(v);
-  h+=cupidBannerHtml(v);
   h+='<div class="card nightwait"><div class="moon">'+icon("sun","#f2b84b",72)+"</div>"+
     "<h2>Trời sáng</h2><p>"+
     (v.me.isHost?"Gọi cả làng thức dậy, rồi bấm công bố kết quả buổi sáng ở dưới."
                 :"Chờ chủ phòng công bố kết quả buổi sáng.")+"</p></div>";
+  h+=privateInfoHtml(v);
+  h+=holdRoleHtml(v);
   if(v.me.isHost){
     h+=hostBar('<button class="btn primary" data-act="announceDawn">Công bố kết quả buổi sáng</button>');
   }
@@ -2260,8 +2285,6 @@ function renderDawn(v){
      '<h2 class="big">Trời sáng — đêm '+v.night+"</h2></div>";
   h+=mySeatHtml(v);
   h+=silencedNoticeHtml(v);
-  h+=wolfBannerHtml(v);
-  h+=cupidBannerHtml(v);
   h+=deathsHtml(v.dawnInfo?v.dawnInfo.deaths:[]);
   h+=privateInfoHtml(v);
   h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+tableHtml(v,false)+playerList(v,false)+"</div>";
@@ -2279,8 +2302,6 @@ function renderDay(v){
   h+=mySeatHtml(v);
   if(!v.me.alive)h+='<p class="center" style="color:#ffb3ae;font-weight:700">Bạn đã chết — giữ im lặng, xem làng thảo luận.</p>';
   h+=silencedNoticeHtml(v);
-  h+=wolfBannerHtml(v);
-  h+=cupidBannerHtml(v);
   h+=privateInfoHtml(v);
   if(v.daySub==="discuss"){
     h+='<div class="card center"><div class="small muted" style="font-weight:800;letter-spacing:.14em">THẢO LUẬN</div>'+
@@ -2293,7 +2314,7 @@ function renderDay(v){
     }
     h+="</div>";
     h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+tableHtml(v,false)+playerList(v,false)+"</div>";
-    h+=logHtml(v)+holdRoleHtml(v);
+    h+=logHtml(v);
     if(v.me.isHost){
       /* Chỉ máy chủ phòng có chỗ nhập kết quả vote ngoài đời.
          Máy người chơi thường chỉ thấy trạng thái ban ngày ở trên. */
@@ -2353,18 +2374,17 @@ function renderDay(v){
     }
     h+="</div>";
     h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+tableHtml(v,false)+playerList(v,false)+"</div>";
-    h+=logHtml(v)+holdRoleHtml(v);
+    h+=logHtml(v);
     if(v.me.isHost){
       h+=hostBar('<button class="btn primary" data-act="voteContinue">Đêm tiếp theo — cả làng đi ngủ</button>');
     }else h+='<p class="muted small center" style="margin-top:14px">Chờ chủ phòng chuyển sang đêm tiếp theo.</p>';
   }
+  h+=holdRoleHtml(v);
   $("app").innerHTML=h;
 }
 function renderHunter(v){
   document.body.classList.remove("night");
   var h=topbar(v);
-  h+=wolfBannerHtml(v);
-  h+=cupidBannerHtml(v);
   if(v.hunter&&v.hunter.amHunter){
     h+='<div class="card"><h3 style="font-size:24px">Thợ săn — bắn theo một người</h3>'+
        '<p class="muted">Bạn đã chết. Chọn một người để bắn theo trước khi ván tiếp tục.</p>'+
@@ -2382,6 +2402,7 @@ function renderHunter(v){
   if(v.me.isHost){
     h+='<button class="btn ghost small" data-act="skipHunter" style="margin:14px auto 0;display:flex">Thợ săn không bắn / bỏ qua</button>';
   }
+  h+=holdRoleHtml(v);
   $("app").innerHTML=h;
 }
 function renderGameover(v){
@@ -2675,7 +2696,6 @@ document.addEventListener("click",function(e){
       break;
     }
     case "cupidFactionAck":sendAct({a:"cupidFactionAck"});break;
-    case "seerAck":sendAct({a:"seerAck"});break;
     case "witchSave":UI.witchSave=arg||null;render();break;
     case "witchPoison":UI.witchPoison=arg||null;render();break;
     case "witchConfirm":
