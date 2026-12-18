@@ -96,7 +96,6 @@ label.flabel{display:block;font-size:13px;font-weight:700;color:var(--muted);mar
 .rolerow .ric{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;background:rgba(10,15,36,.55)}
 .rolerow .ric svg{width:23px;height:23px}
 .rolerow .rname{font-weight:700;font-size:15px}
-.rolerow .rdesc{font-size:12px;color:var(--muted);line-height:1.35}
 .rolerow .grow{flex:1;min-width:0}
 .ministep{display:flex;align-items:center;gap:7px;flex:none}
 .ministep button{width:40px;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:20px;font-weight:800}
@@ -1854,8 +1853,7 @@ function renderLobby(v){
       h+='<div class="faction">'+g[1]+"</div>";
       ROLE_ORDER.filter(function(r){return ROLES[r].faction===g[0];}).forEach(function(r){
         h+='<div class="rolerow"><span class="ric">'+roleIcon(r)+'</span>'+
-          '<span class="grow"><span class="rname">'+esc(ROLES[r].name)+'</span>'+
-          '<div class="rdesc">'+esc(ROLES[r].desc)+"</div></span>"+
+          '<span class="grow"><span class="rname">'+esc(ROLES[r].name)+'</span></span>'+
           '<span class="ministep"><button data-act="deck" data-arg="'+r+':-1" '+((deck[r]||0)<=0?"disabled":"")+'>−</button>'+
           '<span class="n">'+(deck[r]||0)+"</span>"+
           '<button data-act="deck" data-arg="'+r+':1" '+((deck[r]||0)>=ROLES[r].max?"disabled":"")+">+</button></span></div>";
