@@ -307,6 +307,13 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 .apppreview img{width:64px;height:64px;border-radius:15px;box-shadow:0 10px 26px rgba(0,0,0,.45);flex:none}
 .apppreview p{margin:0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:70;background:#232f6b;border:1px solid var(--line);color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:700;font-size:14px;max-width:92vw;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.5)}
+.connbanner{margin:10px 0 14px;padding:15px 16px;border-radius:16px;text-align:center;
+  background:linear-gradient(180deg,rgba(229,83,75,.34),rgba(160,32,32,.26));border:2px solid #e5534b;color:#ffe9e7}
+.connbanner .cb-t{font-size:19px;font-weight:800;line-height:1.35}
+.connbanner .cb-s{font-size:14px;font-weight:600;line-height:1.55;color:#ffc9c4;margin-top:5px}
+.connbanner .btn{margin-top:11px;min-height:50px}
+.lastroom{border-color:rgba(242,184,75,.6);background:linear-gradient(180deg,rgba(242,184,75,.16),rgba(21,29,66,.9))}
+.lastroom .lr-code{font-size:38px;font-weight:800;letter-spacing:.26em;color:var(--amber2);text-align:center;margin:2px 0 2px 8px}
 .err{color:#ffb3ae;font-weight:600;font-size:14px;margin-top:10px;line-height:1.5}
 .rowbtns{display:flex;gap:10px}.rowbtns .btn{flex:1}
 .winner{text-align:center;padding:34px 14px}
@@ -329,7 +336,7 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 var SUPABASE_URL="https://lhclujbunbapajghsvgh.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoY2x1amJ1bmJhcGFqZ2hzdmdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNDA4MDUsImV4cCI6MjExMDkxNjgwNX0.qsn471uVQqevJuVemGbBakQK-iI48it7YHbhl_RPeUw";
 var MQTT_BROKERS=["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081"];
-var BUILD="masoi-8";
+var BUILD="masoi-9";
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
@@ -732,6 +739,8 @@ function connectTransport(code,isHost,onRaw){
 var C={mode:null,code:null,name:null,myId:null,transport:null,view:null,
        keyPair:null,hostKey:null,myCid:null,joinTimer:null,pingTimer:null,
        lastViewSeq:0,pendingAct:null,actTimer:null,
+       lastPongAt:0,connLost:false,reconnecting:false,reconnectTimer:null,
+       browserOffline:false,lastGuestMsgAt:0,hostRebuilding:false,lastHostRebuildAt:0,
        status:"",error:""};
 var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,phaseKey:"",holdRole:false,flipAnim:false,infoOpen:false,galleryOpen:false,galleryIdx:0,installOpen:false,lynchSel:null,lynchConfirm:false,seatSel:null,actPending:false};
 
@@ -787,6 +796,90 @@ function normalizeSeats(){
   });
 }
 
+/* ---------- Vào lại phòng cũ khi rớt mạng / lỡ đóng app ----------
+   Máy này nhớ phòng gần nhất (mã + tên + chủ phòng hay khách) để mở
+   app lên là có nút vào lại đúng ghế cũ, không phải nhớ mã hay gõ lại
+   tên. Máy chủ phòng còn giữ bản chụp trạng thái ván trên chính máy
+   đó: chủ phòng lỡ đóng app/mất mạng rồi mở lại vẫn mở lại được đúng
+   phòng cũ với nguyên vai, ghế, diễn biến; khách tự nối lại về ghế
+   của mình bằng khóa định danh ghế đã có. Đóng/rời phòng thì xóa. */
+var LAST_ROOM_KEY="masoi-last-room",HOST_STATE_KEY="masoi-host-state";
+var ROOM_MEMORY_MS=12*60*60*1000;
+function saveLastRoom(isHost){
+  try{localStorage.setItem(LAST_ROOM_KEY,JSON.stringify(
+    {code:C.code,name:C.name,isHost:!!isHost,ts:Date.now()}));}catch(e){}
+  try{
+    var codes=JSON.parse(localStorage.getItem("masoi-forgotten-rooms")||"[]")
+      .filter(function(c){return c!==C.code;});
+    localStorage.setItem("masoi-forgotten-rooms",JSON.stringify(codes));
+  }catch(e){}
+}
+function loadLastRoom(){
+  try{
+    var r=JSON.parse(localStorage.getItem(LAST_ROOM_KEY)||"null");
+    if(r&&r.code&&r.name&&Date.now()-(r.ts||0)<=ROOM_MEMORY_MS)return r;
+  }catch(e){}
+  /* Máy từng vào phòng từ trước khi có nút vào lại: khóa định danh
+     ghế masoi-seat-<mã>-<tên> đã lưu trên máy cho biết phòng cũ và
+     tên đã dùng, nên nút Vào lại phòng cũ vẫn hiện được ngay. */
+  try{
+    var found=null;
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i)||"";
+      var m=k.match(/^masoi-seat-([A-Za-z0-9]{5})-(.+)$/);
+      if(m&&!isForgottenRoom(m[1].toUpperCase()))
+        found={code:m[1].toUpperCase(),name:m[2],isHost:false,ts:0,inferred:true};
+    }
+    return found;
+  }catch(e){return null;}
+}
+function forgetLastRoom(){
+  var r=null;
+  try{r=JSON.parse(localStorage.getItem(LAST_ROOM_KEY)||"null");}catch(e){}
+  try{localStorage.removeItem(LAST_ROOM_KEY);}catch(e){}
+  try{localStorage.removeItem(HOST_STATE_KEY);}catch(e){}
+  /* Nhớ mã phòng vừa quên để thẻ phòng cũ không tự hiện lại từ khóa
+     ghế còn lưu trên máy (khóa ghế vẫn giữ để vào lại đúng ghế). */
+  try{
+    var codes=[];
+    if(r&&r.code)codes.push(r.code);
+    for(var i=0;i<localStorage.length;i++){
+      var m=(localStorage.key(i)||"").match(/^masoi-seat-([A-Za-z0-9]{5})-/);
+      if(m)codes.push(m[1].toUpperCase());
+    }
+    if(codes.length)localStorage.setItem("masoi-forgotten-rooms",JSON.stringify(codes));
+  }catch(e){}
+}
+function isForgottenRoom(code){
+  try{
+    var codes=JSON.parse(localStorage.getItem("masoi-forgotten-rooms")||"[]");
+    return codes.indexOf(code)>=0;
+  }catch(e){return false;}
+}
+function saveHostState(){
+  if(C.mode!=="host"||!G)return;
+  try{
+    var game=JSON.parse(JSON.stringify(G,function(k,v){
+      return (k==="key"||k==="pendingProve")?undefined:v;
+    }));
+    localStorage.setItem(HOST_STATE_KEY,JSON.stringify(
+      {code:C.code,name:C.name,ts:Date.now(),game:game}));
+  }catch(e){}
+}
+function loadHostState(code){
+  try{
+    var r=JSON.parse(localStorage.getItem(HOST_STATE_KEY)||"null");
+    if(!r||r.code!==code||!r.game||Date.now()-(r.ts||0)>ROOM_MEMORY_MS)return null;
+    return r;
+  }catch(e){return null;}
+}
+function agoText(ts){
+  var m=Math.max(0,Math.round((Date.now()-ts)/60000));
+  if(m<1)return"vừa xong";
+  if(m<60)return m+" phút trước";
+  var h=Math.floor(m/60);
+  return h+" giờ"+(m%60?" "+(m%60)+" phút":"")+" trước";
+}
 function pushViews(){
   if(!G)return;
   /* Mỗi lượt đẩy view có số thứ tự tăng dần: máy khách bỏ qua view cũ
@@ -795,6 +888,7 @@ function pushViews(){
      xong mà màn hình lại hiện nút Soi như chưa soi. */
   G.viewSeq=(G.viewSeq||0)+1;
   G._pushCount=(G._pushCount||0)+1;
+  saveHostState();
   C.view=buildView(C.myId);
   render();
   G.players.forEach(function(p){
@@ -815,17 +909,23 @@ function sendToGuest(p,obj){
 /* ---------- Khách vào phòng ---------- */
 function hostOnRaw(msg){
   if(!G||!msg)return;
+  C.lastGuestMsgAt=Date.now();
   if(msg.kind==="join"){
     handleJoin(msg);
   }else if(msg.kind==="prove"){
     handleProve(msg);
   }else if(msg.kind==="enc"){
     var p=G.players.find(function(x){return x.cid===msg.cid;});
-    if(!p)return;
+    if(!p||!p.key){
+      /* Máy khách còn giữ khóa cũ (vd chủ phòng vừa mở lại phòng):
+         bảo máy đó vào lại phòng để lấy khóa mới, về đúng ghế cũ. */
+      if(C.transport)C.transport.send({kind:"rejoin",cid:msg.cid});
+      return;
+    }
     decObj(p.key,msg.env).then(function(obj){
       if(!obj)return;
       p.online=true;p.lastSeen=Date.now();
-      if(obj.t==="ping"){return;}
+      if(obj.t==="ping"){sendToGuest(p,{t:"pong"});return;}
       if(obj.t==="hello"){pushViews();return;}
       if(obj.t==="leave"){
         if(G.phase==="lobby"){G.players=G.players.filter(function(x){return x.id!==p.id;});normalizeSeats();}
@@ -1721,6 +1821,7 @@ function sendAct(obj){
 }
 function guestOnRaw(msg){
   if(!msg||msg.cid!==C.myCid)return;
+  if(msg.kind==="rejoin"){guestReconnect();return;}
   if(msg.kind==="challenge"){
     if(!C.idKey||!cryptoOk)return;
     crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},C.idKey,
@@ -1730,6 +1831,8 @@ function guestOnRaw(msg){
     }).catch(function(){});
   }else if(msg.kind==="welcome"){
     C.myId=msg.playerId;
+    C.lastPongAt=Date.now();C.connLost=false;
+    saveLastRoom(false);
     deriveKey(C.keyPair?C.keyPair.privateKey:null,msg.hostPub).then(function(key){
       C.hostKey=key;
       encObj(key,{t:"hello"}).then(function(env){
@@ -1744,13 +1847,18 @@ function guestOnRaw(msg){
   }else if(msg.kind==="enc"){
     decObj(C.hostKey,msg.env).then(function(obj){
       if(!obj)return;
+      if(obj.t==="pong"){
+        C.lastPongAt=Date.now();
+        if(C.connLost&&!C.reconnecting){C.connLost=false;render();}
+        return;
+      }
       if(obj.t==="ack"){
         if(C.pendingAct&&obj.actId===C.pendingAct.actId){
           C.pendingAct.acked=true;C.pendingAct.ackAt=Date.now();
         }
         return;
       }
-      C.lastViewAt=Date.now();
+      C.lastViewAt=Date.now();C.lastPongAt=Date.now();
       if(obj.t==="view"){
         var seq=obj.view.seq||0;
         /* Bỏ view cũ đến muộn, không cho màn hình quay ngược trạng thái. */
@@ -1813,56 +1921,97 @@ function loadIdentity(code,name){
     });
   }).catch(function(){return null;});
 }
-function joinRoom(name,code){
-  C.mode="guest";C.name=name;C.code=code;C.myCid=uid();C.view=null;C.error="";C.lastViewSeq=0;clearPendingAct();
-  C.status="Đang tìm phòng "+code+"…";render();
-  Promise.all([genKeyPair(),loadIdentity(code,name)]).then(function(parts){
+function guestConnect(){
+  /* Nối vào phòng C.code bằng tên C.name: khóa định danh ghế trên máy
+     này giúp chủ phòng nhận ra đúng ghế cũ dù vào lại bao nhiêu lần. */
+  C.myCid=uid();
+  return Promise.all([genKeyPair(),loadIdentity(C.code,C.name)]).then(function(parts){
     C.keyPair=parts[0];
     C.idKey=parts[1]?parts[1].privateKey:null;
     C.idPub=parts[1]?parts[1].pub:null;
     var attempts=[
-      function(){return guestAttempt(connectSupabase(code,guestOnRaw),6000);}
+      function(){return guestAttempt(connectSupabase(C.code,guestOnRaw),6000);}
     ];
     MQTT_BROKERS.forEach(function(_,i){
-      attempts.push(function(){return guestAttempt(connectMqtt(code,false,i,guestOnRaw,true),4500);});
+      attempts.push(function(){return guestAttempt(connectMqtt(C.code,false,i,guestOnRaw,true),4500);});
     });
-    (function next(i){
-      if(i>=attempts.length){
-        C.status="";C.mode=null;
-        C.error="Không tìm thấy phòng "+code+". Kiểm tra lại mã phòng, chắc chắn chủ phòng đang mở app, rồi thử lại.";
-        render();return;
+    return new Promise(function(resolve){
+      (function next(i){
+        if(i>=attempts.length){resolve(false);return;}
+        attempts[i]().then(function(ok){
+          if(ok||C.error)resolve(ok);
+          else next(i+1);
+        });
+      })(0);
+    });
+  });
+}
+function joinRoom(name,code){
+  C.mode="guest";C.name=name;C.code=code;C.view=null;C.error="";C.lastViewSeq=0;clearPendingAct();
+  saveLastRoom(false);
+  C.connLost=false;C.reconnecting=false;
+  C.status="Đang tìm phòng "+code+"…";render();
+  guestConnect().then(function(ok){
+    if(ok){
+      C.status="";C.lastPongAt=Date.now();
+      startGuestPing();
+      render();
+    }else{
+      C.status="";C.mode=null;
+      if(C.error)forgetLastRoom(); /* bị phòng từ chối hẳn thì không giữ thẻ */
+      else C.error="Không tìm thấy phòng "+code+". Kiểm tra lại mã phòng, chắc chắn chủ phòng đang mở app, rồi bấm Vào lại phòng cũ để thử lại.";
+      render();
+    }
+  });
+}
+function guestReconnect(){
+  /* Rớt mạng giữa ván: tự nối lại về đúng ghế cũ, không rời phòng,
+     không mất vai. Chưa nối được thì cứ thử lại mỗi 8 giây và hiện
+     nút bấm tay; chủ phòng mở lại phòng thì khách cũng tự về ghế. */
+  if(C.mode!=="guest"||C.reconnecting||!C.view)return;
+  C.reconnecting=true;C.connLost=true;C.error="";
+  clearTimeout(C.reconnectTimer);
+  if(C.transport){try{C.transport.close();}catch(e){}C.transport=null;}
+  render();
+  guestConnect().then(function(ok){
+    C.reconnecting=false;
+    if(C.mode!=="guest")return;
+    if(ok){
+      C.connLost=false;C.lastPongAt=Date.now();
+      if(C.pendingAct){C.pendingAct.startedAt=Date.now();C.pendingAct.sentAt=0;C.pendingAct.acked=false;}
+      startGuestPing();render();
+      toast("Đã nối lại phòng "+C.code+" — bạn về đúng ghế cũ.");
+    }else{
+      render();
+      if(!C.error){
+        C.reconnectTimer=setTimeout(function(){
+          if(C.mode==="guest"&&C.connLost)guestReconnect();
+        },8000);
       }
-      attempts[i]().then(function(ok){
-        if(ok){
-          C.status="";
-          startGuestPing();
-          render();
-        }else if(C.error){
-          C.status="";C.mode=null;render();
-        }else next(i+1);
-      });
-    })(0);
+    }
   });
 }
 function startGuestPing(){
   clearInterval(C.pingTimer);
   C.lastViewAt=Date.now();
+  if(!C.lastPongAt)C.lastPongAt=Date.now();
   C.pingTimer=setInterval(function(){
-    if(C.mode!=="guest"||!C.transport)return;
-    encObj(C.hostKey,{t:"ping"}).then(function(env){
-      if(C.transport)C.transport.send({kind:"enc",cid:C.myCid,env:env});
-    });
-    if(Date.now()-C.lastViewAt>30000){
-      /* mất liên lạc lâu: chào lại để chủ phòng gửi view mới */
-      exportPub(C.keyPair).then(function(pub){
-        if(C.transport)C.transport.send({kind:"join",cid:C.myCid,name:C.name,pub:pub,idPub:C.idPub,build:BUILD});
+    if(C.mode!=="guest"||C.reconnecting)return;
+    if(C.transport){
+      encObj(C.hostKey,{t:"ping"}).then(function(env){
+        if(C.transport)C.transport.send({kind:"enc",cid:C.myCid,env:env});
       });
-      C.lastViewAt=Date.now();
+    }
+    if(Date.now()-C.lastPongAt>18000){
+      /* 18 giây không nghe chủ phòng đáp: coi như rớt mạng, tự nối
+         lại ngay thay vì ngồi chờ màn hình đứng im. */
+      guestReconnect();
     }
   },6000);
 }
 function createRoom(name){
   C.mode="host";C.name=name;C.code=randCode();C.view=null;C.error="";
+  saveLastRoom(true);
   C.status="Đang tạo phòng…";render();
   genKeyPair().then(function(kp){
     C.keyPair=kp;
@@ -1875,24 +2024,86 @@ function createRoom(name){
     }
     C.transport=t;C.status="";
     newGame(name);
+    saveLastRoom(true);
+    C.lastGuestMsgAt=Date.now();
     pushViews();
-    clearInterval(C.pingTimer);
-    C.pingTimer=setInterval(function(){
-      if(C.mode!=="host"||!G)return;
-      var changed=false;
-      G.players.forEach(function(p){
-        if(!p.isHost&&p.online&&p.lastSeen&&Date.now()-p.lastSeen>20000){p.online=false;changed=true;}
-      });
-      if(changed&&(G.phase==="lobby"||G.phase==="day"))pushViews();
-      else if(G.phase==="night")render(); /* cập nhật chỉ báo đã xong */
-    },3000);
+    startHostLoop();
+  });
+}
+function startHostLoop(){
+  clearInterval(C.pingTimer);
+  C.pingTimer=setInterval(function(){
+    if(C.mode!=="host"||!G)return;
+    var changed=false;
+    G.players.forEach(function(p){
+      if(!p.isHost&&p.online&&p.lastSeen&&Date.now()-p.lastSeen>20000){p.online=false;changed=true;}
+    });
+    if(changed&&(G.phase==="lobby"||G.phase==="day"))pushViews();
+    else if(G.phase==="night")render(); /* cập nhật chỉ báo đã xong */
+    /* Khách ping mỗi 6 giây; im lặng quá lâu nghĩa là kênh của chủ
+       phòng đã chết (rớt mạng dài, đổi mạng…): tự dựng lại kênh với
+       cùng mã phòng để khách nối lại về ghế cũ. */
+    if(G.players.length>1&&Date.now()-C.lastGuestMsgAt>90000&&
+       Date.now()-C.lastHostRebuildAt>90000){
+      hostRebuildTransport();
+    }
+  },3000);
+}
+function hostRebuildTransport(){
+  if(C.mode!=="host"||!G||C.hostRebuilding)return;
+  C.hostRebuilding=true;C.lastHostRebuildAt=Date.now();
+  var old=C.transport;
+  connectTransport(C.code,true,hostOnRaw).then(function(t){
+    C.hostRebuilding=false;
+    if(C.mode!=="host"||!G){if(t)t.close();return;}
+    if(!t)return; /* vòng lặp chủ phòng sẽ thử lại sau */
+    C.transport=t;
+    if(old&&old!==t){try{old.close();}catch(e){}}
+    C.lastGuestMsgAt=Date.now();
+    pushViews();
+  });
+}
+function restoreHostRoom(saved){
+  /* Chủ phòng mở lại đúng phòng cũ từ bản chụp trên máy này: nguyên
+     mã phòng, ghế, vai và diễn biến. Khách đang chờ sẽ tự nối lại
+     về ghế của họ; khách cũng rớt mạng thì bấm Vào lại phòng cũ. */
+  C.mode="host";C.name=saved.name;C.code=saved.code;C.view=null;C.error="";
+  C.connLost=false;C.reconnecting=false;
+  C.status="Đang mở lại phòng "+saved.code+"…";render();
+  genKeyPair().then(function(kp){
+    C.keyPair=kp;
+    return connectTransport(C.code,true,hostOnRaw);
+  }).then(function(t){
+    if(!t){
+      C.mode=null;C.status="";
+      C.error="Chưa nối được mạng để mở lại phòng "+saved.code+". Kiểm tra mạng rồi bấm mở lại phòng cũ lần nữa nhé.";
+      render();return;
+    }
+    C.transport=t;C.status="";
+    G=saved.game;
+    G.code=C.code;
+    G.players.forEach(function(p){
+      p.key=null;p.pendingProve=null;
+      if(p.isHost){p.cid="host";p.online=true;}
+      else{p.cid=null;p.online=false;}
+    });
+    normalizeSeats();
+    C.myId=hostPlayer().id;
+    C.lastGuestMsgAt=Date.now();
+    saveLastRoom(true);
+    pushViews();
+    startHostLoop();
+    toast("Đã mở lại phòng "+C.code+" — mọi người sẽ tự nối lại về ghế cũ.");
   });
 }
 function leaveToHome(reason){
   clearInterval(C.pingTimer);
+  clearTimeout(C.reconnectTimer);
   if(C.transport){try{C.transport.close();}catch(e){}}
   clearPendingAct();
+  forgetLastRoom();
   C.mode=null;C.view=null;C.transport=null;G=null;C.status="";C.lastViewSeq=0;
+  C.connLost=false;C.reconnecting=false;
   C.error=reason||"";
   render();
 }
@@ -1915,9 +2126,11 @@ function hostCloseRoom(){
 
 /* ================= GIAO DIỆN ================= */
 var _qrCache={};
+var PUBLIC_APP_URL="https://vaobepcungdk-sys.github.io/ma-soi/";
 function roomUrl(code){
-  /* QR chỉ chứa mã phòng; bạn bè mở app rồi nhập mã (hoặc quét để đọc mã). */
-  return code;
+  /* QR chứa link web đầy đủ kèm mã phòng: quét là mở thẳng web vào
+     đúng phòng này, chỉ còn nhập tên. */
+  return PUBLIC_APP_URL+"?room="+encodeURIComponent(code);
 }
 function fillQr(code){
   var el=$("qr");if(!el)return;
@@ -2146,8 +2359,26 @@ function hostBar(btnHtml){
   return '<div class="hostbar"><div class="inner">'+btnHtml+"</div></div>";
 }
 
+function lastRoomHtml(){
+  var r=loadLastRoom();
+  if(!r||C.status)return"";
+  try{
+    var invited=(new URLSearchParams(location.search).get("room")||"").toUpperCase();
+    if(invited&&invited!==r.code)return"";
+  }catch(e){}
+  return '<div class="card lastroom"><div class="small muted center" style="font-weight:800;letter-spacing:.16em">PHÒNG CŨ CỦA BẠN</div>'+
+    '<div class="lr-code">'+esc(r.code)+"</div>"+
+    '<p class="muted small center" style="margin:4px 0 12px">Bạn là <b style="color:var(--ink)">'+esc(r.name)+"</b>"+
+    (r.isHost?" (chủ phòng)":"")+(r.inferred?"":" · "+agoText(r.ts))+
+    ".<br>Rớt mạng hoặc lỡ đóng app thì bấm nút dưới để về đúng ghế cũ.</p>"+
+    '<button class="btn primary" data-act="rejoin" style="min-height:62px;font-size:18px">'+
+    (r.isHost?"Mở lại phòng cũ · ":"Vào lại phòng cũ · ")+esc(r.code)+"</button>"+
+    '<button class="btn ghost small" data-act="forgetRoom" style="margin:8px auto 0;display:flex">Quên phòng này</button></div>';
+}
 function renderHome(){
   document.body.classList.remove("night");
+  var lastRoom=loadLastRoom();
+  if(lastRoom&&!C.name)C.name=lastRoom.name;
   var prefill="";
   try{prefill=(new URLSearchParams(location.search).get("room")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);}catch(e){}
   if(prefill.length!==5)prefill="";
@@ -2157,6 +2388,7 @@ function renderHome(){
   "<h1>Ma Sói</h1></div>"+
   (C.status?'<div class="spin"></div><p class="center muted">'+esc(C.status)+"</p>":"")+
   (C.error?'<p class="err center">'+esc(C.error)+"</p>":"")+
+  lastRoomHtml()+
   (prefill?'<div class="callbox center"><div class="call" style="font-size:16px">Bạn được mời vào phòng <b>'+esc(prefill)+'</b>.<br>Nhập tên của bạn rồi bấm <b>Vào phòng</b> ở dưới.</div></div>':"")+
   '<div class="card"><label class="flabel" for="myname">Tên của bạn (bắt buộc)</label>'+
   '<input type="text" id="myname" maxlength="24" placeholder="Ví dụ: Toại" autocomplete="off" value="'+esc(C.name||"")+'">'+
@@ -2177,8 +2409,8 @@ function renderLobby(v){
   h+='<div class="card center"><div class="small muted" style="font-weight:800;letter-spacing:.16em">MÃ PHÒNG</div>'+
      '<div class="roomcode">'+esc(v.code)+"</div>"+
      '<div class="qrbox" id="qr"></div>'+
-     '<p class="muted small">Bạn bè mở app, nhập tên và mã phòng ở trên để vào. QR chứa mã phòng để quét đọc mã. Đã vào: <b style="color:var(--ink)">'+v.joined+" người</b></p>"+
-     '<button class="btn small" data-act="copyCode" style="margin:6px auto 0">Sao chép mã phòng</button></div>';
+     '<p class="muted small">Bạn bè quét QR là mở thẳng web vào phòng này, chỉ cần nhập tên. Hoặc mở web rồi nhập mã phòng ở trên. Đã vào: <b style="color:var(--ink)">'+v.joined+" người</b></p>"+
+     '<button class="btn small" data-act="copyCode" style="margin:6px auto 0">Sao chép link vào phòng</button></div>';
   h+=mySeatHtml(v);
   var selPlayer=UI.seatSel?v.players.find(function(p){return p.id===UI.seatSel;}):null;
   h+='<div class="card"><b>Chỗ ngồi quanh bàn</b>'+
@@ -2680,6 +2912,23 @@ function overlayHtml(){
   return "";
 }
 
+function connBannerHtml(){
+  if(C.mode==="guest"&&(C.connLost||C.browserOffline)){
+    return '<div class="connbanner" role="alert"><div class="cb-t">'+
+      (C.browserOffline?"Máy bạn đang mất mạng":"Mất kết nối với phòng "+esc(C.code||""))+"</div>"+
+      '<div class="cb-s">'+
+      (C.error?esc(C.error)
+        :"Đừng rời phòng — app đang tự nối lại về đúng ghế của bạn. Có mạng lại là chơi tiếp như cũ.")+
+      "</div>"+
+      '<button class="btn primary" data-act="reconnectNow" '+(C.reconnecting?"disabled":"")+">"+
+      (C.reconnecting?"Đang nối lại…":"Kết nối lại ngay")+"</button></div>";
+  }
+  if(C.mode==="host"&&C.browserOffline){
+    return '<div class="connbanner" role="alert"><div class="cb-t">Máy chủ phòng đang mất mạng</div>'+
+      '<div class="cb-s">Phòng vẫn giữ nguyên trên máy này. Có mạng lại, mọi người sẽ tự nối lại về ghế cũ — đừng đóng phòng.</div></div>';
+  }
+  return"";
+}
 function render(){
   var v=C.view;
   if(!C.mode||!v){renderHome();$("overlay").innerHTML=overlayHtml();bindGallery();return;}
@@ -2711,6 +2960,8 @@ function render(){
     case "gameover":renderGameover(v);break;
     default:renderHome();
   }
+  var banner=connBannerHtml();
+  if(banner)$("app").insertAdjacentHTML("afterbegin",banner);
   $("overlay").innerHTML=overlayHtml();bindGallery();
 }
 
@@ -2744,11 +2995,25 @@ document.addEventListener("click",function(e){
       if(code.length!==5){toast("Mã phòng có 5 ký tự.");$("roomcode").focus();return;}
       C.error="";joinRoom(name2,code);break;
     }
+    case "rejoin":{
+      var lr=loadLastRoom();if(!lr){render();break;}
+      C.error="";
+      if(lr.isHost){
+        var hs=loadHostState(lr.code);
+        if(hs)restoreHostRoom(hs);
+        else{forgetLastRoom();C.error="Phòng cũ đã hết hạn giữ trên máy này. Tạo phòng mới nhé.";render();}
+      }else joinRoom(lr.name,lr.code);
+      break;
+    }
+    case "forgetRoom":forgetLastRoom();C.error="";render();break;
+    case "reconnectNow":
+      C.lastPongAt=0;guestReconnect();break;
     case "copyCode":{
-      var done=function(){toast("Đã sao chép mã phòng "+C.code);};
+      var link=roomUrl(C.code);
+      var done=function(){toast("Đã sao chép link vào phòng "+C.code);};
       if(navigator.clipboard&&navigator.clipboard.writeText){
-        navigator.clipboard.writeText(C.code).then(done,function(){toast("Mã phòng: "+C.code);});
-      }else toast("Mã phòng: "+C.code);
+        navigator.clipboard.writeText(link).then(done,function(){toast(link);});
+      }else toast(link);
       break;
     }
     case "leave":guestLeave();break;
@@ -2891,6 +3156,26 @@ window.__masoi={
         voteContinue:hostVoteContinue,playAgain:playAgain,setTarget:hostSetTarget,
         deckDelta:hostDeckDelta,quickPick:hostQuickPick}
 };
+/* Rớt mạng rồi có lại, hoặc quay lại app sau khi máy ngủ: nối lại
+   ngay về phòng cũ thay vì chờ hết vòng kiểm tra. */
+window.addEventListener("offline",function(){
+  C.browserOffline=true;
+  if(C.mode)render();
+});
+window.addEventListener("online",function(){
+  C.browserOffline=false;
+  if(C.mode==="guest"){C.lastPongAt=0;guestReconnect();}
+  else if(C.mode==="host"){hostRebuildTransport();render();}
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden"){
+    saveHostState();
+    return;
+  }
+  if(C.mode==="guest"&&Date.now()-C.lastPongAt>15000)guestReconnect();
+  else if(C.mode==="host"&&G&&G.players.length>1&&Date.now()-C.lastGuestMsgAt>45000)hostRebuildTransport();
+});
+window.addEventListener("pagehide",function(){saveHostState();});
 render();
 </script>
 </body>
