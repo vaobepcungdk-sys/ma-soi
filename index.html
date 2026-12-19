@@ -359,11 +359,11 @@ function $(id){return document.getElementById(id);}
 var ROLES={
   wolf:     {name:"Sói",faction:"wolf",color:"#e5534b",max:6,desc:"Thức cùng đàn sói mỗi đêm, bỏ phiếu cắn một người. Đa số thắng, hòa thì app chọn ngẫu nhiên trong số hòa."},
   cub:      {name:"Sói con",faction:"wolf",color:"#f08a5d",max:1,desc:"Phe sói nhưng không dậy cùng đàn sói ban đêm: không bỏ phiếu cắn, không biết đàn sói là ai, đàn sói cũng không biết ai là Sói con nên có thể cắn nhầm Sói con. Nếu Sói con chết, đêm tiếp theo đàn sói được cắn hai người khác nhau — app tự biết và chỉ báo riêng cho đàn sói trong đêm đó."},
-  silencer: {name:"Sói câm lặng",faction:"wolf",color:"#b388eb",max:1,desc:"Như Sói, thêm chọn một người bị câm lặng ngày hôm sau ngay trên cùng màn hình đàn sói (chỉ gật/lắc, vẫn vote ngoài đời được). Chỉ người bị câm lặng mới biết: sáng hôm sau máy của riêng người đó hiện thông báo, những người khác không được biết ai bị câm lặng. Không trùng người hai đêm liên tiếp."},
+  silencer: {name:"Sói câm lặng",faction:"wolf",color:"#b388eb",max:1,desc:"Như Sói, thêm chọn một người bị câm lặng ngày hôm sau ngay trên cùng màn hình đàn sói (chỉ gật/lắc, vẫn vote ngoài đời được). Chỉ người bị câm lặng mới biết: sáng hôm sau máy của riêng người đó hiện thông báo, những người khác không được biết ai bị câm lặng. Được tự câm lặng chính mình. Không trùng người hai đêm liên tiếp."},
   villager: {name:"Dân làng",faction:"village",color:"#8fd0a8",max:12,desc:"Không có chức năng ban đêm. Ban ngày thảo luận và vote ngoài đời để tìm sói."},
   seer:     {name:"Tiên tri",faction:"village",color:"#6ec3e8",max:1,desc:"Mỗi đêm soi một người, biết người đó là Sói hay không phải Sói."},
   guard:    {name:"Bảo vệ",faction:"village",color:"#4cc38a",max:1,desc:"Mỗi đêm bảo vệ một người khỏi bị sói cắn, được tự bảo vệ chính mình. Không bảo vệ cùng một người hai đêm liên tiếp. Bảo vệ chỉ đỡ được sói cắn — bị phù thủy đầu độc vẫn chết."},
-  witch:    {name:"Phù thủy",faction:"village",color:"#c792ea",max:1,desc:"Có một thuốc cứu và một thuốc độc, mỗi loại dùng một lần. Bình độc giết được cả người đang được Bảo vệ bảo vệ. Chỉ khi bình cứu còn chưa dùng mới được biết nạn nhân của sói; đã dùng bình cứu rồi thì các đêm sau không được biết nạn nhân nữa."},
+  witch:    {name:"Phù thủy",faction:"village",color:"#c792ea",max:1,desc:"Có một thuốc cứu và một thuốc độc, mỗi loại dùng một lần. Được tự cứu mình nếu bị sói cắn và được tự đầu độc mình. Bình độc giết được cả người đang được Bảo vệ bảo vệ. Chỉ khi bình cứu còn chưa dùng mới được biết nạn nhân của sói; đã dùng bình cứu rồi thì các đêm sau không được biết nạn nhân nữa."},
   hunter:   {name:"Thợ săn",faction:"village",color:"#f2b84b",max:1,desc:"Mỗi đêm chỉ định một người: nếu thợ săn chết trong đêm đó, người bị chỉ định chết theo. Nếu bị vote treo cổ ban ngày, thợ săn chọn người bắn theo ngay lúc đó, trước khi công bố kết quả cuối."},
   cupid:    {name:"Cupid",faction:"village",color:"#f28bb4",max:1,desc:"Đêm đầu ghép đôi hai người khác (không ghép chính Cupid). Hai người được ghép cùng Cupid thành một phe thứ ba riêng, ba người biết nhau: ngay đêm đầu, máy của cả ba người hiện rõ băng phe Cupid màu hồng ở trên cùng màn hình, tách khỏi chức năng gốc, ghi rõ người yêu và Cupid là ai; từ đêm thứ hai trở đi băng này mới nằm ở dưới, giữ tay vào lá bài của tôi mới thấy. Một người trong cặp đôi chết trong đêm thì người kia chết theo ngay đêm đó; bị vote treo cổ ban ngày thì người kia chết ngay trong đêm liền sau ngày vote đó, sáng hôm sau công bố cùng kết quả đêm, chỉ hiện tên. Phe Cupid thắng khi trở thành phe sống sót cuối cùng. Phe dân chỉ thắng khi sói chết hết và phe Cupid cũng không còn nữa; sói chết hết mà phe Cupid còn sống thì ván chơi tiếp, phe dân đối đầu phe Cupid. Nếu cả hai người trong cặp đôi đã chết mà Cupid còn sống, Cupid rời phe Cupid, quay về phe dân và chơi như dân làng thường, thắng thua theo phe dân. Nếu Cupid chết trước khi cặp đôi chết hết, cặp đôi vẫn là phe thứ ba như cũ."},
   elder:    {name:"Già làng",faction:"village",color:"#d8c690",max:1,desc:"Có hai mạng khi bị sói cắn: cắn hai lần mới chết, ngoài ra không khác gì dân làng. Không ai được thông báo khi Già làng bị cắn lần đầu — chính Già làng cũng không biết. Bị treo cổ hoặc đầu độc thì chết ngay."},
@@ -1516,7 +1516,7 @@ function handleAction(pid,msg){
     if(p.role==="silencer"&&!td.silence){
       if(msg.silence){
         var st=P(msg.silence);
-        if(!st||!st.alive||msg.silence===pid||msg.silence===G.lastSilence)return;
+        if(!st||!st.alive||msg.silence===G.lastSilence)return;
       }
       nd.silencerTarget=msg.silence||null;
       markTask(pid,"silence");
@@ -1638,7 +1638,7 @@ function nightActionFor(p){
     if(p.role==="silencer"){
       act.silenceDone=!!td.silence;
       act.silenceSelected=nd.silencerTarget||null;
-      act.silenceOptions=opts(alive.filter(function(x){return x.id!==p.id;}),
+      act.silenceOptions=opts(alive,
                    function(x){return x.id===G.lastSilence;},
                    function(x){return x.id===G.lastSilence?"Đã câm lặng đêm trước":"";});
       /* Đồng bọn sói trong bảng chọn câm lặng cũng tô đỏ như nhau. */
@@ -2615,7 +2615,7 @@ function actionHtml(v){
     var ready=UI.sel.length===(a.type==="cupid"?2:1);
     if(a.type==="wolves"&&a.silenceOptions&&!a.silenceDone){
       h+='<b style="display:block;margin-top:6px">Sói câm lặng — chọn người câm lặng ngày mai</b>'+
-         '<p class="muted small">Người đó ngày mai không được nói, chỉ gật/lắc, vẫn vote ngoài đời được. Chỉ người đó được biết — sáng mai máy của riêng người đó hiện thông báo, người khác không biết ai bị câm lặng. Không trùng người đêm trước.</p>'+
+         '<p class="muted small">Người đó ngày mai không được nói, chỉ gật/lắc, vẫn vote ngoài đời được. Chỉ người đó được biết — sáng mai máy của riêng người đó hiện thông báo, người khác không biết ai bị câm lặng. Được tự câm lặng chính mình. Không trùng người đêm trước.</p>'+
          '<div class="opts">'+a.silenceOptions.map(function(o){
            var sel=UI.silenceSel===o.id;
            return '<button class="opt'+(sel?" sel":"")+'" data-act="silenceOpt" data-arg="'+o.id+'" '+((o.disabled||UI.actPending)?"disabled":"")+'>'+
