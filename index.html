@@ -376,10 +376,10 @@ var ROLES={
   guard:    {name:"Bảo vệ",faction:"village",color:"#4cc38a",max:1,desc:"Mỗi đêm bảo vệ một người khỏi bị sói cắn, được tự bảo vệ chính mình. Không bảo vệ cùng một người hai đêm liên tiếp. Bảo vệ chỉ đỡ được sói cắn — bị phù thủy đầu độc vẫn chết."},
   witch:    {name:"Phù thủy",faction:"village",color:"#c792ea",max:1,desc:"Có một thuốc cứu và một thuốc độc, mỗi loại dùng một lần, được dùng cả hai bình trong cùng một đêm (chọn cứu và/hoặc đầu độc rồi mới bấm Xong; bấm Xong là chốt cả đêm). Được tự cứu mình nếu bị sói cắn và được tự đầu độc mình. Bình độc giết được cả người đang được Bảo vệ bảo vệ. Chỉ khi bình cứu còn chưa dùng mới được biết nạn nhân của sói; đã dùng bình cứu rồi thì không còn được biết sói cắn ai nữa, kể cả các đêm sau."},
   hunter:   {name:"Thợ săn",faction:"village",color:"#f2b84b",max:1,desc:"Mỗi đêm chỉ định một người: nếu thợ săn chết trong đêm đó, người bị chỉ định chết theo. Nếu bị vote treo cổ ban ngày, thợ săn chọn người bắn theo ngay lúc đó, trước khi công bố kết quả cuối."},
-  cupid:    {name:"Cupid",faction:"village",color:"#f28bb4",max:1,desc:"Đêm đầu ghép đôi hai người khác (không ghép chính Cupid). Hai người được ghép cùng Cupid thành một phe thứ ba riêng, ba người biết nhau: ngay đêm đầu, máy của cả ba người hiện rõ băng phe Cupid màu hồng ở trên cùng màn hình, tách khỏi chức năng gốc, ghi rõ người yêu và Cupid là ai; từ đêm thứ hai trở đi băng này mới nằm ở dưới, giữ vào chỗ Phe của tôi mới thấy. Một người trong cặp đôi chết trong đêm thì người kia chết theo ngay đêm đó; bị vote treo cổ ban ngày thì người kia chết ngay trong đêm liền sau ngày vote đó, sáng hôm sau công bố cùng kết quả đêm, chỉ hiện tên. Phe Cupid thắng khi trở thành phe sống sót cuối cùng. Phe Cupid được ưu tiên hơn cả phe Dân lẫn phe Sói: chừng nào phe Cupid còn người sống thì cả phe Dân lẫn phe Sói đều chưa thắng được, ván chơi tiếp — sói chết hết mà phe Cupid còn sống thì phe dân đối đầu phe Cupid, số sói bằng hoặc nhiều hơn số người không phải sói còn lại mà phe Cupid còn sống thì phe Sói cũng chưa thắng. Nếu cả hai người trong cặp đôi đã chết mà Cupid còn sống, Cupid rời phe Cupid, quay về phe dân và chơi như dân làng thường, thắng thua theo phe dân. Nếu Cupid chết trước khi cặp đôi chết hết, cặp đôi vẫn là phe thứ ba như cũ."},
+  cupid:    {name:"Cupid",faction:"village",color:"#f28bb4",max:1,desc:"Đêm đầu ghép đôi hai người khác (không ghép chính Cupid). Hai người được ghép cùng Cupid thành một phe thứ ba riêng, ba người biết nhau: ngay đêm đầu, máy của cả ba người hiện rõ băng phe Cupid màu hồng ở trên cùng màn hình, tách khỏi chức năng gốc, ghi rõ người yêu và Cupid là ai; từ đêm thứ hai trở đi băng này mới nằm ở dưới, giữ vào chỗ Phe của tôi mới thấy. Một người trong cặp đôi chết trong đêm thì người kia chết theo ngay đêm đó; bị vote treo cổ ban ngày thì người kia chết ngay trong đêm liền sau ngày vote đó, sáng hôm sau công bố cùng kết quả đêm, chỉ hiện tên. Phe Cupid thắng khi trở thành phe sống sót cuối cùng. Phe Cupid được ưu tiên hơn cả phe Dân lẫn phe Sói: chừng nào phe Cupid còn người sống thì cả phe Dân lẫn phe Sói đều chưa thắng được, ván chơi tiếp — sói chết hết mà phe Cupid còn sống thì phe dân đối đầu phe Cupid, số sói bằng hoặc nhiều hơn số người không phải sói còn lại mà phe Cupid còn sống thì phe Sói cũng chưa thắng. Chán đời bị ghép đôi cũng theo phe Cupid: bị vote treo cổ không thắng riêng nữa, ván chơi tiếp và người yêu chết theo như cặp đôi thường. Nếu cả hai người trong cặp đôi đã chết mà Cupid còn sống, Cupid rời phe Cupid, quay về phe dân và chơi như dân làng thường, thắng thua theo phe dân. Nếu Cupid chết trước khi cặp đôi chết hết, cặp đôi vẫn là phe thứ ba như cũ."},
   elder:    {name:"Già làng",faction:"village",color:"#d8c690",max:1,desc:"Có hai mạng khi bị sói cắn: cắn hai lần mới chết, ngoài ra không khác gì dân làng. Không ai được thông báo khi Già làng bị cắn lần đầu — chính Già làng cũng không biết. Bị treo cổ hoặc đầu độc thì chết ngay."},
   halfwolf: {name:"Bán sói (Kẻ bị nguyền)",faction:"village",color:"#9aa5e8",max:1,desc:"Phe dân, chơi như dân làng: không có chức năng ban đêm. Nếu bị sói cắn thì không chết mà trở thành sói, được thông báo riêng cho chính người đó biết để từ đêm hôm sau thức dậy cùng đàn sói. Được bảo vệ hoặc được phù thủy cứu thì không hóa sói."},
-  jester:   {name:"Chán đời",faction:"solo",color:"#e8e36e",max:1,desc:"Thắng riêng nếu bị vote treo cổ ban ngày, ván kết thúc ngay khi đó."}
+  jester:   {name:"Chán đời",faction:"solo",color:"#e8e36e",max:1,desc:"Thắng riêng nếu bị vote treo cổ ban ngày, ván kết thúc ngay khi đó. Ngoại lệ: nếu đã bị Cupid ghép đôi thì phe Cupid được ưu tiên — bị treo cổ không thắng riêng nữa, ván chơi tiếp, người yêu chết theo như cặp đôi thường và thắng thua theo phe Cupid."}
 };
 var ROLE_ORDER=["wolf","cub","silencer","villager","seer","guard","witch","hunter","cupid","elder","halfwolf","jester"];
 function preset(n){
@@ -450,7 +450,7 @@ var CARD_META={
   cupid:    {short:"Đêm đầu ghép đôi hai người, cùng thành phe thứ ba.",sky:["#471631","#8a2a52"],moon:"#ffd9e8",hill:"#300f24"},
   elder:    {short:"Sói cắn hai lần mới chết, không ai được báo lần đầu.",sky:["#3a3018","#77683a"],moon:"#fff3cf",hill:"#28200f"},
   halfwolf: {short:"Phe dân, chơi như dân. Bị sói cắn thì trở thành sói.",sky:["#1c2340","#4a3a6e"],moon:"#e8ecff",hill:"#121830"},
-  jester:   {short:"Bị vote treo cổ ban ngày là thắng riêng.",sky:["#3d3410","#7a6e1d"],moon:"#fff7b8",hill:"#2a240a"},
+  jester:   {short:"Bị vote treo cổ là thắng riêng — trừ khi đã bị Cupid ghép đôi.",sky:["#3d3410","#7a6e1d"],moon:"#fff7b8",hill:"#2a240a"},
   _title:{halfwolf:"Bán Sói"},_sub:{halfwolf:"Kẻ bị nguyền"}
 };
 var CARD_FIG={
@@ -1299,7 +1299,8 @@ function checkWinner(){
 /* Thắng thua theo phe của từng người, kể cả người đã chết:
    dân chết nhưng phe dân thắng vẫn là thắng. Cupid đã quay về phe dân
    thì thắng thua theo phe dân; phe Cupid còn nguyên thì theo phe Cupid;
-   Chán đời chỉ thắng khi chính mình bị vote treo cổ. */
+   Chán đời chỉ thắng riêng khi chính mình bị vote treo cổ mà chưa bị
+   Cupid ghép đôi — đã bị ghép thì thắng thua theo phe Cupid như trên. */
 function myResult(p){
   if(!G.winner)return null;
   if(G.winner.type==="draw")return"draw";
@@ -1427,9 +1428,13 @@ function finalizeLynch(lynchedId,hunterShotId){
     (extra.length?" "+label(P(extra[0]))+" chết theo.":""));
   G.votePending=null;
   G.daySub="vote_result";
-  if(lynched.role==="jester"){
-    /* Chán đời bị vote treo cổ: công bố rõ tên + vai + thắng riêng,
-       ván kết thúc ngay và lật bài mọi người. */
+  if(lynched.role==="jester"&&!lynched.loverId){
+    /* Chán đời chưa bị Cupid ghép đôi mà bị vote treo cổ: công bố rõ
+       tên + vai + thắng riêng, ván kết thúc ngay và lật bài mọi người.
+       Chán đời đã bị ghép đôi thì phe Cupid được ưu tiên hơn thắng
+       riêng: không thắng riêng, ván chơi tiếp, người yêu đã được hẹn
+       chết trong đêm liền sau ở pendingLoverDeath phía trên như cặp
+       đôi thường, và thắng thua xét theo phe Cupid ở checkWinner. */
     G.winner={type:"jester",title:"Chán đời thắng",text:label(lynched)+" là Chán đời và đã bị vote treo cổ, thắng riêng một mình."};
     G.gameoverInfo={kind:"vote",night:G.night,voteInfo:G.voteInfo};
     G.phase="gameover";
@@ -2308,7 +2313,9 @@ function factionPanelHtml(v){
       (line?'<div class="fb-line">'+line+"</div>":"")+"</div>";
   }
   if(f.key==="cupid"){
-    var note=v.me.role!=="cupid"
+    var note=v.me.role==="jester"
+      ?'<p class="muted small center">Phe Cupid được ưu tiên hơn thắng riêng của Chán đời — bị treo cổ không thắng riêng nữa, thắng thua theo phe Cupid.</p>'
+      :v.me.role!=="cupid"
       ?'<p class="muted small center">Phe Cupid được ưu tiên hơn phe gốc của bạn — thắng thua theo phe Cupid.</p>':"";
     var cb=cupidBannerHtml(v);
     if(cb)return cb+note;
