@@ -233,6 +233,17 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 .wolfbanner .wb-title{display:flex;align-items:center;justify-content:center;gap:9px;font-size:24px;font-weight:800;line-height:1.25;letter-spacing:.02em}
 .wolfbanner .wb-line{margin-top:7px;font-size:17px;font-weight:700;line-height:1.55;color:#ffc9c4}
 .wolfname{color:#ff8a7a;font-weight:800}
+.factionbanner{margin:12px 0;padding:16px;border-radius:16px;text-align:center;border:2.5px solid}
+.factionbanner .fb-title{display:flex;align-items:center;justify-content:center;gap:9px;font-size:24px;font-weight:800;line-height:1.25}
+.factionbanner .fb-line{margin-top:7px;font-size:16px;font-weight:700;line-height:1.55}
+.factionbanner.fb-cupid{background:linear-gradient(180deg,rgba(242,139,180,.32),rgba(199,46,101,.24));border-color:#f28bb4;color:#ffeef5;box-shadow:0 10px 30px rgba(199,46,101,.32)}
+.factionbanner.fb-cupid .fb-line{color:#ffd9e8}
+.factionbanner.fb-wolf{background:linear-gradient(180deg,rgba(229,83,75,.32),rgba(160,32,32,.24));border-color:#e5534b;color:#ffe9e7;box-shadow:0 10px 30px rgba(160,32,32,.32)}
+.factionbanner.fb-wolf .fb-line{color:#ffc9c4}
+.factionbanner.fb-village{background:linear-gradient(180deg,rgba(76,195,138,.30),rgba(31,110,74,.24));border-color:#4cc38a;color:#eafff3;box-shadow:0 10px 30px rgba(31,110,74,.32)}
+.factionbanner.fb-village .fb-line{color:#c9f5de}
+.factionbanner.fb-solo{background:linear-gradient(180deg,rgba(232,227,110,.28),rgba(150,140,40,.22));border-color:#e8e36e;color:#fdfbe8;box-shadow:0 10px 30px rgba(150,140,40,.3)}
+.factionbanner.fb-solo .fb-line{color:#f2efc4}
 .seerresult{margin:12px 0;padding:22px 16px;border-radius:16px;text-align:center}
 .seerresult.wolf{background:linear-gradient(180deg,rgba(229,83,75,.44),rgba(160,32,32,.34));border:3px solid #ff6b61;color:#fff0ee;box-shadow:0 12px 36px rgba(160,32,32,.48)}
 .seerresult.safe{background:linear-gradient(180deg,rgba(76,195,138,.30),rgba(31,110,74,.24));border:3px solid #4cc38a;color:#eafff3;box-shadow:0 12px 36px rgba(31,110,74,.36)}
@@ -347,7 +358,7 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 var SUPABASE_URL="https://lhclujbunbapajghsvgh.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoY2x1amJ1bmJhcGFqZ2hzdmdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNDA4MDUsImV4cCI6MjExMDkxNjgwNX0.qsn471uVQqevJuVemGbBakQK-iI48it7YHbhl_RPeUw";
 var MQTT_BROKERS=["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081"];
-var BUILD="masoi-10";
+var BUILD="masoi-12";
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
@@ -363,9 +374,9 @@ var ROLES={
   villager: {name:"Dân làng",faction:"village",color:"#8fd0a8",max:12,desc:"Không có chức năng ban đêm. Ban ngày thảo luận và vote ngoài đời để tìm sói."},
   seer:     {name:"Tiên tri",faction:"village",color:"#6ec3e8",max:1,desc:"Mỗi đêm soi một người, biết người đó là Sói hay không phải Sói."},
   guard:    {name:"Bảo vệ",faction:"village",color:"#4cc38a",max:1,desc:"Mỗi đêm bảo vệ một người khỏi bị sói cắn, được tự bảo vệ chính mình. Không bảo vệ cùng một người hai đêm liên tiếp. Bảo vệ chỉ đỡ được sói cắn — bị phù thủy đầu độc vẫn chết."},
-  witch:    {name:"Phù thủy",faction:"village",color:"#c792ea",max:1,desc:"Có một thuốc cứu và một thuốc độc, mỗi loại dùng một lần. Được tự cứu mình nếu bị sói cắn và được tự đầu độc mình. Bình độc giết được cả người đang được Bảo vệ bảo vệ. Chỉ khi bình cứu còn chưa dùng mới được biết nạn nhân của sói; đã dùng bình cứu rồi thì các đêm sau không được biết nạn nhân nữa."},
+  witch:    {name:"Phù thủy",faction:"village",color:"#c792ea",max:1,desc:"Có một thuốc cứu và một thuốc độc, mỗi loại dùng một lần, được dùng cả hai bình trong cùng một đêm (chọn cứu và/hoặc đầu độc rồi mới bấm Xong; bấm Xong là chốt cả đêm). Được tự cứu mình nếu bị sói cắn và được tự đầu độc mình. Bình độc giết được cả người đang được Bảo vệ bảo vệ. Chỉ khi bình cứu còn chưa dùng mới được biết nạn nhân của sói; đã dùng bình cứu rồi thì không còn được biết sói cắn ai nữa, kể cả các đêm sau."},
   hunter:   {name:"Thợ săn",faction:"village",color:"#f2b84b",max:1,desc:"Mỗi đêm chỉ định một người: nếu thợ săn chết trong đêm đó, người bị chỉ định chết theo. Nếu bị vote treo cổ ban ngày, thợ săn chọn người bắn theo ngay lúc đó, trước khi công bố kết quả cuối."},
-  cupid:    {name:"Cupid",faction:"village",color:"#f28bb4",max:1,desc:"Đêm đầu ghép đôi hai người khác (không ghép chính Cupid). Hai người được ghép cùng Cupid thành một phe thứ ba riêng, ba người biết nhau: ngay đêm đầu, máy của cả ba người hiện rõ băng phe Cupid màu hồng ở trên cùng màn hình, tách khỏi chức năng gốc, ghi rõ người yêu và Cupid là ai; từ đêm thứ hai trở đi băng này mới nằm ở dưới, giữ tay vào lá bài của tôi mới thấy. Một người trong cặp đôi chết trong đêm thì người kia chết theo ngay đêm đó; bị vote treo cổ ban ngày thì người kia chết ngay trong đêm liền sau ngày vote đó, sáng hôm sau công bố cùng kết quả đêm, chỉ hiện tên. Phe Cupid thắng khi trở thành phe sống sót cuối cùng. Phe dân chỉ thắng khi sói chết hết và phe Cupid cũng không còn nữa; sói chết hết mà phe Cupid còn sống thì ván chơi tiếp, phe dân đối đầu phe Cupid. Nếu cả hai người trong cặp đôi đã chết mà Cupid còn sống, Cupid rời phe Cupid, quay về phe dân và chơi như dân làng thường, thắng thua theo phe dân. Nếu Cupid chết trước khi cặp đôi chết hết, cặp đôi vẫn là phe thứ ba như cũ."},
+  cupid:    {name:"Cupid",faction:"village",color:"#f28bb4",max:1,desc:"Đêm đầu ghép đôi hai người khác (không ghép chính Cupid). Hai người được ghép cùng Cupid thành một phe thứ ba riêng, ba người biết nhau: ngay đêm đầu, máy của cả ba người hiện rõ băng phe Cupid màu hồng ở trên cùng màn hình, tách khỏi chức năng gốc, ghi rõ người yêu và Cupid là ai; từ đêm thứ hai trở đi băng này mới nằm ở dưới, giữ vào chỗ Phe của tôi mới thấy. Một người trong cặp đôi chết trong đêm thì người kia chết theo ngay đêm đó; bị vote treo cổ ban ngày thì người kia chết ngay trong đêm liền sau ngày vote đó, sáng hôm sau công bố cùng kết quả đêm, chỉ hiện tên. Phe Cupid thắng khi trở thành phe sống sót cuối cùng. Phe Cupid được ưu tiên hơn cả phe Dân lẫn phe Sói: chừng nào phe Cupid còn người sống thì cả phe Dân lẫn phe Sói đều chưa thắng được, ván chơi tiếp — sói chết hết mà phe Cupid còn sống thì phe dân đối đầu phe Cupid, số sói bằng hoặc nhiều hơn số người không phải sói còn lại mà phe Cupid còn sống thì phe Sói cũng chưa thắng. Nếu cả hai người trong cặp đôi đã chết mà Cupid còn sống, Cupid rời phe Cupid, quay về phe dân và chơi như dân làng thường, thắng thua theo phe dân. Nếu Cupid chết trước khi cặp đôi chết hết, cặp đôi vẫn là phe thứ ba như cũ."},
   elder:    {name:"Già làng",faction:"village",color:"#d8c690",max:1,desc:"Có hai mạng khi bị sói cắn: cắn hai lần mới chết, ngoài ra không khác gì dân làng. Không ai được thông báo khi Già làng bị cắn lần đầu — chính Già làng cũng không biết. Bị treo cổ hoặc đầu độc thì chết ngay."},
   halfwolf: {name:"Bán sói (Kẻ bị nguyền)",faction:"village",color:"#9aa5e8",max:1,desc:"Phe dân, chơi như dân làng: không có chức năng ban đêm. Nếu bị sói cắn thì không chết mà trở thành sói, được thông báo riêng cho chính người đó biết để từ đêm hôm sau thức dậy cùng đàn sói. Được bảo vệ hoặc được phù thủy cứu thì không hóa sói."},
   jester:   {name:"Chán đời",faction:"solo",color:"#e8e36e",max:1,desc:"Thắng riêng nếu bị vote treo cổ ban ngày, ván kết thúc ngay khi đó."}
@@ -434,7 +445,7 @@ var CARD_META={
   villager: {short:"Không có chức năng ban đêm. Ban ngày tìm sói và vote.",sky:["#173a4d","#2e6e5e"],moon:"#fdf0c0",hill:"#0f2a33"},
   seer:     {short:"Mỗi đêm soi một người: Sói hay không phải Sói.",sky:["#10264d","#1d4e6e"],moon:"#cdeffd",hill:"#0a1a38"},
   guard:    {short:"Mỗi đêm bảo vệ một người khỏi sói cắn, kể cả chính mình.",sky:["#12352e","#1f6e4a"],moon:"#eaffd8",hill:"#0b2620"},
-  witch:    {short:"Một bình cứu, một bình độc — mỗi loại dùng một lần.",sky:["#2c1445","#5b2a72"],moon:"#f3d9ff",hill:"#1d0d30"},
+  witch:    {short:"Một bình cứu, một bình độc — mỗi loại dùng một lần. Dùng bình cứu rồi thì không biết sói cắn ai nữa.",sky:["#2c1445","#5b2a72"],moon:"#f3d9ff",hill:"#1d0d30"},
   hunter:   {short:"Chết thì kéo theo một người chết cùng.",sky:["#3d2410","#8a5a1d"],moon:"#ffe9b8",hill:"#2a180a"},
   cupid:    {short:"Đêm đầu ghép đôi hai người, cùng thành phe thứ ba.",sky:["#471631","#8a2a52"],moon:"#ffd9e8",hill:"#300f24"},
   elder:    {short:"Sói cắn hai lần mới chết, không ai được báo lần đầu.",sky:["#3a3018","#77683a"],moon:"#fff3cf",hill:"#28200f"},
@@ -630,13 +641,21 @@ function cardArt(role){
     '<path d="M0 206 Q60 192 120 202 Q170 194 200 204 L200 220 L0 220 Z" fill="'+m.hill+'"/>'+
     '</svg>';
 }
+/* Phe ưu tiên cao nhất hiện tại của chính người chơi, xét theo thứ
+   tự: Phe Cupid trước hết (Cupid và hai người được ghép đôi — sói bị
+   ghép, dân bị ghép, bất kỳ vai nào bị ghép cũng là phe Cupid, ưu
+   tiên hơn phe gốc), rồi mới tới phe gốc của lá bài. Riêng Cupid khi
+   cặp đôi đã chết hết thì rời phe Cupid, quay về Phe Dân. Máy chủ
+   phòng chỉ gửi me.cupidFaction cho chính người thuộc phe Cupid nên
+   dựa vào đó mà biết, không lộ cho máy khác. */
 function factionInfo(v){
   var role=v.me.role;
-  if(v.me.turned)return{label:"Phe Sói",color:"#e5534b"};
-  if(role==="cupid")return v.me.cupidReturned?{label:"Phe Dân",color:"#4cc38a"}:{label:"Phe Cupid",color:"#f28bb4"};
-  if(ROLES[role].faction==="wolf")return{label:"Phe Sói",color:"#e5534b"};
-  if(ROLES[role].faction==="solo")return{label:"Phe Riêng",color:"#e8e36e"};
-  return{label:"Phe Dân",color:"#4cc38a"};
+  if(role==="cupid"&&v.me.cupidReturned)return{key:"village",label:"Phe Dân",color:"#4cc38a"};
+  if((v.me.cupidFaction&&v.me.cupidFaction.length)||role==="cupid")
+    return{key:"cupid",label:"Phe Cupid",color:"#f28bb4"};
+  if(v.me.turned||ROLES[role].faction==="wolf")return{key:"wolf",label:"Phe Sói",color:"#e5534b"};
+  if(ROLES[role].faction==="solo")return{key:"solo",label:"Phe Riêng",color:"#e8e36e"};
+  return{key:"village",label:"Phe Dân",color:"#4cc38a"};
 }
 
 /* ---------- Nạp thư viện kết nối (lười) ---------- */
@@ -757,7 +776,7 @@ var C={mode:null,code:null,name:null,myId:null,transport:null,view:null,
        lastPongAt:0,connLost:false,reconnecting:false,reconnectTimer:null,
        browserOffline:false,lastGuestMsgAt:0,hostRebuilding:false,lastHostRebuildAt:0,
        status:"",error:""};
-var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,phaseKey:"",holdRole:false,flipAnim:false,infoOpen:false,galleryOpen:false,galleryIdx:0,installOpen:false,lynchSel:null,lynchConfirm:false,seatSel:null,actPending:false};
+var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,phaseKey:"",holdRole:false,holdFaction:false,flipAnim:false,infoOpen:false,galleryOpen:false,galleryIdx:0,installOpen:false,lynchSel:null,lynchConfirm:false,seatSel:null,actPending:false};
 
 /* ================= CHỦ PHÒNG: trạng thái thật của ván ================= */
 var G=null;
@@ -1112,7 +1131,9 @@ function playAgain(){
    chơi, chỉ thao tác vai của chính mình nếu có chức năng.
    Phụ thuộc cập nhật trực tiếp: máy Phù thủy lúc đầu hiện
    "Sói chưa cắn ai cả", sói cắn xong thì hiện sói đã cắn ai để phù
-   thủy quyết cứu/độc. Bán sói thuộc phe dân, chơi như dân làng,
+   thủy quyết cứu/độc — chỉ khi bình cứu còn chưa dùng; đã dùng
+   bình cứu rồi thì phù thủy không còn được biết nạn nhân nữa.
+   Bán sói thuộc phe dân, chơi như dân làng,
    không có chức năng ban đêm nên không có việc gì phải bấm; chỉ khi
    bị sói cắn mới trở thành sói. Đêm kết thúc khi mọi người còn sống
    có chức năng đã
@@ -1262,14 +1283,17 @@ function checkWinner(){
     return{type:"cupid",title:"Phe Cupid thắng",text:alive.map(function(p){return label(p);}).join(", ")+" là những người sống sót cuối cùng."};
   }
   var wolves=alive.filter(isWolfFaction).length;
-  /* Phe dân chỉ thắng khi sói chết hết VÀ phe Cupid cũng không còn ai
-     sống nữa. Sói chết hết mà cặp đôi/phe Cupid còn sống thì ván chưa
-     kết thúc, phe dân chơi tiếp để đối đầu phe Cupid. Cupid đã quay về
-     phe dân (cặp đôi chết hết) không còn tính là phe Cupid nên không
-     chặn điều kiện thắng này. */
-  if(wolves===0&&cupidAlive===0)return{type:"village",title:"Phe Dân thắng",
+  /* Phe Cupid được ưu tiên hơn cả phe Dân lẫn phe Sói: chừng nào phe
+     Cupid còn người sống thì cả hai phe kia đều chưa thắng được, ván
+     chơi tiếp — kể cả khi sói đã chết hết (phe dân đối đầu phe Cupid)
+     hay số sói đã bằng/nhiều hơn số người không phải sói còn lại.
+     Chỉ khi phe Cupid không còn ai sống nữa mới xét thắng cho phe
+     Dân/phe Sói. Cupid đã quay về phe dân (cặp đôi chết hết) không
+     còn tính là phe Cupid nên không chặn hai điều kiện thắng này. */
+  if(cupidAlive>0)return null;
+  if(wolves===0)return{type:"village",title:"Phe Dân thắng",
     text:(G.deck.cupid||0)>0?"Đàn sói đã bị tiêu diệt hết và phe Cupid cũng không còn nữa.":"Đàn sói đã bị tiêu diệt hết."};
-  if(wolves>=alive.length-wolves)return{type:"wolves",title:"Phe Sói thắng",text:"Số sói còn sống đã bằng hoặc nhiều hơn số người còn lại không phải sói."};
+  if(wolves>=alive.length-wolves)return{type:"wolves",title:"Phe Sói thắng",text:"Số sói còn sống đã bằng hoặc nhiều hơn số người còn lại không phải sói, và phe Cupid cũng không còn nữa."};
   return null;
 }
 /* Thắng thua theo phe của từng người, kể cả người đã chết:
@@ -1612,7 +1636,7 @@ function nightActionFor(p){
     var act={type:"wolves",primaryDone:!!td.wolves,step:nd.wolfRounds+1,doubleBite:!!nd.doubleBite,
       title:nd.doubleBite?("Đêm nay đàn sói cắn hai người — chọn nạn nhân "+Math.min(nd.wolfRounds+1,2)+"/2"):"Đàn sói — bỏ phiếu cắn một người",
       hint:(nd.doubleBite?"Đêm nay đàn sói cắn hai người khác nhau. ":"")+
-        "Mỗi sói một phiếu, đa số thắng, hòa app chọn ngẫu nhiên. Chọn xong bấm Xong. Đồng bọn sói của bạn ở băng Phe Sói màu đỏ trong lá bài của tôi phía dưới — giữ tay vào lá bài để xem.",
+        "Mỗi sói một phiếu, đa số thắng, hòa app chọn ngẫu nhiên. Chọn xong bấm Xong. Đồng bọn sói của bạn ở băng Phe Sói màu đỏ phía dưới — giữ vào chỗ Phe của tôi để xem.",
       skipLabel:"Không cắn ai",
       options:opts(alive.filter(function(x){return !isPack(x);}),
                    function(x){return nd.wolfVictims.indexOf(x.id)>=0;},
@@ -1667,11 +1691,28 @@ function nightActionFor(p){
   if(p.role==="witch"){
     /* Chỉ máy phù thủy thấy thông báo này, cập nhật trực tiếp: lúc đầu
        "Sói chưa cắn ai cả", sói cắn xong thì hiện sói đã cắn ai
-       (Số ghế · Tên) để phù thủy quyết cứu/độc. Bình cứu đã dùng từ
-       đêm trước thì phù thủy không được biết nạn nhân nữa. */
-    var knowsVictim=!!(G.potions.save||nd.witchSave);
+       (Số ghế · Tên) để phù thủy quyết cứu/độc — nhưng chỉ khi bình
+       cứu còn chưa dùng. Đã dùng bình cứu rồi (kể cả vừa bấm Xong
+       chốt cứu ngay đêm này) thì phù thủy không còn được biết nạn
+       nhân nữa: không gửi tên nạn nhân, không gửi cả việc sói đã
+       cắn xong hay chưa về máy phù thủy, các đêm sau cũng vậy.
+       Bình độc vẫn ném được, chỉ là ném mù không biết nạn nhân. */
+    var knowsVictim=!!G.potions.save;
     var victims=knowsVictim
       ? nd.wolfVictims.map(function(id){return{id:id,name:P(id).name,seat:seatOf(P(id))};}) : null;
+    var witchHint;
+    if(knowsVictim){
+      witchHint=(nd.wolvesDone
+        ?"Đàn sói đã cắn xong. Bạn có muốn dùng bình cứu, bình độc không?"
+        :"Đàn sói chưa cắn xong — thông báo trên sẽ cập nhật trực tiếp khi sói cắn. Chờ sói cắn xong rồi hãy bấm Xong nếu bạn muốn cứu.")
+        +" Được dùng cả hai bình trong cùng một đêm: chọn cứu và/hoặc đầu độc ở dưới rồi mới bấm Xong — bấm Xong là chốt cả đêm nay, không ném thêm hay đổi lại được nữa.";
+    }else if(td.witch){
+      witchHint="Bình cứu đã dùng rồi nên bạn không còn được biết sói cắn ai nữa.";
+    }else if(G.potions.poison){
+      witchHint="Bình cứu đã dùng rồi nên bạn không còn được biết sói cắn ai nữa. Bình độc vẫn dùng được: chọn người đầu độc ở dưới (hoặc Không đầu độc) rồi bấm Xong — bấm Xong là chốt cả đêm nay, không ném thêm hay đổi lại được nữa.";
+    }else{
+      witchHint="Bình cứu đã dùng rồi nên bạn không còn được biết sói cắn ai nữa. Bình độc cũng đã dùng — bấm Xong để chốt đêm nay.";
+    }
     return withBase({type:"witch",primaryDone:!!td.witch,title:"Phù thủy",
       victimNotice:knowsVictim
         ?(nd.wolfVictims.length
@@ -1679,16 +1720,12 @@ function nightActionFor(p){
           :nd.wolvesDone?"Đàn sói đêm nay không cắn ai"
           :"Sói chưa cắn ai cả")
         :null,
-      wolvesDone:nd.wolvesDone,
-      hint:knowsVictim
-        ?(nd.wolvesDone
-          ?"Đàn sói đã cắn xong. Bạn có muốn dùng bình cứu, bình độc không? Chọn xong bấm Xong."
-          :"Đàn sói chưa cắn xong — thông báo trên sẽ cập nhật trực tiếp khi sói cắn. Chờ sói cắn xong rồi hãy bấm Xong nếu bạn muốn cứu.")
-        :"Bình cứu đã dùng nên bạn không được biết nạn nhân của sói nữa. Chọn xong bấm Xong.",
+      wolvesDone:knowsVictim?nd.wolvesDone:false,
+      hint:witchHint,
       victims:victims,
       potions:{save:G.potions.save,poison:G.potions.poison},
       options:opts(alive),
-      selectedSave:nd.witchSave,selectedPoison:nd.witchPoison,
+      selectedSave:knowsVictim?nd.witchSave:null,selectedPoison:nd.witchPoison,
       selected:[]});
   }
   if(p.role==="hunter"){
@@ -2242,41 +2279,95 @@ function playerList(v,showReady){
       '</div>';
   }).join("")+"</div>";
 }
-function roleCardHtml(v,flip){
-  /* Chỉ hiện khi đang giữ tay xem lá bài của tôi: tên vai + băng phe
-     (Phe Sói đỏ / Phe Cupid hồng) nằm ở đây, ngay dưới lá bài.
-     Riêng đêm đầu, băng Phe Cupid hiện rõ ở trên cùng màn hình chính
-     (xem renderNight) để người vừa bị ghép đôi nhìn thấy ngay; từ
-     đêm thứ hai trở đi mới đẩy xuống dưới này. */
+function roleCardHtml(v,flip,inGame){
+  /* Chỉ hiện khi đang giữ tay xem lá bài của tôi. Trong ván chơi
+     (buổi sáng/buổi tối, inGame) phần này chỉ là lá bài + chức năng:
+     băng phe nằm riêng ở chỗ giữ xem phe ngay phía dưới
+     (factionPanelHtml) để khỏi phải giữ một chỗ rồi kéo xuống xem
+     phe ở dưới. Riêng màn xem bài đầu ván (không inGame) giữ nguyên
+     như cũ: băng phe nằm ngay dưới lá bài. */
   var role=v.me.role;if(!role)return"";
   var f=factionInfo(v);
   var extra="";
-  var cupidOnTop=v.phase==="night"&&v.night===1;
   if(v.me.cupidReturned)extra+='<p><b style="color:#8fe3bb">Cặp đôi đã chết hết — bạn đã quay về phe dân, chơi như dân làng thường, thắng thua theo phe dân.</b></p>';
   return '<div class="cardstage">'+playcardHtml(role,f,"SỐ "+v.me.seat+" · "+v.me.name.toUpperCase(),flip)+"</div>"+
     '<div class="holdhint">Thả tay để úp bài lại</div>'+
-    myRoleHtml(v)+wolfBannerHtml(v)+(cupidOnTop?"":cupidBannerHtml(v))+
+    myRoleHtml(v)+(inGame?"":wolfBannerHtml(v)+cupidBannerHtml(v))+
     '<div class="card cardbelow"><p>'+esc(ROLES[role].desc)+"</p>"+extra+"</div>"+
     privateInfoHtml(v);
 }
+/* Nội dung chỗ giữ xem phe: phe ưu tiên cao nhất hiện tại của mình
+   (factionInfo) kèm thành viên phe nếu được biết — phe Cupid hiện
+   cặp đôi/Cupid, đàn sói hiện đồng bọn. Chỉ máy của chính người đó
+   mới có dữ liệu này. */
+function factionPanelHtml(v){
+  var f=factionInfo(v);
+  function generic(iconName,iconColor,title,line){
+    return '<div class="factionbanner fb-'+f.key+'" role="status"><div class="fb-title">'+
+      icon(iconName,iconColor,28)+"<span>"+title+"</span>"+icon(iconName,iconColor,28)+"</div>"+
+      (line?'<div class="fb-line">'+line+"</div>":"")+"</div>";
+  }
+  if(f.key==="cupid"){
+    var note=v.me.role!=="cupid"
+      ?'<p class="muted small center">Phe Cupid được ưu tiên hơn phe gốc của bạn — thắng thua theo phe Cupid.</p>':"";
+    var cb=cupidBannerHtml(v);
+    if(cb)return cb+note;
+    return generic("cupid","#ffb3cd",
+      v.me.role==="cupid"?"Bạn là Cupid — Phe Cupid":"Bạn thuộc Phe Cupid",
+      v.me.role==="cupid"?"Ghép đôi xong, bạn cùng cặp đôi thành phe Cupid.":"")+note;
+  }
+  if(f.key==="wolf"){
+    var wb=wolfBannerHtml(v);
+    if(wb)return wb;
+    return generic("wolf","#ff8a7a","Bạn thuộc Phe Sói",
+      v.me.role==="cub"?"Bạn là Sói con — không dậy cùng đàn sói ban đêm.":"Thắng thua theo phe Sói.");
+  }
+  if(f.key==="solo"){
+    return generic("jester","#f2efc4","Bạn thuộc Phe Riêng",
+      "Thắng riêng nếu bị vote treo cổ ban ngày.");
+  }
+  return generic("villager","#c9f5de","Bạn thuộc Phe Dân",
+    v.me.cupidReturned?"Cặp đôi đã chết hết — bạn đã quay về phe dân, thắng thua theo phe dân."
+                      :"Thắng thua theo phe Dân.");
+}
 function holdRoleHtml(v,big){
   if(!v.me.role)return"";
-  if(UI.holdRole){
-    var flip=UI.flipAnim;UI.flipAnim=false;
-    return roleCardHtml(v,flip);
-  }
   if(big){
-    return '<div class="cardstage"><button class="cardback" data-hold="1" aria-label="Giữ để lật lá bài xem vai của bạn">'+
+    /* Màn xem bài đầu ván: một chỗ giữ duy nhất như cũ. */
+    if(UI.holdRole){
+      var flipBig=UI.flipAnim;UI.flipAnim=false;
+      return roleCardHtml(v,flipBig,false);
+    }
+    return '<div class="cardstage"><button class="cardback" data-hold="role" aria-label="Giữ để lật lá bài xem vai của bạn">'+
       '<span class="cb-moon">'+icon("moon","#f2b84b",64)+"</span>"+
       '<span class="cb-title">MA SÓI</span>'+
       '<span class="cb-seat">Số '+v.me.seat+" · "+esc(v.me.name)+"</span>"+
       '<span class="cb-hint">Giữ để lật bài</span></button></div>'+
       '<div class="holdhint">Giữ nguyên tay để xem vai, thả tay bài úp lại</div>';
   }
-  return '<button class="cardback compact" data-hold="1" aria-label="Giữ để xem lá bài của bạn">'+
-    '<span class="cb-moon">'+icon("moon","#f2b84b",34)+"</span>"+
-    '<span class="cb-title">Lá bài của tôi</span>'+
-    '<span class="cb-hint">Giữ để xem</span></button>';
+  /* Trong ván chơi (buổi sáng/buổi tối): hai chỗ giữ riêng — trên giữ
+     để xem bài, dưới giữ để xem phe ưu tiên cao nhất hiện tại. Giữ
+     chỗ nào hiện đúng chỗ đó, thả tay là ẩn lại, không phải giữ một
+     chỗ rồi kéo xuống xem phần ở dưới nữa. */
+  var h="";
+  if(UI.holdRole){
+    var flip=UI.flipAnim;UI.flipAnim=false;
+    h+=roleCardHtml(v,flip,true);
+  }else{
+    h+='<button class="cardback compact" data-hold="role" aria-label="Giữ để xem lá bài của bạn">'+
+      '<span class="cb-moon">'+icon("moon","#f2b84b",34)+"</span>"+
+      '<span class="cb-title">Lá bài của tôi</span>'+
+      '<span class="cb-hint">Giữ để xem bài</span></button>';
+  }
+  if(UI.holdFaction){
+    h+=factionPanelHtml(v)+'<div class="holdhint">Thả tay để ẩn phe lại</div>';
+  }else{
+    h+='<button class="cardback compact" data-hold="faction" aria-label="Giữ để xem phe của bạn">'+
+      '<span class="cb-moon">'+icon("users","#f2b84b",34)+"</span>"+
+      '<span class="cb-title">Phe của tôi</span>'+
+      '<span class="cb-hint">Giữ để xem phe</span></button>';
+  }
+  return h;
 }
 function silencedNoticeHtml(v){
   /* Chỉ máy của chính người bị câm lặng mới có me.silencedToday,
@@ -2306,7 +2397,7 @@ function cupidBannerHtml(v,prominent){
      phe Cupid mới có me.cupidInfo nên máy người khác không hiện.
      Đêm đầu (prominent) băng nằm trên cùng màn hình chính, chữ to
      rõ để người vừa bị ghép đôi nhìn thấy ngay; từ đêm thứ hai trở
-     đi băng nằm dưới phần giữ xem lá bài. */
+     đi băng nằm trong chỗ giữ xem phe (Phe của tôi) phía dưới. */
   var ci=v.me.cupidInfo;if(!ci)return"";
   function who(o){return o?("<b>"+esc(seatLabel(o))+"</b>"+(o.alive?"":' <span>(đã chết)</span>')):"";}
   var lines="";
@@ -2572,29 +2663,40 @@ function actionHtml(v){
     h+='<button class="btn primary" disabled>Đã xong ✓</button>'+
        '<p class="muted small center">Chờ mọi người thao tác xong, trời sẽ sáng.</p>';
   }else if(a.type==="witch"){
-    if(a.victims&&a.victims.length&&(a.potions.save||a.selectedSave)){
-      h+='<b>Bình cứu</b><div class="opts">'+a.victims.map(function(x){
+    /* Hai bình chọn độc lập, dùng cả hai cùng đêm được; trạng thái
+       còn/đã dùng hiện rõ ngay ở tiêu đề từng bình, và nút Xong ghi
+       rõ sắp chốt cứu ai/độc ai để không chốt nhầm một bình rồi mới
+       nhớ ra bình kia (bấm Xong là chốt cả đêm, không ném thêm). */
+    if(a.victims&&a.victims.length&&a.potions.save){
+      h+='<b>Bình cứu</b> <span class="badge">Còn 1 bình</span><div class="opts">'+a.victims.map(function(x){
         var sel=UI.witchSave===x.id;
         return '<button class="opt'+(sel?" sel":"")+'" data-act="witchSave" data-arg="'+x.id+'" '+(UI.actPending?"disabled":"")+'>'+
           '<span class="ava seat">'+(x.seat||"")+"</span>Cứu "+esc(seatLabel(x))+(x.id===v.me.id?" (Bạn)":"")+"</button>";
       }).join("")+
       '<button class="opt'+(!UI.witchSave?" sel":"")+'" data-act="witchSave" data-arg="" '+(UI.actPending?"disabled":"")+'>Không cứu</button></div>';
     }else if(a.potions.save){
-      h+='<p class="muted small">Bình cứu: còn'+(a.wolvesDone?" (đêm nay không có nạn nhân để cứu).":" — chờ sói cắn xong sẽ hiện người để cứu.")+"</p>";
+      h+='<p><b>Bình cứu</b> <span class="badge">Còn 1 bình</span> <span class="muted small">'+(a.wolvesDone?"Đêm nay không có nạn nhân để cứu.":"Chờ sói cắn xong sẽ hiện người để cứu.")+"</span></p>";
     }else{
-      h+='<p class="muted small">Bình cứu: đã dùng.</p>';
+      h+='<p><b>Bình cứu</b> <span class="badge red">Đã dùng</span></p>';
     }
     if(a.potions.poison||a.selectedPoison){
-      h+='<b>Bình độc</b><div class="opts">'+a.options.map(function(o){
+      h+='<b>Bình độc</b> <span class="badge">Còn 1 bình</span><div class="opts">'+a.options.map(function(o){
         var sel=UI.witchPoison===o.id;
         return '<button class="opt'+(sel?" sel":"")+'" data-act="witchPoison" data-arg="'+o.id+'" '+(UI.actPending?"disabled":"")+'>'+
           '<span class="ava seat">'+(o.seat||"")+"</span>Đầu độc "+esc(seatLabel(o))+(o.id===v.me.id?" (Bạn)":"")+"</button>";
       }).join("")+
       '<button class="opt'+(!UI.witchPoison?" sel":"")+'" data-act="witchPoison" data-arg="" '+(UI.actPending?"disabled":"")+'>Không đầu độc</button></div>';
     }else{
-      h+='<p class="muted small">Bình độc: đã dùng.</p>';
+      h+='<p><b>Bình độc</b> <span class="badge red">Đã dùng</span> <span class="muted small">— không ném thêm được nữa.</span></p>';
     }
-    h+='<button class="btn primary" data-act="witchConfirm" '+(UI.actPending?"disabled":"")+">"+(UI.actPending?"Đang gửi…":"Xong")+"</button>";
+    var saveWho=UI.witchSave?(a.victims||[]).find(function(x){return x.id===UI.witchSave;}):null;
+    var poisonWho=UI.witchPoison?a.options.find(function(o){return o.id===UI.witchPoison;}):null;
+    var witchSummary="Sắp chốt: "+(saveWho?"cứu "+seatLabel(saveWho):"không cứu")+" · "+
+      (poisonWho?"đầu độc "+seatLabel(poisonWho):"không đầu độc")+
+      ". Muốn dùng cả hai bình thì chọn đủ cả hai ở trên rồi mới bấm Xong.";
+    h+='<p class="muted small center" role="status">'+esc(witchSummary)+"</p>";
+    h+='<button class="btn primary" data-act="witchConfirm" '+(UI.actPending?"disabled":"")+">"+
+       (UI.actPending?"Đang gửi…":"Xong — chốt "+(saveWho?"cứu":"không cứu")+" + "+(poisonWho?"đầu độc":"không đầu độc"))+"</button>";
   }else{
     h+=optionsHtml(v,a);
     var ready=UI.sel.length===(a.type==="cupid"?2:1);
@@ -2631,8 +2733,8 @@ function renderNight(v){
      '<div class="pb-name">Ban đêm</div></div>';
   /* Đêm đầu: người vừa bị Cupid ghép đôi phải nhìn thấy ngay, nên
      băng Phe Cupid hiện rõ trên cùng màn hình chính, trên cả phần
-     chức năng. Từ đêm thứ hai trở đi băng mới đẩy xuống dưới phần
-     giữ xem lá bài (roleCardHtml), màn hình chính không hiện nữa. */
+     chức năng. Từ đêm thứ hai trở đi băng mới đẩy xuống chỗ giữ
+     xem phe (Phe của tôi), màn hình chính không hiện nữa. */
   if(v.night===1)h+=cupidBannerHtml(v,true);
   h+=callOrderHtml(v);
   h+='<p class="muted small center" style="margin:6px 0 0">Mọi chức năng đang mở song song — thao tác xong bấm Xong trên máy mình.</p>';
@@ -2994,7 +3096,7 @@ function render(){
      nguyên lựa chọn đang chọn dở khi có cập nhật trực tiếp */
   var key=v.phaseKey||v.phase;
   if(UI.phaseKey!==key){
-    UI.phaseKey=key;UI.sel=[];UI.silenceSel=null;UI.wolfStepSeen=0;UI.witchSave=null;UI.witchPoison=null;UI.holdRole=false;
+    UI.phaseKey=key;UI.sel=[];UI.silenceSel=null;UI.wolfStepSeen=0;UI.witchSave=null;UI.witchPoison=null;UI.holdRole=false;UI.holdFaction=false;
     UI.lynchSel=null;UI.lynchConfirm=false;UI.seatSel=null;
     if(v.action&&v.action.selected)UI.sel=v.action.selected.slice();
     if(v.action&&v.action.type==="witch"){
@@ -3155,21 +3257,31 @@ document.addEventListener("click",function(e){
     case "playAgain":playAgain();break;
   }
 });
+/* Hai chỗ giữ riêng trong ván: data-hold="role" giữ xem bài,
+   data-hold="faction" giữ xem phe. Thả tay/phím là ẩn cả hai lại
+   cho chắc, tránh lộ bài/phe cho người bên cạnh. */
+function holdStart(which){
+  if(which==="faction"){
+    if(!UI.holdFaction){UI.holdFaction=true;render();}
+  }else if(!UI.holdRole){UI.holdRole=true;UI.flipAnim=true;render();}
+}
+function holdEnd(){
+  if(UI.holdRole||UI.holdFaction){UI.holdRole=false;UI.holdFaction=false;render();}
+}
 document.addEventListener("pointerdown",function(e){
-  if(e.target.closest("[data-hold]")&&!UI.holdRole){UI.holdRole=true;UI.flipAnim=true;render();}
+  var el=e.target.closest("[data-hold]");
+  if(el)holdStart(el.getAttribute("data-hold"));
 });
 document.addEventListener("keydown",function(e){
-  if((e.key===" "||e.key==="Enter")&&e.target.closest&&e.target.closest("[data-hold]")&&!UI.holdRole){
-    e.preventDefault();UI.holdRole=true;UI.flipAnim=true;render();
+  if((e.key===" "||e.key==="Enter")&&e.target.closest&&e.target.closest("[data-hold]")){
+    e.preventDefault();holdStart(e.target.closest("[data-hold]").getAttribute("data-hold"));
   }
 });
 document.addEventListener("keyup",function(e){
-  if((e.key===" "||e.key==="Enter")&&UI.holdRole){UI.holdRole=false;render();}
+  if(e.key===" "||e.key==="Enter")holdEnd();
 });
 ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-  document.addEventListener(ev,function(){
-    if(UI.holdRole){UI.holdRole=false;render();}
-  });
+  document.addEventListener(ev,holdEnd);
 });
 document.addEventListener("keydown",function(e){
   if(UI.galleryOpen){
