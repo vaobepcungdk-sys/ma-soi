@@ -347,7 +347,7 @@ function $(id){return document.getElementById(id);}
 /* ---------- Vai ---------- */
 var ROLES={
   wolf:     {name:"Sói",faction:"wolf",color:"#e5534b",max:6,desc:"Thức cùng đàn sói mỗi đêm, bỏ phiếu cắn một người. Đa số thắng, hòa thì app chọn ngẫu nhiên trong số hòa."},
-  cub:      {name:"Sói con",faction:"wolf",color:"#f08a5d",max:1,desc:"Như Sói. Nếu Sói con chết, đêm hôm sau đàn sói được cắn hai người khác nhau — app tự biết và chỉ báo cho đàn sói."},
+  cub:      {name:"Sói con",faction:"wolf",color:"#f08a5d",max:1,desc:"Phe sói nhưng không dậy cùng đàn sói ban đêm: không bỏ phiếu cắn, không biết đàn sói là ai, đàn sói cũng không biết ai là Sói con nên có thể cắn nhầm Sói con. Nếu Sói con chết, đêm tiếp theo đàn sói được cắn hai người khác nhau — app tự biết và chỉ báo riêng cho đàn sói trong đêm đó."},
   silencer: {name:"Sói câm lặng",faction:"wolf",color:"#b388eb",max:1,desc:"Như Sói, thêm chọn một người bị câm lặng ngày hôm sau ngay trên cùng màn hình đàn sói (chỉ gật/lắc, vẫn vote ngoài đời được). Chỉ người bị câm lặng mới biết: sáng hôm sau máy của riêng người đó hiện thông báo, những người khác không được biết ai bị câm lặng. Không trùng người hai đêm liên tiếp."},
   villager: {name:"Dân làng",faction:"village",color:"#8fd0a8",max:12,desc:"Không có chức năng ban đêm. Ban ngày thảo luận và vote ngoài đời để tìm sói."},
   seer:     {name:"Tiên tri",faction:"village",color:"#6ec3e8",max:1,desc:"Mỗi đêm soi một người, biết người đó là Sói hay không phải Sói."},
@@ -378,6 +378,10 @@ function preset(n){
 }
 function deckTotal(d){return ROLE_ORDER.reduce(function(s,r){return s+(d[r]||0);},0);}
 function packCount(d){return (d.wolf||0)+(d.cub||0)+(d.silencer||0);}
+/* Sói dậy cắn ban đêm: Sói và Sói câm lặng. Sói con không dậy cùng
+   đàn nên bộ bài chỉ có Sói con mà không có hai vai này thì không ai
+   cắn được — setup như vậy không cho chia bài. */
+function wakingPackCount(d){return (d.wolf||0)+(d.silencer||0);}
 
 /* ---------- Icon SVG ---------- */
 var ICONS={
@@ -414,7 +418,7 @@ function roleIcon(role,size){return icon(role,ROLES[role].color,size);}
    hay lá bài gốc của bất kỳ bộ game nào. */
 var CARD_META={
   wolf:     {short:"Thức cùng đàn sói mỗi đêm, bỏ phiếu cắn một người.",sky:["#2a1030","#57182b"],moon:"#f6d8a8",hill:"#1c0a20"},
-  cub:      {short:"Như Sói. Sói con chết thì đêm sau đàn sói cắn hai người.",sky:["#33204a","#7a3b2e"],moon:"#ffd9a0",hill:"#221233"},
+  cub:      {short:"Không dậy cùng đàn sói. Chết thì đêm tiếp theo đàn sói cắn hai người.",sky:["#33204a","#7a3b2e"],moon:"#ffd9a0",hill:"#221233"},
   silencer: {short:"Như Sói, thêm chọn một người bị câm lặng ngày mai.",sky:["#1e1440","#452a6e"],moon:"#e3d7ff",hill:"#150d2e"},
   villager: {short:"Không có chức năng ban đêm. Ban ngày tìm sói và vote.",sky:["#173a4d","#2e6e5e"],moon:"#fdf0c0",hill:"#0f2a33"},
   seer:     {short:"Mỗi đêm soi một người: Sói hay không phải Sói.",sky:["#10264d","#1d4e6e"],moon:"#cdeffd",hill:"#0a1a38"},
@@ -761,11 +765,21 @@ function newGame(hostName){
 }
 function P(id){return G.players.find(function(p){return p.id===id;});}
 function alivePlayers(){return G.players.filter(function(p){return p.alive;});}
-/* Đàn sói gồm Sói, Sói con, Sói câm lặng và Bán sói đã hóa sói:
-   tất cả đều dậy cùng nhau ban đêm, thấy đồng bọn và bỏ phiếu cắn
-   như nhau (Sói câm lặng có thêm chọn người câm lặng). */
-function isPack(p){
+/* Hai khái niệm khác nhau, đừng gộp:
+   - Phe sói (isWolfFaction): Sói, Sói con, Sói câm lặng và Bán sói đã
+     hóa sói. Dùng cho Tiên tri soi, đếm số sói khi xét thắng thua và
+     thắng/thua của từng người — Sói con vẫn là sói ở các chỗ này.
+   - Đàn sói dậy ban đêm (isPack): chỉ Sói, Sói câm lặng và Bán sói đã
+     hóa sói. Sói con KHÔNG dậy cùng đàn: không có chức năng ban đêm,
+     không bỏ phiếu cắn, không thấy băng Phe Sói, và đàn sói cũng
+     không thấy Sói con trong băng của mình hay bị chặn cắn Sói con —
+     đàn sói không biết ai là Sói con nên có thể cắn nhầm, Sói con
+     chết vì bị cắn thì đêm tiếp theo đàn sói vẫn được cắn hai người. */
+function isWolfFaction(p){
   return !!(p&&(p.role==="wolf"||p.role==="cub"||p.role==="silencer"||p.turned));
+}
+function isPack(p){
+  return !!(p&&(p.role==="wolf"||p.role==="silencer"||p.turned));
 }
 function packAlive(){return alivePlayers().filter(isPack);}
 function hostPlayer(){return G.players.find(function(p){return p.isHost;})||G.players[0];}
@@ -1059,6 +1073,7 @@ function startGame(){
   if(G.players.length!==G.target)return;
   if(deckTotal(G.deck)!==G.target)return;
   if(packCount(G.deck)<1||packCount(G.deck)>=G.target-packCount(G.deck))return;
+  if(wakingPackCount(G.deck)<1)return;
   var cards=[];
   ROLE_ORDER.forEach(function(r){for(var i=0;i<(G.deck[r]||0);i++)cards.push(r);});
   shuffle(cards);
@@ -1242,7 +1257,7 @@ function checkWinner(){
   if(cupidAlive===alive.length){
     return{type:"cupid",title:"Phe Cupid thắng",text:alive.map(function(p){return label(p);}).join(", ")+" là những người sống sót cuối cùng."};
   }
-  var wolves=alive.filter(isPack).length;
+  var wolves=alive.filter(isWolfFaction).length;
   /* Phe dân chỉ thắng khi sói chết hết VÀ phe Cupid cũng không còn ai
      sống nữa. Sói chết hết mà cặp đôi/phe Cupid còn sống thì ván chưa
      kết thúc, phe dân chơi tiếp để đối đầu phe Cupid. Cupid đã quay về
@@ -1262,9 +1277,9 @@ function myResult(p){
   if(G.winner.type==="draw")return"draw";
   if(G.winner.type==="jester")return p.role==="jester"?"win":"lose";
   if(G.winner.type==="cupid")return inCupidFaction(p)?"win":"lose";
-  if(G.winner.type==="wolves")return isPack(p)?"win":"lose";
+  if(G.winner.type==="wolves")return isWolfFaction(p)?"win":"lose";
   if(G.winner.type==="village"){
-    if(isPack(p)||p.role==="jester")return"lose";
+    if(isWolfFaction(p)||p.role==="jester")return"lose";
     if(inCupidFaction(p))return"lose";
     return"win";
   }
@@ -1519,7 +1534,7 @@ function handleAction(pid,msg){
     if(!se||!se.alive||msg.target===pid)return;
     nd.seerTarget=msg.target;
     if(!G.seerLog[pid])G.seerLog[pid]=[];
-    G.seerLog[pid].push({name:se.name,seat:seatOf(se),isWolf:isPack(se),night:G.night});
+    G.seerLog[pid].push({name:se.name,seat:seatOf(se),isWolf:isWolfFaction(se),night:G.night});
     /* Soi xong là xong luôn: tự coi Tiên tri đã hoàn thành chức năng
        đêm nay, không cần bấm Đã xem/Xong thêm nữa. Kết quả vẫn hiện
        rõ trên máy Tiên tri (xem seerResult) tới hết đêm và sáng hôm sau. */
@@ -1638,8 +1653,8 @@ function nightActionFor(p){
          trên máy Tiên tri, không có nút bấm nào thêm. */
       var t=P(nd.seerTarget);
       return withBase({type:"seerResult",primaryDone:true,title:"Kết quả soi",
-        hint:label(t)+(isPack(t)?" là SÓI.":" không phải Sói."),
-        result:{name:t.name,seat:seatOf(t),isWolf:isPack(t),night:G.night},
+        hint:label(t)+(isWolfFaction(t)?" là SÓI.":" không phải Sói."),
+        result:{name:t.name,seat:seatOf(t),isWolf:isWolfFaction(t),night:G.night},
         options:[],selected:[]});
     }
     return withBase({type:"seer",primaryDone:!!td.seer,title:"Tiên tri — chọn một người để soi",
@@ -2444,16 +2459,18 @@ function renderLobby(v){
     });
     var okTotal=total===v.host.target,okJoined=v.joined===v.host.target;
     var okPack=pack>=1&&pack<v.host.target-pack;
+    var okWaking=wakingPackCount(deck)>=1;
     h+='<p class="center" style="font-weight:800;margin:16px 0 4px">Tổng số bài: '+total+" / "+v.host.target+
        ' · Đã vào phòng: '+v.joined+" / "+v.host.target+"</p>";
     if(!okTotal)h+='<p class="err center">Tổng số bài chưa bằng số người chơi.</p>';
     else if(!okPack)h+='<p class="err center">Phe sói phải có ít nhất 1 và ít hơn phe còn lại.</p>';
+    else if(!okWaking)h+='<p class="err center">Cần ít nhất 1 Sói hoặc Sói câm lặng dậy cắn ban đêm — Sói con không dậy cùng đàn sói.</p>';
     else if(!okJoined)h+='<p class="muted small center">Chờ đủ '+v.host.target+" người vào phòng rồi chia bài.</p>";
     h+=
        '<div class="switchrow"><div><b>Thời gian thảo luận</b><div class="muted small">Đồng hồ ban ngày</div></div>'+
        '<div class="stepper"><button data-act="discuss" data-arg="-1">−</button><span class="num" style="font-size:20px">'+v.host.discussMin+' phút</span><button data-act="discuss" data-arg="1">+</button></div></div>';
     h+="</div>";
-    h+=hostBar('<button class="btn primary" data-act="start" '+((okTotal&&okJoined&&okPack)?"":"disabled")+">Chia bài ngẫu nhiên</button>");
+    h+=hostBar('<button class="btn primary" data-act="start" '+((okTotal&&okJoined&&okPack&&okWaking)?"":"disabled")+">Chia bài ngẫu nhiên</button>");
   }else{
     h+='<div class="card center"><div class="spin"></div><p class="muted">Chờ chủ phòng setup và chia bài…<br>Hiện có <b style="color:var(--ink)">'+v.joined+" người</b> trong phòng.</p></div>";
   }
