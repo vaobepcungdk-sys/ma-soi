@@ -389,7 +389,7 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 var SUPABASE_URL="https://lhclujbunbapajghsvgh.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoY2x1amJ1bmJhcGFqZ2hzdmdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNDA4MDUsImV4cCI6MjExMDkxNjgwNX0.qsn471uVQqevJuVemGbBakQK-iI48it7YHbhl_RPeUw";
 var MQTT_BROKERS=["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081"];
-var BUILD="masoi-14-online";
+var BUILD="masoi-15-online";
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
@@ -809,12 +809,14 @@ var C={mode:null,code:null,name:null,myId:null,transport:null,view:null,
        lastViewSeq:0,pendingAct:null,actTimer:null,
        lastPongAt:0,connLost:false,reconnecting:false,reconnectTimer:null,
        browserOffline:false,lastGuestMsgAt:0,hostRebuilding:false,lastHostRebuildAt:0,
+       lastViewAt:0,lastPingAt:0,lastSyncAskAt:0,
        status:"",error:""};
 var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,phaseKey:"",holdRole:false,holdFaction:false,flipAnim:false,infoOpen:false,galleryOpen:false,galleryIdx:0,installOpen:false,installAndroidOpen:false,seatSel:null,actPending:false,voiceOn:false,showTextInput:false,lastSpokenId:null,spokenIds:{},voiceNotes:{},micOn:false,chatText:""};
 
 /* ================= CHỦ PHÒNG: trạng thái thật của ván ================= */
 var G=null;
 function newGame(hostName){
+  resetPhaseSync();
   var target=8;
   G={phase:"lobby",code:C.code,target:target,deck:preset(target),
      discussMin:3,
@@ -960,6 +962,80 @@ function agoText(ts){
   var h=Math.floor(m/60);
   return h+" giờ"+(m%60?" "+(m%60)+" phút":"")+" trước";
 }
+/* ---------- Đồng bộ chuyển pha: gửi lặp tới khi khách xác nhận ----------
+   Mọi lần chuyển pha (chia bài, vào đêm, hết đêm, công bố sáng, thảo
+   luận, vote, kết quả vote, thợ săn chọn, kết thúc ván, ván mới) đều
+   đi qua pushViews. Trước đây view chuyển pha chỉ gửi đúng một lần:
+   rớt gói đó là máy khách đứng nguyên ở pha cũ (chủ phòng đã sang đêm
+   mà máy mọi người vẫn ở buổi sáng) cho tới lượt đẩy view tình cờ kế
+   tiếp. Nay view của pha mới được đánh dấu sync, máy khách nhận được
+   phải gửi viewAck xác nhận đã sang đúng pha; máy nào chưa xác nhận
+   thì chủ phòng gửi lại riêng cho máy đó theo nhịp nhanh dần đều
+   (0,45s → 0,7s → 1,1s → 1,7s → 2,6s → 4s → 6s…, quá một phút thì
+   12s một lần) cho tới khi xác nhận hoặc pha lại đổi. Khách vào/ghé
+   lại giữa pha cũng được tính là chưa xác nhận nên nhận ngay view
+   sync của pha hiện tại. Phía khách còn tự hỏi lại trạng thái khi
+   thấy mình lệch pha (xem askHostSync/startGuestPing) nên hai chiều
+   cùng kéo nhau về một pha, không chờ vòng đồng bộ chậm nào. */
+var PHASE_SYNC={key:null,seq:0,pending:{},acked:{},timer:null,tries:0};
+function currentPhaseKey(){
+  if(!G)return "";
+  if(G.phase==="night")return "night"+G.night;
+  if(G.phase==="day")return "day"+G.night+"-"+(G.daySub||"discuss");
+  if(G.phase==="hunter"&&G.hunterCtx)return "hunter"+G.night+"-"+G.hunterCtx.after;
+  if(G.phase==="lobby")return "lobby";
+  return G.phase+G.night;
+}
+function resetPhaseSync(){
+  if(PHASE_SYNC.timer){clearTimeout(PHASE_SYNC.timer);PHASE_SYNC.timer=null;}
+  PHASE_SYNC.key=null;PHASE_SYNC.seq=0;
+  PHASE_SYNC.pending={};PHASE_SYNC.acked={};PHASE_SYNC.tries=0;
+}
+function sendPhaseSyncTo(p){
+  if(!G||!p||p.isHost||isBot(p)||!p.cid||p.cid==="host")return;
+  var view=buildView(p.id);
+  view.sync=true;
+  encObj(p.key,{t:"view",view:view}).then(function(env){
+    if(C.transport)C.transport.send({kind:"enc",cid:p.cid,env:env});
+  });
+}
+function schedulePhaseSync(){
+  if(PHASE_SYNC.timer){clearTimeout(PHASE_SYNC.timer);PHASE_SYNC.timer=null;}
+  if(!Object.keys(PHASE_SYNC.pending).length)return;
+  var delays=[450,700,1100,1700,2600,4000,6000];
+  var delay=PHASE_SYNC.tries<delays.length?delays[PHASE_SYNC.tries]
+    :(PHASE_SYNC.tries<16?6000:12000);
+  PHASE_SYNC.timer=setTimeout(function(){
+    PHASE_SYNC.timer=null;
+    if(C.mode!=="host"||!G)return;
+    if(PHASE_SYNC.key!==currentPhaseKey())return;
+    PHASE_SYNC.tries++;
+    Object.keys(PHASE_SYNC.pending).forEach(function(id){
+      var p=P(id);
+      if(p)sendPhaseSyncTo(p);
+      else delete PHASE_SYNC.pending[id];
+    });
+    schedulePhaseSync();
+  },delay);
+}
+function notePhaseSyncAck(p,phaseKey){
+  if(!p||phaseKey!==PHASE_SYNC.key)return;
+  PHASE_SYNC.acked[p.id]=1;
+  delete PHASE_SYNC.pending[p.id];
+  if(!Object.keys(PHASE_SYNC.pending).length&&PHASE_SYNC.timer){
+    clearTimeout(PHASE_SYNC.timer);PHASE_SYNC.timer=null;
+  }
+}
+function resendPhaseSyncNow(){
+  if(C.mode!=="host"||!G)return;
+  if(PHASE_SYNC.key!==currentPhaseKey()){pushViews();return;}
+  Object.keys(PHASE_SYNC.pending).forEach(function(id){
+    var p=P(id);
+    if(p)sendPhaseSyncTo(p);
+    else delete PHASE_SYNC.pending[id];
+  });
+  schedulePhaseSync();
+}
 function pushViews(){
   if(!G)return;
   /* Mỗi lượt đẩy view có số thứ tự tăng dần: máy khách bỏ qua view cũ
@@ -968,16 +1044,26 @@ function pushViews(){
      xong mà màn hình lại hiện nút Soi như chưa soi. */
   G.viewSeq=(G.viewSeq||0)+1;
   G._pushCount=(G._pushCount||0)+1;
+  var key=currentPhaseKey();
+  if(key!==PHASE_SYNC.key){
+    PHASE_SYNC.key=key;PHASE_SYNC.seq=G.viewSeq;
+    PHASE_SYNC.pending={};PHASE_SYNC.acked={};PHASE_SYNC.tries=0;
+  }
   saveHostState();
   C.view=buildView(C.myId);
   render();
   G.players.forEach(function(p){
     if(p.isHost||!p.cid||p.cid==="host"||isBot(p))return;
     var view=buildView(p.id);
+    if(!PHASE_SYNC.acked[p.id]){
+      PHASE_SYNC.pending[p.id]=1;
+      view.sync=true;
+    }
     encObj(p.key,{t:"view",view:view}).then(function(env){
       if(C.transport)C.transport.send({kind:"enc",cid:p.cid,env:env});
     });
   });
+  schedulePhaseSync();
   scheduleBots();
 }
 function sendToGuest(p,obj){
@@ -1006,8 +1092,26 @@ function hostOnRaw(msg){
     decObj(p.key,msg.env).then(function(obj){
       if(!obj)return;
       p.online=true;p.lastSeen=Date.now();
-      if(obj.t==="ping"){sendToGuest(p,{t:"pong"});return;}
-      if(obj.t==="hello"){pushViews();return;}
+      if(obj.t==="viewAck"){notePhaseSyncAck(p,obj.phaseKey);return;}
+      if(obj.t==="ping"){
+        /* Ping kèm pha + số thứ tự view máy khách đang thấy: khớp pha
+           hiện tại coi như đã xác nhận; lệch pha hoặc tụt số thứ tự
+           thì gửi ngay view sync riêng cho máy đó, không chờ nhịp
+           gửi lặp. Pong cũng kèm pha/số thứ tự của chủ phòng để máy
+           khách tự phát hiện mình đang ở pha cũ và hỏi lại ngay. */
+        notePhaseSyncAck(p,obj.phaseKey);
+        sendToGuest(p,{t:"pong",seq:G.viewSeq||0,phaseKey:currentPhaseKey()});
+        if(obj.phaseKey!==currentPhaseKey()||(obj.seq||0)<(G.viewSeq||0))
+          sendPhaseSyncTo(p);
+        return;
+      }
+      if(obj.t==="hello"||obj.t==="sync"){
+        /* Khách xin lại trạng thái (mới vào phòng, thấy lệch pha, lâu
+           không nhận tin, thao tác đã được nhận mà view kết quả chưa
+           tới): gửi ngay view hiện tại riêng cho máy đó. */
+        sendPhaseSyncTo(p);
+        return;
+      }
       if(obj.t==="leave"){
         if(G.phase==="lobby"){G.players=G.players.filter(function(x){return x.id!==p.id;});normalizeSeats();}
         else p.online=false;
@@ -3077,7 +3181,7 @@ function publicVoteInfo(info){
 }
 function buildView(pid){
   var me=P(pid);
-  var v={build:BUILD,seq:G.viewSeq||0,phase:G.phase,code:G.code,night:G.night,
+  var v={build:BUILD,seq:G.viewSeq||0,phase:G.phase,phaseKey:currentPhaseKey(),code:G.code,night:G.night,
     players:publicPlayers(me),joined:G.players.length,seatCount:seatCount(),
     me:{id:me.id,name:me.name,seat:seatOf(me),isHost:me.isHost,alive:me.alive,role:me.role,
         turned:me.turned,ready:me.ready,
@@ -3106,7 +3210,6 @@ function buildView(pid){
     hostNow:Date.now()};
   if(G.phase==="night"){
     v.action=nightActionFor(me);
-    v.phaseKey="night"+G.night;
   }
   if(G.phase==="day"){
     v.daySub=G.daySub;
@@ -3124,14 +3227,12 @@ function buildView(pid){
         options:alivePlayers().filter(function(x){return x.id!==me.id;}).sort(function(a,b){return a.seat-b.seat;})
           .map(function(x){return{id:x.id,name:x.name,seat:seatOf(x)};})};
     }
-    v.phaseKey="day"+G.night+"-"+G.daySub;
   }
   if(G.phase==="hunter"&&G.hunterCtx){
     v.hunter={amHunter:G.hunterCtx.hunterId===me.id,
       hunterName:label(P(G.hunterCtx.hunterId)),
       options:alivePlayers().filter(function(x){return x.id!==me.id;}).sort(function(a,b){return a.seat-b.seat;})
         .map(function(x){return{id:x.id,name:x.name,seat:seatOf(x)};})};
-    v.phaseKey="hunter"+G.night+"-"+G.hunterCtx.after;
   }
   if(me.isHost){
     v.host={target:G.target,deck:G.deck,discussMin:G.discussMin,
@@ -3152,6 +3253,21 @@ function sendGuestRaw(obj){
   encObj(C.hostKey,obj).then(function(env){
     if(C.transport)C.transport.send({kind:"enc",cid:C.myCid,env:env});
   }).catch(function(){/* gửi hỏng thì vòng gửi lại ở dưới lo */});
+}
+function myPhaseKey(){
+  return C.view?(C.view.phaseKey||C.view.phase):null;
+}
+function askHostSync(force){
+  /* Máy khách tự xin lại trạng thái ngay khi thấy mình lệch pha với
+     chủ phòng, lâu không nhận view mới, hoặc vừa quay lại app — kèm
+     pha + số thứ tự view mình đang thấy để chủ phòng biết mình đang
+     tụt ở đâu và gửi đúng view hiện tại về. Dùng loại tin "hello" để
+     chủ phòng bản cũ cũng hiểu và đẩy lại view. */
+  if(C.mode!=="guest"||!C.transport)return;
+  var now=Date.now();
+  if(!force&&now-(C.lastSyncAskAt||0)<900)return;
+  C.lastSyncAskAt=now;
+  sendGuestRaw({t:"hello",seq:C.lastViewSeq||0,phaseKey:myPhaseKey()});
 }
 function clearPendingAct(){
   C.pendingAct=null;UI.actPending=false;
@@ -3175,7 +3291,7 @@ function actRetryTick(){
     /* Host đã nhận thao tác nhưng view kết quả chưa tới (rớt gói):
        xin host đẩy lại view để hiện đúng kết quả, vd kết quả soi. */
     pa.ackAt=now;
-    sendGuestRaw({t:"hello"});
+    askHostSync(true);
   }
 }
 function sendAct(obj){
@@ -3215,9 +3331,7 @@ function guestOnRaw(msg){
     saveLastRoom(false);
     deriveKey(C.keyPair?C.keyPair.privateKey:null,msg.hostPub).then(function(key){
       C.hostKey=key;
-      encObj(key,{t:"hello"}).then(function(env){
-        if(C.transport)C.transport.send({kind:"enc",cid:C.myCid,env:env});
-      });
+      askHostSync(true);
       if(C._welcomeCb){var cb=C._welcomeCb;C._welcomeCb=null;cb(true);}
     });
   }else if(msg.kind==="reject"){
@@ -3230,6 +3344,11 @@ function guestOnRaw(msg){
       if(obj.t==="pong"){
         C.lastPongAt=Date.now();
         if(C.connLost&&!C.reconnecting){C.connLost=false;render();}
+        /* Chủ phòng đã sang pha khác (hoặc có view mới hơn) mà máy
+           mình chưa thấy: xin lại trạng thái ngay, không ngồi chờ ở
+           pha cũ. */
+        if(obj.phaseKey&&(obj.phaseKey!==myPhaseKey()||
+           (obj.seq||0)>(C.lastViewSeq||0)))askHostSync(false);
         return;
       }
       if(obj.t==="ack"){
@@ -3241,11 +3360,23 @@ function guestOnRaw(msg){
       C.lastViewAt=Date.now();C.lastPongAt=Date.now();
       if(obj.t==="view"){
         var seq=obj.view.seq||0;
-        /* Bỏ view cũ đến muộn, không cho màn hình quay ngược trạng thái. */
-        if(seq&&seq<=(C.lastViewSeq||0))return;
+        var vKey=obj.view.phaseKey||obj.view.phase;
+        /* Bỏ view cũ đến muộn, không cho màn hình quay ngược trạng
+           thái. Riêng view sync gửi lại đúng pha mình đang thấy thì
+           xác nhận lại: gói xác nhận lần trước có thể đã rớt, chủ
+           phòng còn đang gửi lặp chờ mình xác nhận. */
+        if(seq&&seq<=(C.lastViewSeq||0)){
+          if(obj.view.sync&&vKey===myPhaseKey())
+            sendGuestRaw({t:"viewAck",seq:seq,phaseKey:vKey});
+          return;
+        }
         if(seq)C.lastViewSeq=seq;
         if(C.pendingAct&&seq>C.pendingAct.seqAtSend)clearPendingAct();
         C.view=obj.view;C.error="";render();
+        /* View chuyển pha: xác nhận ngay đã sang đúng pha để chủ
+           phòng ngừng gửi lặp cho máy này. */
+        if(obj.view.sync)
+          sendGuestRaw({t:"viewAck",seq:seq,phaseKey:vKey});
       }
       if(obj.t==="voiceNote"){playVoiceNote(obj);return;}
       if(obj.t==="closed"){leaveToHome(obj.reason||"Phòng đã đóng.");}
@@ -3360,7 +3491,7 @@ function guestReconnect(){
     if(ok){
       C.connLost=false;C.lastPongAt=Date.now();
       if(C.pendingAct){C.pendingAct.startedAt=Date.now();C.pendingAct.sentAt=0;C.pendingAct.acked=false;}
-      startGuestPing();render();
+      startGuestPing();askHostSync(true);render();
       toast("Đã nối lại phòng "+C.code+" — bạn về đúng ghế cũ.");
     }else{
       render();
@@ -3374,21 +3505,32 @@ function guestReconnect(){
 }
 function startGuestPing(){
   clearInterval(C.pingTimer);
-  C.lastViewAt=Date.now();
+  C.lastViewAt=Date.now();C.lastPingAt=0;
   if(!C.lastPongAt)C.lastPongAt=Date.now();
+  /* Đối chiếu pha với chủ phòng mỗi 2,5 giây (trước đây 6 giây và
+     pong không kèm thông tin pha nên lệch pha cũng không ai biết):
+     ping mang pha + số thứ tự view mình đang thấy, chủ phòng thấy
+     mình tụt pha là gửi ngay view hiện tại về, pong trả về cũng cho
+     mình biết chủ phòng đang ở pha nào để tự xin lại. Lâu không nhận
+     view mới cũng tự xin lại trạng thái vài giây một lần. Nhờ vậy
+     rớt gói chuyển pha thì chậm nhất khoảng một nhịp ping là máy
+     khách tự kéo về đúng pha, thường thì gói gửi lặp của chủ phòng
+     đã tới trước đó. */
   C.pingTimer=setInterval(function(){
     if(C.mode!=="guest"||C.reconnecting)return;
-    if(C.transport){
-      encObj(C.hostKey,{t:"ping"}).then(function(env){
-        if(C.transport)C.transport.send({kind:"enc",cid:C.myCid,env:env});
-      });
+    var now=Date.now();
+    if(C.transport&&now-(C.lastPingAt||0)>=2500){
+      C.lastPingAt=now;
+      sendGuestRaw({t:"ping",seq:C.lastViewSeq||0,phaseKey:myPhaseKey()});
     }
-    if(Date.now()-C.lastPongAt>18000){
+    if(C.view&&now-(C.lastViewAt||0)>15000&&now-(C.lastSyncAskAt||0)>10000)
+      askHostSync(false);
+    if(now-C.lastPongAt>18000){
       /* 18 giây không nghe chủ phòng đáp: coi như rớt mạng, tự nối
          lại ngay thay vì ngồi chờ màn hình đứng im. */
       guestReconnect();
     }
-  },6000);
+  },1000);
 }
 function createRoom(name){
   C.mode="host";C.name=name;C.code=randCode();C.view=null;C.error="";
@@ -3427,6 +3569,11 @@ function startHostLoop(){
       closeVote();
     if(changed&&(G.phase==="lobby"||G.phase==="day"))pushViews();
     else if(G.phase==="night")render(); /* cập nhật chỉ báo đã xong */
+    /* Lưới dự phòng cho đồng bộ pha: còn máy chưa xác nhận pha hiện
+       tại mà hẹn giờ gửi lặp đã mất (tab bị hệ điều hành đóng băng
+       hẹn giờ…) thì xếp lại nhịp gửi lặp ngay. */
+    if(Object.keys(PHASE_SYNC.pending).length&&!PHASE_SYNC.timer)
+      schedulePhaseSync();
     /* Khách ping mỗi 6 giây; im lặng quá lâu nghĩa là kênh của chủ
        phòng đã chết (rớt mạng dài, đổi mạng…): tự dựng lại kênh với
        cùng mã phòng để khách nối lại về ghế cũ. */
@@ -3477,6 +3624,7 @@ function restoreHostRoom(saved){
     });
     ensureOnlineState();
     normalizeSeats();
+    resetPhaseSync();
     C.myId=hostPlayer().id;
     C.lastGuestMsgAt=Date.now();
     saveLastRoom(true);
@@ -3486,6 +3634,7 @@ function restoreHostRoom(saved){
   });
 }
 function leaveToHome(reason){
+  resetPhaseSync();
   clearInterval(C.pingTimer);
   clearTimeout(C.reconnectTimer);
   if(C.transport){try{C.transport.close();}catch(e){}}
@@ -5078,6 +5227,10 @@ window.__masoi={
   actAs:function(pid,msg){msg.t="act";var b=G._pushCount||0;handleAction(pid,msg);maybeEndNight();if((G._pushCount||0)===b)pushViews();},
   state:function(){return G;},
   viewFor:function(pid){return buildView(pid);},
+  sync:{state:function(){return{key:PHASE_SYNC.key,seq:PHASE_SYNC.seq,
+          pending:Object.keys(PHASE_SYNC.pending),
+          acked:Object.keys(PHASE_SYNC.acked),tries:PHASE_SYNC.tries};},
+        phaseKey:currentPhaseKey,resend:resendPhaseSyncNow},
   bots:{queue:function(){return BOT_QUEUE.map(function(e){
           return{botId:e.botId,pri:e.pri,topic:e.topic,text:e.text};});},
         counts:function(){return Object.assign({},BOT_DAY_COUNT);},
@@ -5106,7 +5259,9 @@ document.addEventListener("visibilitychange",function(){
     return;
   }
   if(C.mode==="guest"&&Date.now()-C.lastPongAt>15000)guestReconnect();
+  else if(C.mode==="guest")askHostSync(true);
   else if(C.mode==="host"&&G&&G.players.length>1&&Date.now()-C.lastGuestMsgAt>45000)hostRebuildTransport();
+  else if(C.mode==="host")resendPhaseSyncNow();
 });
 window.addEventListener("pagehide",function(){saveHostState();});
 render();
