@@ -375,10 +375,6 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 .sendbtn{flex:none;width:auto;min-height:52px;padding:10px 16px}
 .gesturerow{display:flex;gap:10px;margin-top:11px}
 .gesturerow .btn{flex:1}
-.tallyrow{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;background:rgba(10,15,36,.5);border:1px solid var(--line);margin:8px 0;font-weight:700}
-.tallyrow.top{border-color:rgba(229,83,75,.65);background:rgba(229,83,75,.13)}
-.tallyrow .cnt{margin-left:auto;font-size:19px;font-weight:800;color:var(--amber2)}
-.tallyrow .voters{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
 .botrow{display:flex;gap:10px;margin:12px 0 4px}
 .botrow .btn{flex:1;min-height:56px;font-size:15px;padding:11px 8px}
 @media(prefers-reduced-motion:reduce){.micbtn.rec{animation:none}}{.spin{animation:none}.btn:active{transform:none}.playcard.flip{animation:none}}
@@ -824,7 +820,7 @@ function newGame(hostName){
      discussMin:3,
      players:[{id:uid(),name:hostName,isHost:true,isBot:false,online:true,cid:"host",key:null,seat:1,
                role:null,alive:true,ready:false,loverId:null,turned:false,elderLives:2}],
-     chat:[],voteHistory:[],claims:{},seerReveal:{},botMem:{},dayVotes:{},voteChanges:{},
+     chat:[],claims:{},seerReveal:{},botMem:{},dayVotes:{},
      dayStartedAt:0,nightStartedAt:0,voteEndsAt:0,
      night:0,taskDone:{},nd:null,
      lastGuard:null,lastSilence:null,doubleBiteNext:false,
@@ -1158,7 +1154,7 @@ function startGame(){
   });
   G.night=0;G.winner=null;G.log=[];G.seerLog={};G.potions={save:true,poison:true};
   G.lastGuard=null;G.lastSilence=null;G.doubleBiteNext=false;G.silencedToday=null;G.notices={};G.pendingLoverDeath=null;G.cupidReturned=false;G.gameoverInfo=null;
-  G.voteHistory=[];G.claims={};G.seerReveal={};G.botMem={};G.dayVotes={};G.voteChanges={};G._botVoteTarget=null;
+  G.claims={};G.seerReveal={};G.botMem={};G.dayVotes={};G._botVoteTarget=null;
   BOT_FLAGS={};BOT_REACTED={};BOT_DAY_COUNT={};BOT_TOPICS={};BOT_SPEAK_AT=0;cancelBotQueue(true);
   G.phase="reveal";
   systemChat("Đã chia bài cho "+G.players.length+" người chơi. Mỗi người giữ lá bài của mình để xem vai, xem xong bấm sẵn sàng.");
@@ -1167,7 +1163,7 @@ function startGame(){
 function playAgain(){
   G.players.forEach(function(p){p.role=null;p.alive=true;p.ready=false;p.loverId=null;p.turned=false;p.elderLives=2;});
   G.phase="lobby";G.night=0;G.winner=null;G.log=[];G.dawnInfo=null;G.voteInfo=null;G.silencedToday=null;G.notices={};G.cupidReturned=false;G.gameoverInfo=null;G.pendingLoverDeath=null;
-  G.voteHistory=[];G.claims={};G.seerReveal={};G.botMem={};G.dayVotes={};G.voteChanges={};G.prevDay=null;
+  G.claims={};G.seerReveal={};G.botMem={};G.dayVotes={};G.prevDay=null;
   BOT_FLAGS={};BOT_REACTED={};BOT_DAY_COUNT={};BOT_TOPICS={};cancelBotQueue(true);
   if(G.target!==G.players.length){/* giữ nguyên setup, chủ phòng tự chỉnh */}
   normalizeSeats();
@@ -1423,18 +1419,23 @@ function proceedAfterDeaths(after){
    - Ban ngày cả làng thảo luận bằng giọng nói ngay trong phòng online
      (người bấm mic nói, máy đáp lại bằng tiếng; phụ đề hiện dưới dạng
      bong bóng để biết ai vừa nói gì, ai không có mic thì gõ chữ).
-   - Vote treo cổ bỏ phiếu ngay trong app: mỗi người còn sống một
-     phiếu, đổi phiếu được tới khi chốt; đủ phiếu hoặc hết giờ thì tự
-     chốt, công bố bảng phiếu ai vote ai. Hòa phiếu cao nhất hoặc
-     phiếu "không treo ai" cao nhất thì không ai bị treo.
+   - Vote treo cổ là PHIẾU KÍN trong app: mỗi người còn sống một
+     phiếu, đổi phiếu được tới khi chốt. Trong lúc vote chỉ hiện đã
+     có bao nhiêu người vote xong — không hiện ai đang vote ai, không
+     hiện số phiếu từng người. Chốt xong cũng không công bố bảng ai
+     vote ai hay số phiếu, chỉ công bố ai bị treo cổ hoặc không ai bị
+     treo. Hòa phiếu cao nhất hoặc phiếu "không treo ai" cao nhất thì
+     không ai bị treo. Phiếu của từng người không được lưu lại sau khi
+     chốt, máy cũng không dùng hay nhắc phiếu của bất kỳ ai khi suy
+     luận — chỉ luận từ lời nói công khai và diễn biến trong ván.
    - Đàn sói trao đổi riêng trong đêm, người đã chết trao đổi riêng
      với nhau — người ngoài hai nhóm này không thấy, không nghe.
    - Máy (bot) chơi như người: có vai, có kiến thức đúng theo vai của
      mình (Sói con không biết đàn sói, dân không biết ai là sói...),
      biết vote và chơi theo chiến thuật: sói không bênh đồng đội lộ
      liễu, cắn người suy luận giỏi/nghi là Tiên tri và dồn phiếu ban
-     ngày; dân theo dõi ai vote ai, ai đổi phiếu, ai bênh ai, ai im
-     lặng; Tiên tri soi đủ hai đêm mới lộ mặt; Phù thủy giữ bình cứu
+     ngày; dân theo dõi ai buộc tội ai, ai bênh ai, ai im lặng (không
+     theo dõi phiếu kín); Tiên tri soi đủ hai đêm mới lộ mặt; Phù thủy giữ bình cứu
      cho Tiên tri đã lộ mặt hoặc chính mình, cứu xong thì nói ra; Bảo
      vệ đi theo Tiên tri đã lộ mặt.
    - Máy nói ÍT và đúng lúc, mặc định là im lặng nghe: mỗi câu 1–2
@@ -1442,7 +1443,7 @@ function proceedAfterDeaths(after){
      hàng đợi của máy khác), khi có thông tin thật (Tiên tri đủ hai
      đêm lộ mặt, Phù thủy cứu xong), khi cả làng im lặng quá lâu cần
      một người mở lời, hoặc gần hết giờ thảo luận mới chốt nghi phạm
-     kèm căn cứ kiểm chứng được (phiếu bầu, ai bênh ai, ai im lặng,
+     kèm căn cứ kiểm chứng được (ai bênh ai, ai im lặng,
      người chết đêm qua, kết quả soi của chính mình). Không có căn cứ
      thì máy nói thẳng là chưa đủ căn cứ, không bịa lý do vu vơ. Máy
      không đáp qua đáp lại với máy khác, không nói chồng người thật,
@@ -1464,12 +1465,10 @@ function normText(s){
 function ensureOnlineState(){
   if(!G)return;
   if(!G.chat)G.chat=[];
-  if(!G.voteHistory)G.voteHistory=[];
   if(!G.claims)G.claims={};
   if(!G.seerReveal)G.seerReveal={};
   if(!G.botMem)G.botMem={};
   if(!G.dayVotes)G.dayVotes={};
-  if(!G.voteChanges)G.voteChanges={};
 }
 function addBot(){
   if(!G||G.phase!=="lobby"||G.players.length>=18)return null;
@@ -1633,51 +1632,47 @@ function hostStartVote(){
   ensureOnlineState();
   cancelBotQueue(false); /* thảo luận xong: bỏ mọi câu máy đang chờ nói */
   G.daySub="vote";
-  G.dayVotes={};G.voteChanges={};G._tallyInfo=null;
+  G.dayVotes={};
   G.timerRunning=false;
   G.voteEndsAt=Date.now()+60000;
-  systemChat("Hết giờ thảo luận — bắt đầu vote treo cổ. Mỗi người còn sống một phiếu, bấm chọn người ngay trên máy mình. Hòa phiếu cao nhất thì không ai bị treo.");
+  systemChat("Hết giờ thảo luận — bắt đầu vote treo cổ bằng phiếu kín. Mỗi người còn sống một phiếu, bấm chọn người ngay trên máy mình. Không ai thấy ai vote ai; chốt xong chỉ công bố ai bị treo cổ hoặc không ai bị treo.");
   pushViews();
 }
 function tallyVotes(){
-  var counts={},none=0,voters={};
+  /* Đếm phiếu kín nội bộ ở máy chủ phòng để tìm kết quả. Không lập
+     danh sách ai vote ai và kết quả đếm này không bao giờ được gửi
+     ra màn hình của người chơi. */
+  var counts={},none=0;
   Object.keys(G.dayVotes||{}).forEach(function(pid){
     var t=G.dayVotes[pid];
     if(t==="none"){none++;return;}
     counts[t]=(counts[t]||0)+1;
-    if(!voters[t])voters[t]=[];
-    var v=P(pid);if(v)voters[t].push({seat:seatOf(v),name:v.name});
   });
-  var tally=Object.keys(counts).map(function(id){
-    var p=P(id);
-    return{id:id,name:p?p.name:"?",seat:p?seatOf(p):0,count:counts[id],voters:voters[id]||[]};
-  }).sort(function(a,b){return b.count-a.count||a.seat-b.seat;});
-  return{tally:tally,noneCount:none,
-         totalVotes:Object.keys(G.dayVotes||{}).length};
+  var ranked=Object.keys(counts).map(function(id){
+    return{id:id,count:counts[id]};
+  }).sort(function(a,b){return b.count-a.count;});
+  return{ranked:ranked,noneCount:none};
 }
 function closeVote(){
   if(!G||G.phase!=="day"||G.daySub!=="vote")return;
   ensureOnlineState();
   var info=tallyVotes();
-  G._tallyInfo=info;
   /* Chụp lại diễn biến hôm nay (ai nói bao nhiêu, ai nghi/bênh ai) để
      ngày mai máy luận từ dữ kiện thật của hôm qua, không nhớ vu vơ. */
   var counts={};
   G.players.forEach(function(p){counts[p.id]=msgCountToday(p.id);});
   G.prevDay={day:G.night,chatCounts:counts,accusations:accusations()};
-  G.voteHistory.push({day:G.night,votes:Object.assign({},G.dayVotes),
-                      changes:Object.assign({},G.voteChanges)});
-  var top=info.tally[0],second=info.tally[1];
+  /* Chốt xong là xóa phiếu của từng người ngay: không lưu lịch sử
+     phiếu, không để máy hay màn hình nào đọc lại được ai đã vote ai. */
+  G.dayVotes={};
+  var top=info.ranked[0],second=info.ranked[1];
   var tie=!!(top&&second&&top.count===second.count);
   var noneWins=!!(top&&info.noneCount>=top.count);
   if(!top||tie||noneWins){
-    G.voteInfo={lynched:null,extraDeaths:[],hunterShot:false,
-                tally:info.tally,noneCount:info.noneCount,tie:tie};
+    G.voteInfo={lynched:null,extraDeaths:[],hunterShot:false};
     G.daySub="vote_result";
-    G.log.unshift("Ngày "+G.night+": vote trong app xong, "+
-      (tie?"hòa phiếu cao nhất nên không ai bị treo cổ.":"không ai bị treo cổ."));
-    systemChat(tie?"Hòa phiếu cao nhất — hôm nay không ai bị treo cổ."
-                  :"Kết quả vote: không ai bị treo cổ hôm nay.");
+    G.log.unshift("Ngày "+G.night+": vote phiếu kín xong, không ai bị treo cổ.");
+    systemChat("Kết quả vote: không ai bị treo cổ hôm nay.");
     var w0=checkWinner();
     if(w0){G.winner=w0;G.phase="gameover";G.gameoverInfo={kind:"vote",night:G.night,voteInfo:G.voteInfo};}
     pushViews();
@@ -1685,7 +1680,7 @@ function closeVote(){
   }
   var lynched=P(top.id);
   if(!lynched||!lynched.alive)return;
-  systemChat("Kết quả vote: "+label(lynched)+" bị treo cổ với "+top.count+" phiếu.");
+  systemChat("Kết quả vote: "+label(lynched)+" bị treo cổ.");
   if(lynched.role==="hunter"&&alivePlayers().length>1){
     G.votePending={lynchedId:lynched.id,hunterShotId:null,hunterDone:false};
     G.daySub="hunter_pick";
@@ -1752,7 +1747,8 @@ function stableJitter(a,b){
 function suspicion(bot){
   /* Điểm nghi ngờ của riêng máy này về từng người còn sống, chỉ dùng
      kiến thức máy được phép biết theo vai của mình + diễn biến công
-     khai (lời nói, phiếu vote, ai im lặng, ai bênh ai). */
+     khai (lời nói, ai im lặng, ai bênh ai). Phiếu kín không nằm
+     trong số đó: máy không biết và không dùng phiếu của bất kỳ ai. */
   ensureOnlineState();
   var score={};
   /* Điểm nền nhỏ nhưng ỔN ĐỊNH theo từng cặp máy–người trong ngày:
@@ -1824,18 +1820,6 @@ function suspicion(bot){
       });
     });
   }
-  /* Lịch sử vote: đổi phiếu nhiều, vote vào Tiên tri đã lộ mặt,
-     dồn phiếu theo đám đông phút cuối đều đáng ngờ. */
-  G.voteHistory.forEach(function(h){
-    Object.keys(h.changes||{}).forEach(function(pid){
-      if(score[pid]!=null)score[pid]+=Math.min(2,(h.changes[pid]||0)*0.7);
-    });
-    Object.keys(h.votes||{}).forEach(function(pid){
-      var t=h.votes[pid];
-      if(score[pid]==null||t==="none")return;
-      if(G.claims[t]&&G.claims[t].role==="seer")score[pid]+=2;
-    });
-  });
   /* Tiên tri đã lộ mặt chỉ đích danh ai là sói thì dân tin theo;
      người được Tiên tri soi ra dân thì được minh oan. */
   claimedSeers().forEach(function(sid){
@@ -1880,8 +1864,8 @@ function topSuspect(bot,filterFn){
 }
 /* Căn cứ luận điểm của máy: CHỈ dữ kiện kiểm chứng được trong ván —
    kết quả soi của chính máy (khi đã tới lúc lộ), lời chỉ mặt của Tiên
-   tri đã lộ mặt, phiếu bầu và số lần đổi phiếu hôm qua, ai bênh ai
-   hôm nay, ai im lặng, người chết đêm qua hôm qua đã nghi ai. Không
+   tri đã lộ mặt, ai bênh ai hôm nay, ai im lặng, người chết đêm qua
+   hôm qua đã nghi ai. Không bao giờ dùng phiếu kín của ai. Không
    có dữ kiện nào thì trả null để máy im lặng hoặc nói thẳng là chưa
    đủ căn cứ, tuyệt đối không bịa lý do cảm tính. Mỗi căn cứ kèm độ
    mạnh để máy chọn luận điểm chắc nhất mà nói, nói một ý thôi. */
@@ -1906,23 +1890,6 @@ function evidenceFor(bot,target){
   });
   var acc=accusations();
   var mine=acc[target.id]||{accuse:[],defend:[]};
-  var lastVote=G.voteHistory[G.voteHistory.length-1];
-  if(lastVote&&lastVote.votes){
-    var votedFor=P(lastVote.votes[target.id]);
-    if(votedFor&&G.claims[votedFor.id]&&G.claims[votedFor.id].role==="seer"&&
-       G.claims[votedFor.id].day<=lastVote.day)
-      add(8,"hôm qua "+target.name+" vote "+ref(votedFor)+" dù "+votedFor.name+" đã nhận là Tiên tri");
-    if(lastVote.changes&&lastVote.changes[target.id]>=2)
-      add(5,"hôm qua "+target.name+" đổi phiếu tới "+lastVote.changes[target.id]+" lần trước khi chốt");
-    /* Dồn phiếu cùng một nhóm vào người bị treo hôm qua. */
-    var sameTarget=Object.keys(lastVote.votes).filter(function(pid){
-      return pid!==target.id&&lastVote.votes[pid]===lastVote.votes[target.id]&&
-             lastVote.votes[pid]!=="none";
-    });
-    if(votedFor&&sameTarget.length>=2)
-      add(3,"hôm qua "+target.name+" dồn phiếu cùng "+sameTarget.length+
-        " người khác treo "+ref(votedFor));
-  }
   /* Người chết đêm qua hôm qua đã nghi chính người này. */
   if(G.prevDay&&G.prevDay.accusations&&G.dawnInfo){
     (G.dawnInfo.deaths||[]).forEach(function(d){
@@ -2285,21 +2252,15 @@ function botDefense(bot,accuser,repeat){
       " đêm qua, "+accuser.name+" vote mình là làng mất Phù thủy đấy.";
   if(repeat)
     return "Mình vừa trả lời rồi: mình không phải sói. "+accuser.name+
-      " buộc tội mình dựa vào phiếu hay câu nào, chỉ rõ giúp mình?";
-  /* Biện hộ bằng dữ kiện: người mình đang nghi kèm căn cứ, hoặc
-     phiếu bầu hôm qua của chính mình. */
+      " buộc tội mình dựa vào căn cứ nào, chỉ rõ giúp mình?";
+  /* Biện hộ bằng dữ kiện: người mình đang nghi kèm căn cứ. Phiếu kín
+     của chính máy cũng không được đem ra nói. */
   var cand=bestEvidenceTarget(bot,isPack(bot)?function(p){return !isPack(p);}:null);
   if(cand&&cand.ev.strength>=4)
     return "Mình là dân, "+accuser.name+" nghi mình thì nghe căn cứ của mình đã: mình nghi "+
       ref(cand.target)+" vì "+cand.ev.text+".";
-  var lastVote=G.voteHistory[G.voteHistory.length-1];
-  if(lastVote&&lastVote.votes&&lastVote.votes[bot.id]&&lastVote.votes[bot.id]!=="none"){
-    var voted=P(lastVote.votes[bot.id]);
-    if(voted)return "Mình là dân. Hôm qua mình vote "+ref(voted)+
-      " công khai, "+accuser.name+" thấy phiếu đó sai ở đâu thì nói rõ nhé.";
-  }
   return "Mình là dân, "+accuser.name+
-    " buộc tội mình dựa vào phiếu hay câu nào? Chỉ rõ điểm đó, mình trả lời ngay.";
+    " buộc tội mình dựa vào căn cứ nào? Chỉ rõ điểm đó, mình trả lời ngay.";
 }
 function botSuspectAnswer(bot){
   var cand=bestEvidenceTarget(bot,isPack(bot)?function(p){return !isPack(p);}:null);
@@ -2312,7 +2273,7 @@ function botSuspectAnswer(bot){
       return "Mình đang để mắt tới "+ref(target)+" vì "+ev.text+
         ", nhưng chưa đủ chắc để chốt.";
   }
-  return "Mình chưa đủ căn cứ nghi ai — chưa có phiếu bầu hay lời bênh nào rõ ràng để kết luận.";
+  return "Mình chưa đủ căn cứ nghi ai — chưa có lời buộc tội hay lời bênh nào rõ ràng để kết luận.";
 }
 function botReply(bot,trigger){
   if(!bot.alive||G.phase!=="day")return;
@@ -2346,23 +2307,11 @@ function botReply(bot,trigger){
     say("Mình là "+claimName+". "+botSuspectAnswer(bot));
     return;
   }
-  if(/sao.*vote|vi sao.*vote|tai sao.*vote|vote.*hom qua|hom qua.*vote/.test(n)&&
+  if(/sao.*vote|vi sao.*vote|tai sao.*vote|vote.*hom qua|hom qua.*vote|vote ai|da vote/.test(n)&&
      mentions.some(function(p){return p.id===bot.id;})){
-    var lastVote=G.voteHistory[G.voteHistory.length-1];
-    if(lastVote&&lastVote.votes&&lastVote.votes[bot.id]){
-      if(lastVote.votes[bot.id]==="none"){
-        say("Hôm qua mình bỏ phiếu trắng vì lúc đó chưa đủ căn cứ nghi ai.");
-        return;
-      }
-      var voted=P(lastVote.votes[bot.id]);
-      if(voted){
-        var ev=evidenceFor(bot,voted);
-        say("Hôm qua mình vote "+ref(voted)+
-          (ev&&ev.strength>0?" vì "+ev.text+".":" theo diễn biến lúc đó, giờ mình vẫn đang theo dõi tiếp."));
-        return;
-      }
-    }
-    say("Hôm qua mình chưa bỏ phiếu cho ai cả.");
+    /* Phiếu kín: máy không nói mình đã/sẽ vote ai, chỉ nói căn cứ
+       mình đang nghi ai từ diễn biến công khai. */
+    say("Phiếu vote là phiếu kín nên mình không nói mình vote ai. "+botSuspectAnswer(bot));
     return;
   }
   if(/nghi ai|theo ban|y kien|vote ai|treo ai|ai la soi|nghi nguoi nao/.test(n)){
@@ -2697,24 +2646,8 @@ function scheduleBots(){
     }
   }
   if(G.phase==="day"&&G.daySub==="vote"){
-    /* Vote thì bỏ phiếu lặng lẽ. Ngoại lệ duy nhất: chủ phòng bắt đầu
-       vote sớm nên chưa kịp chốt gần cuối giờ thảo luận, và có căn cứ
-       mạnh — một máy chốt một câu duy nhất. */
-    once("vote-close:"+G.night,900,function(){
-      if(G.phase!=="day"||G.daySub!=="vote")return;
-      var best=null,speaker=null;
-      aliveBots().forEach(function(b){
-        if(b.role==="jester"||G.silencedToday===b.id||botTurnsToday(b)>=3)return;
-        if(b.role==="seer"&&!(G.botMem[b.id]||{}).revealed)return;
-        var cand=bestEvidenceTarget(b,isPack(b)?function(p){return !isPack(p);}:null);
-        if(cand&&cand.ev.strength>=6&&(!best||cand.value>best.value)){
-          best=cand;speaker=b;
-        }
-      });
-      if(best&&speaker&&!BOT_TOPICS[G.night+":close:"+best.target.id])
-        botSay(speaker,"Mình chốt vote "+ref(best.target)+" vì "+best.ev.text+".",
-          0,"public",{pri:1,pro:true,topic:"close:"+best.target.id});
-    });
+    /* Phiếu kín: máy bỏ phiếu lặng lẽ, tuyệt đối không thông báo
+       mình vote ai trong lúc đang vote. */
     aliveBots().forEach(function(b,i){
       if(G.dayVotes[b.id])return;
       once("vote:"+G.night+":"+b.id,1800+i*1700+Math.random()*2600,function(){
@@ -2775,10 +2708,9 @@ function finalizeLynch(lynchedId,hunterShotId){
     }
   }
   applyDeaths(deaths);
-  var tallyInfo=G._tallyInfo||{tally:[],noneCount:0};
   G.voteInfo={lynched:{id:lynched.id,name:lynched.name,seat:seatOf(lynched)},
     extraDeaths:extra.map(function(id){var p=P(id);return{id:id,name:p.name,seat:seatOf(p)};}),
-    hunterShot:!!hunterShotId,tally:tallyInfo.tally,noneCount:tallyInfo.noneCount,tie:false};
+    hunterShot:!!hunterShotId};
   G.log.unshift("Ngày "+G.night+": "+label(lynched)+" bị vote treo cổ."+
     (extra.length?" "+label(P(extra[0]))+" chết theo.":""));
   G.votePending=null;
@@ -2843,8 +2775,6 @@ function handleAction(pid,msg){
   if(a==="dayVote"&&G.phase==="day"&&G.daySub==="vote"&&p.alive){
     var vt=msg.target;
     if(vt!=="none"){var vp=P(vt);if(!vp||!vp.alive)return;}
-    if(G.dayVotes[pid]&&G.dayVotes[pid]!==vt)
-      G.voteChanges[pid]=(G.voteChanges[pid]||0)+1;
     G.dayVotes[pid]=vt;
     pushViews();
     maybeCloseVote();
@@ -3138,6 +3068,13 @@ function cupidInfoFor(me){
     pair:lovers.map(brief),
     cupid:brief(G.players.find(function(p){return p.role==="cupid";}))};
 }
+/* Kết quả vote gửi ra màn hình người chơi chỉ gồm ai bị treo cổ và
+   ai chết theo — không bao giờ kèm số phiếu hay ai đã vote ai. */
+function publicVoteInfo(info){
+  if(!info)return null;
+  return{lynched:info.lynched||null,extraDeaths:info.extraDeaths||[],
+         hunterShot:!!info.hunterShot};
+}
 function buildView(pid){
   var me=P(pid);
   var v={build:BUILD,seq:G.viewSeq||0,phase:G.phase,code:G.code,night:G.night,
@@ -3162,7 +3099,10 @@ function buildView(pid){
         notice:G.notices[me.id]||null},
     chat:chatForView(me),
     readyCount:G.players.filter(function(p){return p.ready;}).length,
-    log:G.log.slice(0,8),winner:G.winner,gameoverInfo:G.gameoverInfo,dawnInfo:G.dawnInfo,
+    log:G.log.slice(0,8),winner:G.winner,
+    gameoverInfo:G.gameoverInfo?Object.assign({},G.gameoverInfo,
+      {voteInfo:publicVoteInfo(G.gameoverInfo.voteInfo)}):null,
+    dawnInfo:G.dawnInfo,
     hostNow:Date.now()};
   if(G.phase==="night"){
     v.action=nightActionFor(me);
@@ -3171,7 +3111,7 @@ function buildView(pid){
   if(G.phase==="day"){
     v.daySub=G.daySub;
     v.timer={running:G.timerRunning,endsAt:G.timerEndsAt,left:G.timerLeft,discussMin:G.discussMin};
-    v.voteInfo=G.voteInfo;
+    v.voteInfo=publicVoteInfo(G.voteInfo);
     v.vote={myVote:(G.dayVotes||{})[me.id]||null,
       votedCount:Object.keys(G.dayVotes||{}).length,
       aliveCount:alivePlayers().length,
@@ -4475,13 +4415,13 @@ function renderDay(v){
     }
   }else if(v.daySub==="vote"){
     var vote=v.vote||{candidates:[],votedCount:0,aliveCount:0,myVote:null,endsAt:0};
-    h+='<div class="card center"><div class="small muted" style="font-weight:800;letter-spacing:.14em">VOTE TREO CỔ TRONG APP</div>'+
+    h+='<div class="card center"><div class="small muted" style="font-weight:800;letter-spacing:.14em">VOTE TREO CỔ — PHIẾU KÍN</div>'+
        '<div class="timer" id="voteTimerText">'+fmtTime(Math.round((vote.endsAt-(Date.now()-(v._offset||0)))/1000))+"</div>"+
        '<p class="muted" style="margin:0;line-height:1.55">Đã vote: <b style="color:var(--ink)">'+vote.votedCount+" / "+vote.aliveCount+
-       '</b> người còn sống. Đủ phiếu hoặc hết giờ là tự chốt, công bố ai vote ai. Hòa phiếu cao nhất thì không ai bị treo.</p></div>';
+       '</b> người còn sống. Phiếu kín: không hiện ai đang vote ai, không hiện số phiếu từng người. Đủ phiếu hoặc hết giờ là tự chốt, chỉ công bố ai bị treo cổ hoặc không ai bị treo.</p></div>';
     if(v.me.alive){
       h+='<div class="card"><h3 style="font-size:21px">Phiếu của bạn</h3>'+
-         '<p class="muted small" style="line-height:1.55">Bấm chọn người bạn muốn treo cổ. Đổi phiếu được tới khi chốt vote.</p>'+
+         '<p class="muted small" style="line-height:1.55">Bấm chọn người bạn muốn treo cổ. Chỉ mình bạn thấy phiếu của bạn, đổi phiếu được tới khi chốt vote.</p>'+
          '<div class="opts">'+vote.candidates.map(function(c){
            var sel=vote.myVote===c.id;
            return '<button class="opt'+(sel?" sel":"")+'" data-act="dayVote" data-arg="'+c.id+'" '+(UI.actPending?"disabled":"")+'>'+
@@ -4494,7 +4434,7 @@ function renderDay(v){
          (vote.myVote?'<p class="center" style="font-weight:800;color:var(--amber2)">Đã ghi nhận phiếu của bạn ✓</p>'
                      :'<p class="muted small center">Bạn chưa vote — máy và mọi người đang vote dần.</p>')+"</div>";
     }else{
-      h+='<div class="card center"><p class="muted">Bạn đã chết nên không vote được. Xem làng vote ở trên và trao đổi riêng với người đã chết ở khung dưới.</p></div>';
+      h+='<div class="card center"><p class="muted">Bạn đã chết nên không vote được. Phiếu của làng là phiếu kín, chốt xong mới công bố kết quả. Bạn trao đổi riêng với người đã chết ở khung dưới.</p></div>';
     }
     h+=chatHtml(v);
     h+=holdRoleHtml(v);
@@ -4536,17 +4476,7 @@ function renderDay(v){
         h+='<div class="deathrow"><span><b>'+esc(seatLabel(d))+"</b> chết theo</span></div>";
       });
     }else{
-      h+='<p style="font-weight:700;font-size:18px">'+(info.tie?"Hòa phiếu cao nhất — không ai bị treo cổ.":"Không ai bị treo cổ.")+"</p>";
-    }
-    if(info.tally&&info.tally.length){
-      h+='<b style="display:block;margin-top:14px">Bảng phiếu — ai vote ai</b>'+
-        info.tally.map(function(t,i){
-          return '<div class="tallyrow'+(i===0&&info.lynched?" top":"")+'"><span class="ava seat" style="width:34px;height:34px;border-radius:50%;background:var(--panel2);color:var(--amber2);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">'+t.seat+"</span>"+
-            "<span>"+esc(seatLabel(t))+
-            '<span class="voters">'+(t.voters||[]).map(function(x){return esc(seatLabel(x));}).join(", ")+" đã vote</span></span>"+
-            '<span class="cnt">'+t.count+" phiếu</span></div>";
-        }).join("")+
-        (info.noneCount?'<p class="muted small">Phiếu không treo ai: '+info.noneCount+"</p>":"");
+      h+='<p style="font-weight:700;font-size:18px">Không ai bị treo cổ.</p>';
     }
     h+="</div>";
     h+=chatHtml(v);
@@ -4631,7 +4561,7 @@ function infoHtml(){
   '<button class="iconbtn" data-act="infoClose" aria-label="Đóng">'+icon("x","currentColor",20)+"</button></div>"+
   '<button class="btn" data-act="gallery" style="margin:12px 0 6px">'+icon("cards","#ffd98a",22)+"Xem thư viện 12 lá bài</button>"+
   "<h3>Chơi online với bạn bè và máy</h3>"+
-  "<p>Tạo phòng rồi gửi mã hoặc QR cho bạn bè vào chơi. Thiếu người thì chủ phòng bấm <b>Thêm máy</b> hoặc <b>Thêm máy cho đủ bàn</b> — máy nhận vai như người thật, hành động ban đêm, nói chuyện bằng giọng nói, suy luận theo diễn biến (ai vote ai, ai bênh ai, ai im lặng) và vote ban ngày. Ban ngày cả làng thảo luận bằng giọng nói ngay trong phòng: bấm nút mic để nói, nói xong ngừng một nhịp là câu tự gửi; gọi tên hoặc số ghế của máy nào thì máy đó đáp ngay, hỏi cả làng thì một máy trả lời. Máy nói ít và ngắn, chỉ lên tiếng khi bị gọi tên, có thông tin thật (Tiên tri lộ mặt, Phù thủy cứu xong) hoặc gần giờ vote mới chốt nghi phạm kèm căn cứ từ phiếu bầu, lời bênh và sự im lặng; nhớ bấm <b>Bật tiếng máy nói</b> để nghe máy nói. Vote treo cổ bỏ phiếu ngay trong app, đủ phiếu hoặc hết giờ tự chốt và công bố bảng phiếu; hòa phiếu cao nhất thì không ai bị treo. Đàn sói có khung trao đổi riêng ban đêm, người đã chết trao đổi riêng với nhau.</p>"+
+  "<p>Tạo phòng rồi gửi mã hoặc QR cho bạn bè vào chơi. Thiếu người thì chủ phòng bấm <b>Thêm máy</b> hoặc <b>Thêm máy cho đủ bàn</b> — máy nhận vai như người thật, hành động ban đêm, nói chuyện bằng giọng nói, suy luận theo diễn biến công khai (ai buộc tội ai, ai bênh ai, ai im lặng) và vote ban ngày bằng phiếu kín. Ban ngày cả làng thảo luận bằng giọng nói ngay trong phòng: bấm nút mic để nói, nói xong ngừng một nhịp là câu tự gửi; gọi tên hoặc số ghế của máy nào thì máy đó đáp ngay, hỏi cả làng thì một máy trả lời. Máy nói ít và ngắn, chỉ lên tiếng khi bị gọi tên, có thông tin thật (Tiên tri lộ mặt, Phù thủy cứu xong) hoặc gần giờ vote mới chốt nghi phạm kèm căn cứ từ lời buộc tội, lời bênh và sự im lặng; nhớ bấm <b>Bật tiếng máy nói</b> để nghe máy nói. Vote treo cổ là phiếu kín trong app: lúc vote chỉ hiện đã có bao nhiêu người vote xong, không hiện ai vote ai hay số phiếu từng người; đủ phiếu hoặc hết giờ tự chốt và chỉ công bố ai bị treo cổ hoặc không ai bị treo, không công bố bảng phiếu. Đàn sói có khung trao đổi riêng ban đêm, người đã chết trao đổi riêng với nhau.</p>"+
   "<h3>Chức năng từng lá bài</h3><ul>"+roles+"</ul>"+
   '<button class="btn primary" data-act="infoClose" style="margin-top:16px">Đóng</button>'+
   "</div></div>";
