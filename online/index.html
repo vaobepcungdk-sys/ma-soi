@@ -366,18 +366,14 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 .msg.system{justify-content:center}
 .msg.system .bubble{max-width:94%;text-align:center;background:rgba(242,184,75,.1);border-color:rgba(242,184,75,.45);font-weight:700;font-size:14px}
 .msg.gesture .bubble{font-style:italic;color:var(--muted)}
-.playnote{margin-top:6px}
 .chatrow{display:flex;gap:8px;margin-top:11px;align-items:stretch}
 .chatrow input[type=text]{flex:1;min-width:0;min-height:52px;font-size:16px}
-.micbtn{flex:none;width:58px;border-radius:14px;border:1px solid rgba(242,184,75,.6);background:rgba(242,184,75,.16);color:var(--amber2);display:flex;align-items:center;justify-content:center}
-.micbtn.rec{background:rgba(229,83,75,.3);border-color:var(--red);color:#ffb3ae;animation:micpulse 1.1s ease-in-out infinite}
-@keyframes micpulse{50%{transform:scale(1.07)}}
 .sendbtn{flex:none;width:auto;min-height:52px;padding:10px 16px}
 .gesturerow{display:flex;gap:10px;margin-top:11px}
 .gesturerow .btn{flex:1}
 .botrow{display:flex;gap:10px;margin:12px 0 4px}
 .botrow .btn{flex:1;min-height:56px;font-size:15px;padding:11px 8px}
-@media(prefers-reduced-motion:reduce){.micbtn.rec{animation:none}}{.spin{animation:none}.btn:active{transform:none}.playcard.flip{animation:none}}
+@media(prefers-reduced-motion:reduce){}{.spin{animation:none}.btn:active{transform:none}.playcard.flip{animation:none}}
 </style>
 </head>
 <body>
@@ -385,11 +381,11 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 <div id="overlay"></div>
 <script>
 "use strict";
-/* ================= Ma Sói online — bạn bè vào phòng, thêm máy cho đủ bàn, thảo luận bằng giọng nói và vote ngay trong app ================= */
+/* ================= Ma Sói online — bạn bè vào phòng, thêm máy cho đủ bàn, thảo luận bằng chữ trong khung chat và vote ngay trong app ================= */
 var SUPABASE_URL="https://lhclujbunbapajghsvgh.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoY2x1amJ1bmJhcGFqZ2hzdmdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNDA4MDUsImV4cCI6MjExMDkxNjgwNX0.qsn471uVQqevJuVemGbBakQK-iI48it7YHbhl_RPeUw";
 var MQTT_BROKERS=["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081"];
-var BUILD="masoi-15-online";
+var BUILD="masoi-16-online";
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
@@ -402,7 +398,7 @@ var ROLES={
   wolf:     {name:"Sói",faction:"wolf",color:"#e5534b",max:6,desc:"Thức cùng đàn sói mỗi đêm, bỏ phiếu cắn một người. Đa số thắng, hòa thì app chọn ngẫu nhiên trong số hòa."},
   cub:      {name:"Sói con",faction:"wolf",color:"#f08a5d",max:1,desc:"Phe sói nhưng không dậy cùng đàn sói ban đêm: không bỏ phiếu cắn, không biết đàn sói là ai, đàn sói cũng không biết ai là Sói con nên có thể cắn nhầm Sói con. Nếu Sói con chết, đêm tiếp theo đàn sói được cắn hai người khác nhau — app tự biết và chỉ báo riêng cho đàn sói trong đêm đó."},
   silencer: {name:"Sói câm lặng",faction:"wolf",color:"#b388eb",max:1,desc:"Như Sói, thêm chọn một người bị câm lặng ngày hôm sau ngay trên cùng màn hình đàn sói (chỉ gật/lắc, vẫn vote trong app được). Chỉ người bị câm lặng mới biết: sáng hôm sau máy của riêng người đó hiện thông báo, những người khác không được biết ai bị câm lặng. Được tự câm lặng chính mình. Không trùng người hai đêm liên tiếp."},
-  villager: {name:"Dân làng",faction:"village",color:"#8fd0a8",max:12,desc:"Không có chức năng ban đêm. Ban ngày thảo luận bằng giọng nói và vote ngay trong app để tìm sói."},
+  villager: {name:"Dân làng",faction:"village",color:"#8fd0a8",max:12,desc:"Không có chức năng ban đêm. Ban ngày thảo luận bằng chữ trong khung chat và vote ngay trong app để tìm sói."},
   seer:     {name:"Tiên tri",faction:"village",color:"#6ec3e8",max:1,desc:"Mỗi đêm soi một người, biết người đó là Sói hay không phải Sói."},
   guard:    {name:"Bảo vệ",faction:"village",color:"#4cc38a",max:1,desc:"Mỗi đêm bảo vệ một người khỏi bị sói cắn, được tự bảo vệ chính mình. Không bảo vệ cùng một người hai đêm liên tiếp. Bảo vệ chỉ đỡ được sói cắn — bị phù thủy đầu độc vẫn chết."},
   witch:    {name:"Phù thủy",faction:"village",color:"#c792ea",max:1,desc:"Có một thuốc cứu và một thuốc độc, mỗi loại dùng một lần, được dùng cả hai bình trong cùng một đêm (chọn cứu và/hoặc đầu độc rồi mới bấm Xong; bấm Xong là chốt cả đêm). Được tự cứu mình nếu bị sói cắn và được tự đầu độc mình. Bình độc giết được cả người đang được Bảo vệ bảo vệ. Chỉ khi bình cứu còn chưa dùng mới được biết nạn nhân của sói; đã dùng bình cứu rồi thì không còn được biết sói cắn ai nữa, kể cả các đêm sau."},
@@ -459,7 +455,6 @@ var ICONS={
   x:'<path d="M5 5l14 14M19 5L5 19"/>',
   chevL:'<path d="M14.5 5L8 12l6.5 7"/>',
   chevR:'<path d="M9.5 5L16 12l-6.5 7"/>',
-  mic:'<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   volume:'<path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/>',
   bot:'<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 8V4.5M8.5 4.5h7"/><circle cx="9.5" cy="13" r=".7" fill="currentColor"/><circle cx="14.5" cy="13" r=".7" fill="currentColor"/><path d="M9.5 16.5h5"/>'
 };
@@ -749,7 +744,7 @@ function connectSupabase(code,onRaw){
       if(!ok){resolve(null);return;}
       var client,ch,done=false;
       try{
-        client=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{realtime:{params:{eventsPerSecond:20}}});
+        client=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{realtime:{params:{eventsPerSecond:50}}});
         ch=client.channel("masoi-room-"+code,{config:{broadcast:{self:false}}});
       }catch(e){resolve(null);return;}
       var timer=setTimeout(function(){if(!done){done=true;try{client.removeChannel(ch);}catch(e){}resolve(null);}},7000);
@@ -774,17 +769,17 @@ function connectMqtt(code,isHost,brokerIdx,onRaw,single){
       var url=MQTT_BROKERS[brokerIdx];
       var up="masoi/v1/"+code+"/up",down="masoi/v1/"+code+"/down";
       var client,done=false;
-      try{client=mqtt.connect(url,{clientId:"masoi-"+uid().slice(0,12),connectTimeout:6000,reconnectPeriod:2500,clean:true});}
+      try{client=mqtt.connect(url,{clientId:"masoi-"+uid().slice(0,12),connectTimeout:6000,reconnectPeriod:1500,clean:true});}
       catch(e){resolve(single?null:connectMqtt(code,isHost,brokerIdx+1,onRaw));return;}
       var timer=setTimeout(function(){
         if(!done){done=true;try{client.end(true);}catch(e){}
           resolve(single?null:connectMqtt(code,isHost,brokerIdx+1,onRaw));}
       },7000);
       client.on("connect",function(){
-        client.subscribe(isHost?up:down,function(){
+        client.subscribe(isHost?up:down,{qos:1},function(){
           if(!done){done=true;clearTimeout(timer);
-            resolve({kind:"mqtt",
-              send:function(obj){try{client.publish(isHost?down:up,JSON.stringify(obj));}catch(e){}},
+            resolve({kind:"mqtt",broker:brokerIdx,
+              send:function(obj){try{client.publish(isHost?down:up,JSON.stringify(obj),{qos:1});}catch(e){}},
               close:function(){try{client.end(true);}catch(e){}}});
           }
         });
@@ -796,7 +791,16 @@ function connectMqtt(code,isHost,brokerIdx,onRaw,single){
     });
   });
 }
-function connectTransport(code,isHost,onRaw){
+function connectTransport(code,isHost,onRaw,prefer){
+  /* Nối lại thì ưu tiên đúng kênh đang dùng trước khi rớt: chủ phòng
+     tự nhảy sang kênh khác trong lúc khách còn ở kênh cũ là hai bên
+     không gặp nhau nữa, mọi người kẹt ở pha cũ tới khi khách dò hết
+     các kênh dự phòng. Kênh cũ hỏng hẳn mới thử kênh còn lại. */
+  if(prefer==="mqtt"){
+    return connectMqtt(code,isHost,0,onRaw).then(function(t){
+      return t||connectSupabase(code,onRaw);
+    });
+  }
   return connectSupabase(code,onRaw).then(function(t){
     if(t)return t;
     return connectMqtt(code,isHost,0,onRaw);
@@ -806,12 +810,13 @@ function connectTransport(code,isHost,onRaw){
 /* ================= Trạng thái máy này ================= */
 var C={mode:null,code:null,name:null,myId:null,transport:null,view:null,
        keyPair:null,hostKey:null,myCid:null,joinTimer:null,pingTimer:null,
-       lastViewSeq:0,pendingAct:null,actTimer:null,
+       lastViewSeq:0,pendingActs:{},actTimer:null,transportKind:null,
+       chatSig:null,lastBeatAt:0,syncCheckTimer:null,
        lastPongAt:0,connLost:false,reconnecting:false,reconnectTimer:null,
        browserOffline:false,lastGuestMsgAt:0,hostRebuilding:false,lastHostRebuildAt:0,
        lastViewAt:0,lastPingAt:0,lastSyncAskAt:0,
        status:"",error:""};
-var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,phaseKey:"",holdRole:false,holdFaction:false,flipAnim:false,infoOpen:false,galleryOpen:false,galleryIdx:0,installOpen:false,installAndroidOpen:false,seatSel:null,actPending:false,voiceOn:false,showTextInput:false,lastSpokenId:null,spokenIds:{},voiceNotes:{},micOn:false,chatText:""};
+var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,phaseKey:"",holdRole:false,holdFaction:false,flipAnim:false,infoOpen:false,galleryOpen:false,galleryIdx:0,installOpen:false,installAndroidOpen:false,seatSel:null,actPending:false,votePending:null,voiceOn:false,lastSpokenId:null,spokenIds:{},chatText:""};
 
 /* ================= CHỦ PHÒNG: trạng thái thật của ván ================= */
 var G=null;
@@ -938,8 +943,22 @@ function isForgottenRoom(code){
     return codes.indexOf(code)>=0;
   }catch(e){return false;}
 }
-function saveHostState(){
+var _hostSaveAt=0,_hostSaveTimer=null;
+function saveHostState(force){
   if(C.mode!=="host"||!G)return;
+  /* Ghi bản chụp ván xuống máy là việc đồng bộ chặn luồng chính của
+     máy chủ phòng; đẩy view nào cũng ghi ngay thì lúc vote/chat dồn
+     dập máy chủ phòng tự làm chậm chính các gói chuyển pha. Ghi tối
+     đa khoảng 0,7 giây một lần, chuyển pha và lúc ẩn/đóng app thì
+     ghi ngay. */
+  var now=Date.now();
+  if(!force&&now-_hostSaveAt<700){
+    if(!_hostSaveTimer)_hostSaveTimer=setTimeout(function(){
+      _hostSaveTimer=null;saveHostState(true);
+    },700-(now-_hostSaveAt));
+    return;
+  }
+  _hostSaveAt=now;
   try{
     var game=JSON.parse(JSON.stringify(G,function(k,v){
       return (k==="key"||k==="pendingProve")?undefined:v;
@@ -962,22 +981,28 @@ function agoText(ts){
   var h=Math.floor(m/60);
   return h+" giờ"+(m%60?" "+(m%60)+" phút":"")+" trước";
 }
-/* ---------- Đồng bộ chuyển pha: gửi lặp tới khi khách xác nhận ----------
+/* ---------- Đồng bộ chuyển pha + vote: gửi lặp nhanh tới khi xác nhận ----------
    Mọi lần chuyển pha (chia bài, vào đêm, hết đêm, công bố sáng, thảo
    luận, vote, kết quả vote, thợ săn chọn, kết thúc ván, ván mới) đều
-   đi qua pushViews. Trước đây view chuyển pha chỉ gửi đúng một lần:
-   rớt gói đó là máy khách đứng nguyên ở pha cũ (chủ phòng đã sang đêm
-   mà máy mọi người vẫn ở buổi sáng) cho tới lượt đẩy view tình cờ kế
-   tiếp. Nay view của pha mới được đánh dấu sync, máy khách nhận được
-   phải gửi viewAck xác nhận đã sang đúng pha; máy nào chưa xác nhận
-   thì chủ phòng gửi lại riêng cho máy đó theo nhịp nhanh dần đều
-   (0,45s → 0,7s → 1,1s → 1,7s → 2,6s → 4s → 6s…, quá một phút thì
-   12s một lần) cho tới khi xác nhận hoặc pha lại đổi. Khách vào/ghé
-   lại giữa pha cũng được tính là chưa xác nhận nên nhận ngay view
-   sync của pha hiện tại. Phía khách còn tự hỏi lại trạng thái khi
-   thấy mình lệch pha (xem askHostSync/startGuestPing) nên hai chiều
-   cùng kéo nhau về một pha, không chờ vòng đồng bộ chậm nào. */
-var PHASE_SYNC={key:null,seq:0,pending:{},acked:{},timer:null,tries:0};
+   đi qua pushViews. View của pha mới — và mọi view trong các pha
+   "nóng" (đêm, vote, kết quả vote, thợ săn chọn, bình minh, kết
+   thúc) — được đánh dấu sync: máy khách nhận được phải gửi viewAck
+   kèm số thứ tự view đã thấy; máy nào chưa xác nhận đúng số thứ tự
+   mới nhất thì chủ phòng gửi lại riêng cho máy đó theo nhịp nhanh
+   (0,18s → 0,35s → 0,6s → 1s → 1,6s → 2,5s → 4s → 6s…) cho tới khi
+   xác nhận. Trước đây nhịp đầu là 0,45s và view trong cùng một pha
+   (vd đếm người đã vote) không được gửi lặp, rớt một gói là có máy
+   vote được, có máy đứng im không thấy gì.
+   Ngoài view riêng từng máy, chủ phòng còn phát một gói nhịp nhẹ
+   (beat: pha + số thứ tự + số người đã vote, không kèm thông tin
+   riêng) ngay lúc chuyển pha, lặp lại sau 0,25/0,7/1,5 giây và mỗi
+   giây một lần: máy nào thấy mình lệch pha hoặc tụt số thứ tự là xin
+   lại trạng thái ngay, không chờ vòng ping. Phía khách ping đối
+   chiếu mỗi giây (trước đây 2,5 giây). Hai chiều cùng kéo nhau về
+   một pha nên rớt gói chuyển đêm 2 hay mở vote cũng chỉ chậm vài
+   trăm mili giây. */
+var PHASE_SYNC={key:null,seq:0,pending:{},ackedSeq:{},timer:null,tries:0,beatTimers:[]};
+var PHASE_SYNC_DELAYS=[180,350,600,1000,1600,2500,4000,6000];
 function currentPhaseKey(){
   if(!G)return "";
   if(G.phase==="night")return "night"+G.night;
@@ -986,14 +1011,41 @@ function currentPhaseKey(){
   if(G.phase==="lobby")return "lobby";
   return G.phase+G.night;
 }
+function criticalSyncPhase(){
+  if(!G)return false;
+  if(G.phase==="day")return G.daySub!=="discuss";
+  return G.phase!=="lobby"&&G.phase!=="reveal";
+}
 function resetPhaseSync(){
   if(PHASE_SYNC.timer){clearTimeout(PHASE_SYNC.timer);PHASE_SYNC.timer=null;}
+  PHASE_SYNC.beatTimers.forEach(clearTimeout);PHASE_SYNC.beatTimers=[];
   PHASE_SYNC.key=null;PHASE_SYNC.seq=0;
-  PHASE_SYNC.pending={};PHASE_SYNC.acked={};PHASE_SYNC.tries=0;
+  PHASE_SYNC.pending={};PHASE_SYNC.ackedSeq={};PHASE_SYNC.tries=0;
+}
+function humanGuests(){
+  return G?G.players.filter(function(p){
+    return !p.isHost&&!isBot(p)&&p.cid&&p.cid!=="host";
+  }):[];
+}
+function broadcastBeat(){
+  if(C.mode!=="host"||!G||!C.transport||!humanGuests().length)return;
+  var beat={kind:"beat",build:BUILD,code:G.code,phaseKey:currentPhaseKey(),
+            seq:G.viewSeq||0,night:G.night,ts:Date.now()};
+  if(G.phase==="day"&&G.daySub==="vote"){
+    beat.voteCount=Object.keys(G.dayVotes||{}).length;
+    beat.aliveCount=alivePlayers().length;
+  }
+  try{C.transport.send(beat);}catch(e){}
+}
+function scheduleBeatRepeats(){
+  PHASE_SYNC.beatTimers.forEach(clearTimeout);PHASE_SYNC.beatTimers=[];
+  [250,700,1500].forEach(function(d){
+    PHASE_SYNC.beatTimers.push(setTimeout(broadcastBeat,d));
+  });
 }
 function sendPhaseSyncTo(p){
   if(!G||!p||p.isHost||isBot(p)||!p.cid||p.cid==="host")return;
-  var view=buildView(p.id);
+  var view=buildView(p.id,true);
   view.sync=true;
   encObj(p.key,{t:"view",view:view}).then(function(env){
     if(C.transport)C.transport.send({kind:"enc",cid:p.cid,env:env});
@@ -1002,8 +1054,8 @@ function sendPhaseSyncTo(p){
 function schedulePhaseSync(){
   if(PHASE_SYNC.timer){clearTimeout(PHASE_SYNC.timer);PHASE_SYNC.timer=null;}
   if(!Object.keys(PHASE_SYNC.pending).length)return;
-  var delays=[450,700,1100,1700,2600,4000,6000];
-  var delay=PHASE_SYNC.tries<delays.length?delays[PHASE_SYNC.tries]
+  var delay=PHASE_SYNC.tries<PHASE_SYNC_DELAYS.length
+    ?PHASE_SYNC_DELAYS[PHASE_SYNC.tries]
     :(PHASE_SYNC.tries<16?6000:12000);
   PHASE_SYNC.timer=setTimeout(function(){
     PHASE_SYNC.timer=null;
@@ -1015,13 +1067,16 @@ function schedulePhaseSync(){
       if(p)sendPhaseSyncTo(p);
       else delete PHASE_SYNC.pending[id];
     });
+    broadcastBeat();
     schedulePhaseSync();
   },delay);
 }
-function notePhaseSyncAck(p,phaseKey){
-  if(!p||phaseKey!==PHASE_SYNC.key)return;
-  PHASE_SYNC.acked[p.id]=1;
-  delete PHASE_SYNC.pending[p.id];
+function notePhaseSyncAck(p,phaseKey,seq){
+  if(!p)return;
+  if(seq&&(PHASE_SYNC.ackedSeq[p.id]||0)<seq)PHASE_SYNC.ackedSeq[p.id]=seq;
+  if(phaseKey!==PHASE_SYNC.key)return;
+  if((PHASE_SYNC.ackedSeq[p.id]||0)>=(PHASE_SYNC.seq||0))
+    delete PHASE_SYNC.pending[p.id];
   if(!Object.keys(PHASE_SYNC.pending).length&&PHASE_SYNC.timer){
     clearTimeout(PHASE_SYNC.timer);PHASE_SYNC.timer=null;
   }
@@ -1034,28 +1089,55 @@ function resendPhaseSyncNow(){
     if(p)sendPhaseSyncTo(p);
     else delete PHASE_SYNC.pending[id];
   });
+  broadcastBeat();
   schedulePhaseSync();
 }
+var _pushFlushAt=0,_pushTimer=null;
 function pushViews(){
   if(!G)return;
+  /* Chuyển pha và pha nóng (vote, đêm…) đẩy ngay lập tức. Còn lại
+     (chat thảo luận, phòng chờ) dồn các lượt đẩy sát nhau trong
+     70 mili giây thành một lượt: mỗi lượt đẩy là một view mã hoá
+     riêng cho từng máy khách, chat dồn dập mà đẩy từng câu một là
+     kênh chuyển tiếp nghẽn, gói chuyển pha/vote phải xếp hàng sau. */
+  var key=currentPhaseKey();
+  var immediate=key!==PHASE_SYNC.key||criticalSyncPhase()||
+    Date.now()-_pushFlushAt>=70;
+  if(!immediate){
+    if(!_pushTimer)_pushTimer=setTimeout(function(){
+      _pushTimer=null;flushViews();
+    },70-(Date.now()-_pushFlushAt));
+    return;
+  }
+  if(_pushTimer){clearTimeout(_pushTimer);_pushTimer=null;}
+  flushViews();
+}
+function flushViews(){
+  if(!G)return;
+  _pushFlushAt=Date.now();
   /* Mỗi lượt đẩy view có số thứ tự tăng dần: máy khách bỏ qua view cũ
      đến muộn (gói tin qua mạng không bảo đảm thứ tự), tránh màn hình
-     bị quay ngược về trạng thái trước khi bấm — vd Tiên tri đã soi
-     xong mà màn hình lại hiện nút Soi như chưa soi. */
+     bị quay ngược về trạng thái trước khi bấm. */
   G.viewSeq=(G.viewSeq||0)+1;
   G._pushCount=(G._pushCount||0)+1;
   var key=currentPhaseKey();
-  if(key!==PHASE_SYNC.key){
-    PHASE_SYNC.key=key;PHASE_SYNC.seq=G.viewSeq;
-    PHASE_SYNC.pending={};PHASE_SYNC.acked={};PHASE_SYNC.tries=0;
+  var phaseChanged=key!==PHASE_SYNC.key;
+  var needSync=phaseChanged||criticalSyncPhase();
+  if(phaseChanged){
+    PHASE_SYNC.key=key;
+    PHASE_SYNC.pending={};PHASE_SYNC.tries=0;
   }
-  saveHostState();
-  C.view=buildView(C.myId);
+  if(needSync){
+    PHASE_SYNC.seq=G.viewSeq;
+    PHASE_SYNC.tries=0;
+  }
+  saveHostState(phaseChanged);
+  C.view=buildView(C.myId,true);
   render();
   G.players.forEach(function(p){
     if(p.isHost||!p.cid||p.cid==="host"||isBot(p))return;
-    var view=buildView(p.id);
-    if(!PHASE_SYNC.acked[p.id]){
+    var view=buildView(p.id,false);
+    if(needSync&&(PHASE_SYNC.ackedSeq[p.id]||0)<G.viewSeq){
       PHASE_SYNC.pending[p.id]=1;
       view.sync=true;
     }
@@ -1063,7 +1145,9 @@ function pushViews(){
       if(C.transport)C.transport.send({kind:"enc",cid:p.cid,env:env});
     });
   });
-  schedulePhaseSync();
+  if(needSync)schedulePhaseSync();
+  if(phaseChanged){broadcastBeat();scheduleBeatRepeats();}
+  else if(G.phase==="day"&&G.daySub==="vote")broadcastBeat();
   scheduleBots();
 }
 function sendToGuest(p,obj){
@@ -1071,6 +1155,36 @@ function sendToGuest(p,obj){
   encObj(p.key,obj).then(function(env){
     if(C.transport)C.transport.send({kind:"enc",cid:p.cid,env:env});
   });
+}
+var ACT_SEEN={};
+function actAlreadySeen(actId){
+  if(!actId)return false;
+  if(ACT_SEEN[actId])return true;
+  ACT_SEEN[actId]=Date.now();
+  var keys=Object.keys(ACT_SEEN);
+  if(keys.length>600){
+    var cut=Date.now()-120000;
+    keys.forEach(function(k){if(ACT_SEEN[k]<cut)delete ACT_SEEN[k];});
+  }
+  return false;
+}
+function sendActAck(p,actId){
+  if(!actId)return;
+  sendToGuest(p,{t:"ack",actId:actId,build:BUILD,seq:G.viewSeq||0,
+    phaseKey:currentPhaseKey(),
+    voteCount:Object.keys(G.dayVotes||{}).length,
+    aliveCount:alivePlayers().length,
+    myVote:(G.dayVotes||{})[p.id]||null});
+}
+function tellGuestReload(p){
+  /* Lệnh tải lại chỉ đi qua kênh mã hoá riêng của đúng máy đó: gói
+     tin thường trên kênh phòng ai biết mã phòng cũng giả được, không
+     được phép ép máy người khác tải lại trang. */
+  if(!p||!p.cid||p.cid==="host"||!p.key)return;
+  var now=Date.now();
+  if(now-(p._reloadSentAt||0)<10000)return;
+  p._reloadSentAt=now;
+  sendToGuest(p,{t:"reload",build:BUILD});
 }
 
 /* ---------- Khách vào phòng ---------- */
@@ -1092,15 +1206,23 @@ function hostOnRaw(msg){
     decObj(p.key,msg.env).then(function(obj){
       if(!obj)return;
       p.online=true;p.lastSeen=Date.now();
-      if(obj.t==="viewAck"){notePhaseSyncAck(p,obj.phaseKey);return;}
+      if(obj.build&&obj.build!==BUILD){
+        /* Máy khách chạy bản khác: khách cũ hơn thì bảo máy đó tải
+           lại qua kênh mã hoá; khách báo bản mới hơn thì chỉ tải lại
+           khi máy chủ xác nhận thật sự đã có bản mới (không tin số
+           phiên bản khách tự khai). */
+        if(buildNum(obj.build)>buildNum(BUILD))checkRemoteBuild(obj.build,false);
+        else tellGuestReload(p);
+      }
+      if(obj.t==="viewAck"){notePhaseSyncAck(p,obj.phaseKey,obj.seq);return;}
       if(obj.t==="ping"){
         /* Ping kèm pha + số thứ tự view máy khách đang thấy: khớp pha
            hiện tại coi như đã xác nhận; lệch pha hoặc tụt số thứ tự
            thì gửi ngay view sync riêng cho máy đó, không chờ nhịp
            gửi lặp. Pong cũng kèm pha/số thứ tự của chủ phòng để máy
            khách tự phát hiện mình đang ở pha cũ và hỏi lại ngay. */
-        notePhaseSyncAck(p,obj.phaseKey);
-        sendToGuest(p,{t:"pong",seq:G.viewSeq||0,phaseKey:currentPhaseKey()});
+        notePhaseSyncAck(p,obj.phaseKey,obj.seq);
+        sendToGuest(p,{t:"pong",build:BUILD,seq:G.viewSeq||0,phaseKey:currentPhaseKey()});
         if(obj.phaseKey!==currentPhaseKey()||(obj.seq||0)<(G.viewSeq||0))
           sendPhaseSyncTo(p);
         return;
@@ -1118,6 +1240,10 @@ function hostOnRaw(msg){
         pushViews();return;
       }
       if(obj.t==="act"){
+        /* Thao tác gửi lặp (phiếu vote chưa thấy xác nhận thì khách
+           gửi lại mỗi 0,8 giây) chỉ xử lý đúng một lần theo mã thao
+           tác; lần trùng chỉ xác nhận lại, không vote/chat hai lần. */
+        if(actAlreadySeen(obj.actId)){sendActAck(p,obj.actId);return;}
         var pushesBefore=G._pushCount||0;
         handleAction(p.id,obj);maybeEndNight();
         /* Thao tác bị từ chối/không đổi trạng thái (vd bấm Soi lại khi
@@ -1126,7 +1252,10 @@ function hostOnRaw(msg){
            lại đúng trạng thái thật, không im lặng để người chơi bấm
            mãi không thấy gì. Ack để máy khách biết host đã nhận. */
         if((G._pushCount||0)===pushesBefore)pushViews();
-        if(obj.actId)sendToGuest(p,{t:"ack",actId:obj.actId});
+        /* Xác nhận kèm số người đã vote + phiếu của chính máy đó:
+           khách hiện "đã ghi nhận phiếu" ngay cả khi view đầy đủ
+           phía sau bị rớt gói. */
+        sendActAck(p,obj.actId);
       }
     });
   }
@@ -1134,6 +1263,11 @@ function hostOnRaw(msg){
 function handleJoin(msg){
   var name=String(msg.name||"").trim().slice(0,24);
   if(!msg.cid)return;
+  if(msg.build&&buildNum(msg.build)>buildNum(BUILD)){
+    /* Khách báo bản mới hơn chủ phòng: đối chiếu với máy chủ trước,
+       thật sự có bản mới mới tải lại và mở lại đúng phòng cũ. */
+    checkRemoteBuild(msg.build,false);
+  }
   if(!name){
     C.transport.send({kind:"reject",cid:msg.cid,reason:"Phải nhập tên mới vào phòng được. Tên đi kèm số ghế để mọi người dễ nhớ nhau."});
     return;
@@ -1147,6 +1281,7 @@ function handleJoin(msg){
       return;
     }
     var nonce=uid()+uid()+uid();
+    existing._build=msg.build||null;
     existing.pendingProve={cid:msg.cid,nonce:nonce,pub:msg.pub,exp:Date.now()+30000};
     C.transport.send({kind:"challenge",cid:msg.cid,nonce:nonce});
     return;
@@ -1171,14 +1306,17 @@ function handleJoin(msg){
     normalizeSeats();
   }
   if(msg.idPub&&!player.idPub)player.idPub=msg.idPub;
+  player._build=msg.build||null;
   completeJoin(player,msg.cid,msg.pub);
 }
 function completeJoin(player,cid,pub){
   player.cid=cid;player.online=true;player.lastSeen=Date.now();
+  player._chatSig=null; /* vào lại phòng: gửi trọn khung chat một lần */
   deriveKey(C.keyPair?C.keyPair.privateKey:null,pub).then(function(key){
     player.key=key;
     exportPub(C.keyPair).then(function(hostPub){
-      C.transport.send({kind:"welcome",cid:cid,hostPub:hostPub,playerId:player.id,code:G.code});
+      C.transport.send({kind:"welcome",cid:cid,hostPub:hostPub,playerId:player.id,code:G.code,build:BUILD});
+      if(player._build&&player._build!==BUILD)tellGuestReload(player);
       pushViews();
     });
   });
@@ -1511,7 +1649,7 @@ function proceedAfterDeaths(after){
     G.dayStartedAt=Date.now();G._botVoteTarget=null;
     G.timerLeft=G.discussMin*60;G.timerRunning=true;G.timerEndsAt=Date.now()+G.timerLeft*1000;
     G.voteInfo=null;G.votePending=null;G.dayVotes={};
-    systemChat("Ngày "+G.night+" bắt đầu. Cả làng thảo luận bằng giọng nói ngay trong phòng: bấm mic để nói, máy sẽ nghe và đáp lại. Hết "+G.discussMin+" phút sẽ tự chuyển sang vote, chủ phòng cũng có thể bắt đầu vote sớm.");
+    systemChat("Ngày "+G.night+" bắt đầu. Cả làng thảo luận bằng chữ trong khung chat: gõ câu rồi gửi, gọi tên máy nào máy đó đáp lại. Hết "+G.discussMin+" phút sẽ tự chuyển sang vote, chủ phòng cũng có thể bắt đầu vote sớm.");
   }else{
     startNight();return;
   }
@@ -1520,9 +1658,10 @@ function proceedAfterDeaths(after){
 
 /* ================= ONLINE: TRÒ CHUYỆN GIỌNG NÓI + VOTE TRONG APP + MÁY CHƠI =================
    Toàn bộ phần trước đây làm ngoài đời nay nằm trong app:
-   - Ban ngày cả làng thảo luận bằng giọng nói ngay trong phòng online
-     (người bấm mic nói, máy đáp lại bằng tiếng; phụ đề hiện dưới dạng
-     bong bóng để biết ai vừa nói gì, ai không có mic thì gõ chữ).
+   - Ban ngày cả làng thảo luận bằng chữ trong khung chat của phòng
+     (người gõ chữ, máy đáp lại bằng chữ và tiếng đọc nếu bật). Không
+     còn voice chat người với người: tin nhắn thoại nặng làm nghẽn
+     kênh, gây lag chuyển pha/vote.
    - Vote treo cổ là PHIẾU KÍN trong app: mỗi người còn sống một
      phiếu, đổi phiếu được tới khi chốt. Trong lúc vote chỉ hiện đã
      có bao nhiêu người vote xong — không hiện ai đang vote ai, không
@@ -1680,7 +1819,6 @@ function canChat(p,ch,kind){
 }
 function handleChatAct(p,msg){
   ensureOnlineState();
-  if(G._micSpeaking)delete G._micSpeaking[p.id]; /* đã gửi câu = đã nói xong */
   var ch=msg.ch||"public",kind=msg.kind==="gesture"?"gesture":"say";
   if(msg.mid&&G.chat.some(function(m){return m.id===msg.mid;}))return;
   if(kind==="gesture"&&G.silencedToday!==p.id)return;
@@ -1692,44 +1830,6 @@ function handleChatAct(p,msg){
   var m=addChat(p.id,text,ch,kind);
   if(m&&msg.mid)m.id=msg.mid;
 }
-function handleVoiceNote(p,msg){
-  ensureOnlineState();
-  if(G._micSpeaking)delete G._micSpeaking[p.id];
-  var ch=msg.ch||"public";
-  if(!canChat(p,ch,"say"))return;
-  var transcript=String(msg.text||"").trim().slice(0,400);
-  /* Chữ nhận giọng đã được gửi trước để máy đáp ngay; bản ghi âm đến
-     sau chỉ gắn vào đúng bong bóng đó để nghe lại, không tạo câu mới
-     và không kích hoạt máy đáp lần hai. */
-  var existing=msg.mid?G.chat.find(function(x){return x.id===msg.mid&&x.pid===p.id;}):null;
-  var m=existing||addChat(p.id,transcript||"(tin nhắn thoại)",ch,"voice");
-  var audio=String(msg.audio||"");
-  if(audio&&audio.length<950000){
-    var note={t:"voiceNote",id:m?m.id:uid(),seat:seatOf(p),name:p.name,
-              audio:audio,mime:msg.mime||"audio/webm"};
-    G.players.forEach(function(x){
-      /* Chỉ gửi tiếng tới người được phép nghe kênh này: đàn sói
-         nghe khung sói, người đã chết nghe khung người chết, khung
-         chung thì cả làng. Không để lọt tiếng riêng ra ngoài. */
-      if(!x.isHost&&!isBot(x)&&chatVisibleFor({ch:ch},x))sendToGuest(x,note);
-    });
-    if(C.mode==="host"&&p.id!==C.myId&&chatVisibleFor({ch:ch},hostPlayer()))
-      playVoiceNote(note);
-    if(m)UI.voiceNotes[m.id]={audio:audio,mime:note.mime};
-  }
-  if(!transcript&&!existing&&ch==="public"&&p.alive&&G.phase==="day"&&G.daySub==="discuss"){
-    /* Không nhận được chữ thì chỉ một máy nhắc lại ngắn, và không
-       nhắc dồn dập nếu người chơi nói lại nhiều lần liên tiếp. */
-    var bots=aliveBots();
-    var lastAsk=BOT_FLAGS["voice-ask:"+G.night]||0;
-    if(bots.length&&Date.now()-lastAsk>30000){
-      BOT_FLAGS["voice-ask:"+G.night]=Date.now();
-      botSay(bots[0],p.name+" ơi, mình chưa nghe rõ — bạn nói lại kèm tên hoặc số ghế giúp mình nhé.",
-        500,"public",{pri:2,topic:"voice-ask"});
-    }
-  }
-}
-
 /* ---------- Vote treo cổ trong app ---------- */
 function hostStartVote(){
   if(!G||G.phase!=="day"||G.daySub!=="discuss")return;
@@ -2066,12 +2166,16 @@ function shortBotText(text){
   return text;
 }
 function humanSpeaking(){
-  if(!G||!G._micSpeaking)return false;
+  /* Người thật vừa gửi câu chat trong ~2,5 giây: máy chờ một nhịp
+     rồi mới nói, không chen ngang lúc làng đang thảo luận dồn dập. */
+  if(!G||!G.chat)return false;
   var now=Date.now();
-  return Object.keys(G._micSpeaking).some(function(pid){
-    var p=P(pid);
-    return p&&!isBot(p)&&now-(G._micSpeaking[pid]||0)<35000;
-  });
+  for(var i=G.chat.length-1;i>=0;i--){
+    var m=G.chat[i];
+    if(now-m.ts>2500)return false;
+    if(m.ch==="public"&&!m.system&&!m.isBot&&m.kind!=="gesture")return true;
+  }
+  return false;
 }
 function botDayCount(bot){
   return BOT_DAY_COUNT[G.night+":"+bot.id]||0;
@@ -2148,7 +2252,7 @@ function pumpBotQueue(){
   var head=BOT_QUEUE[0];
   if(humanSpeaking()&&G.phase==="day"){
     /* Người thật đang nói thì máy chờ. Câu đáp trực tiếp chờ tối đa
-       khoảng hai giây (phòng khi trạng thái mic bị kẹt), câu có
+       khoảng hai giây, câu có
        thông tin thật được gia hạn để không mất lượt nói quan trọng. */
     if(!(head.pri>=2&&now-head.queuedAt>2200)){
       if(head.pri>=1)head.expiresAt=Math.max(head.expiresAt,now+5000);
@@ -2782,7 +2886,7 @@ function scheduleBots(){
   }
 }
 
-/* ---------- Ban ngày online: thảo luận bằng giọng nói, hết giờ tự vote ---------- */
+/* ---------- Ban ngày online: thảo luận bằng chữ, hết giờ tự vote ---------- */
 function hostTimer(action){
   if(G.phase!=="day"||G.daySub!=="discuss")return;
   if(action==="start"){G.timerRunning=true;G.timerEndsAt=Date.now()+G.timerLeft*1000;}
@@ -2867,13 +2971,10 @@ function handleAction(pid,msg){
   }
   if(a==="ready"&&G.phase==="reveal"){p.ready=!!msg.ready;pushViews();return;}
   if(a==="chat"){handleChatAct(p,msg);return;}
-  if(a==="voiceNote"){handleVoiceNote(p,msg);return;}
-  if(a==="micState"){
-    /* Người thật đang cầm mic nói: máy im lặng chờ, bỏ câu tự phát
-       biểu đang xếp hàng để không nói chồng lên người thật. */
-    if(!G._micSpeaking)G._micSpeaking={};
-    if(msg.on){G._micSpeaking[pid]=Date.now();cancelBotQueue(false);}
-    else delete G._micSpeaking[pid];
+  if(a==="voiceNote"||a==="micState"){
+    /* Voice chat người với người đã bỏ hẳn cho đỡ lag: máy bản cũ
+       còn gửi tin nhắn thoại/trạng thái mic thì bỏ qua, không chuyển
+       tiếp gói nặng cho cả phòng nữa. */
     return;
   }
   if(a==="dayVote"&&G.phase==="day"&&G.daySub==="vote"&&p.alive){
@@ -3179,8 +3280,23 @@ function publicVoteInfo(info){
   return{lynched:info.lynched||null,extraDeaths:info.extraDeaths||[],
          hunterShot:!!info.hunterShot};
 }
-function buildView(pid){
+function chatSigFor(me){
+  ensureOnlineState();
+  var vis=G.chat.filter(function(m){return chatVisibleFor(m,me);});
+  var last=vis.length?vis[vis.length-1].id:"";
+  return G.phase+"|"+(me.alive?1:0)+"|"+(isPack(me)?1:0)+"|"+vis.length+"|"+last;
+}
+function buildView(pid,fullChat){
   var me=P(pid);
+  /* Khung chat là phần nặng nhất của view và hầu như không đổi giữa
+     các lượt đẩy (vote, chuyển pha): chỉ gửi lại khi thật sự có câu
+     mới, còn lại gửi chat:null kèm chữ ký để khách giữ khung cũ.
+     Khách thấy chữ ký lệch với khung mình đang giữ (gói chat trước
+     bị rớt) là xin lại view đầy đủ ngay. View đồng bộ chuyển pha
+     luôn gửi trọn chat để máy nào cũng chắc chắn đủ. */
+  var chatSig=chatSigFor(me);
+  var includeChat=!!fullChat||me._chatSig!==chatSig;
+  if(includeChat)me._chatSig=chatSig;
   var v={build:BUILD,seq:G.viewSeq||0,phase:G.phase,phaseKey:currentPhaseKey(),code:G.code,night:G.night,
     players:publicPlayers(me),joined:G.players.length,seatCount:seatCount(),
     me:{id:me.id,name:me.name,seat:seatOf(me),isHost:me.isHost,alive:me.alive,role:me.role,
@@ -3201,7 +3317,7 @@ function buildView(pid){
         silencedToday:G.silencedToday===me.id&&me.alive,
         isPack:isPack(me),
         notice:G.notices[me.id]||null},
-    chat:chatForView(me),
+    chat:includeChat?chatForView(me):null,chatSig:chatSig,
     readyCount:G.players.filter(function(p){return p.ready;}).length,
     log:G.log.slice(0,8),winner:G.winner,
     gameoverInfo:G.gameoverInfo?Object.assign({},G.gameoverInfo,
@@ -3248,8 +3364,90 @@ function toast(text){
   document.body.appendChild(el);
   setTimeout(function(){if(el.parentNode)el.remove();},3200);
 }
+/* ---------- Kiểm tra phiên bản: máy chạy bản cũ tự tải bản mới ----------
+   Lệch phiên bản giữa các máy là nguyên nhân kinh điển của lệch pha:
+   máy cũ không hiểu gói đồng bộ/xác nhận của bản mới nên đứng ở pha
+   cũ lâu hơn hẳn. Mọi gói tin qua lại đều kèm BUILD; thấy phía bên
+   kia mới hơn là máy này tự tải lại trang với tham số phá cache và
+   tự vào lại đúng phòng/ghế cũ. Tham số v= trên địa chỉ cũng là
+   chốt chống lặp: đã tải lại đúng bản đích mà vẫn lệch (máy chủ
+   chưa cập nhật) thì không tải lại nữa. */
+function buildNum(b){
+  var m=String(b||"").match(/^masoi-(\d+)-online$/);
+  return m?parseInt(m[1],10):0;
+}
+var _reloadingForBuild=false;
+function reloadForBuild(targetBuild){
+  if(_reloadingForBuild||!targetBuild||targetBuild===BUILD)return false;
+  try{
+    if(new URLSearchParams(location.search).get("v")===targetBuild)return false;
+  }catch(e){}
+  /* Chốt chống tải lại liên tục: tối đa 3 lần trong 5 phút. */
+  try{
+    var guard=JSON.parse(localStorage.getItem("masoi-reload-guard")||"null");
+    var nowMs=Date.now();
+    if(!guard||nowMs-(guard.ts||0)>5*60*1000)guard={ts:nowMs,count:0};
+    if(guard.count>=3)return false;
+    guard.count++;
+    localStorage.setItem("masoi-reload-guard",JSON.stringify(guard));
+  }catch(e){}
+  _reloadingForBuild=true;
+  try{
+    if(C.mode&&C.code&&C.name){
+      saveLastRoom(C.mode==="host");
+      if(C.mode==="host")saveHostState(true);
+      localStorage.setItem("masoi-auto-rejoin",JSON.stringify(
+        {code:C.code,name:C.name,isHost:C.mode==="host",ts:Date.now()}));
+    }
+  }catch(e){}
+  toast("Đang cập nhật bản mới nhất của game…");
+  var q="?v="+encodeURIComponent(targetBuild)+
+    (C.code?"&room="+encodeURIComponent(C.code):"");
+  setTimeout(function(){location.replace(location.pathname+q);},60);
+  return true;
+}
+function checkRemoteBuild(remoteBuild,trusted){
+  /* trusted = đến qua kênh mã hoá của chủ phòng (view/pong/ack):
+     tin được. Không trusted (gói nhịp, welcome, khách tự khai):
+     không tải lại theo lời khai — hỏi thẳng máy chủ xem bản trên
+     máy chủ có mới hơn không, có mới tải đúng bản đó. */
+  var num=buildNum(remoteBuild);
+  if(!num||num<=buildNum(BUILD))return false;
+  if(trusted)return reloadForBuild(remoteBuild);
+  confirmNewBuildFromServer();
+  return false;
+}
+var _buildConfirmAt=0;
+function confirmNewBuildFromServer(){
+  if(_reloadingForBuild)return;
+  var now=Date.now();
+  if(now-_buildConfirmAt<20000)return;
+  _buildConfirmAt=now;
+  try{
+    fetch(location.pathname+"?vcheck="+now,{cache:"no-store"})
+      .then(function(r){return r.ok?r.text():"";})
+      .then(function(text){
+        var m=text.match(/var BUILD="([^"]+)"/);
+        if(m&&buildNum(m[1])>buildNum(BUILD))reloadForBuild(m[1]);
+      }).catch(function(){});
+  }catch(e){}
+}
+var _buildCheckAt=0;
+function checkForNewBuild(){
+  /* Tự hỏi máy chủ xem đã có bản mới chưa (bỏ qua mọi cache): chỉ
+     khi đang ở màn hình chính/phòng chờ để không cắt ngang ván;
+     đang trong ván thì việc lệch bản với chủ phòng đã có cơ chế
+     tải lại + vào lại ghế cũ ở trên lo. */
+  if(_reloadingForBuild)return;
+  if(C.mode&&C.view&&C.view.phase!=="lobby"&&C.view.phase!=="reveal")return;
+  var now=Date.now();
+  if(now-_buildCheckAt<20000)return;
+  _buildCheckAt=now;
+  confirmNewBuildFromServer();
+}
 function sendGuestRaw(obj){
   if(!C.transport)return;
+  if(!obj.build)obj.build=BUILD;
   encObj(C.hostKey,obj).then(function(env){
     if(C.transport)C.transport.send({kind:"enc",cid:C.myCid,env:env});
   }).catch(function(){/* gửi hỏng thì vòng gửi lại ở dưới lo */});
@@ -3260,38 +3458,62 @@ function myPhaseKey(){
 function askHostSync(force){
   /* Máy khách tự xin lại trạng thái ngay khi thấy mình lệch pha với
      chủ phòng, lâu không nhận view mới, hoặc vừa quay lại app — kèm
-     pha + số thứ tự view mình đang thấy để chủ phòng biết mình đang
-     tụt ở đâu và gửi đúng view hiện tại về. Dùng loại tin "hello" để
-     chủ phòng bản cũ cũng hiểu và đẩy lại view. */
+     pha + số thứ tự view mình đang thấy để chủ phòng gửi đúng view
+     hiện tại về. Chống spam chỉ 0,25 giây (trước đây 0,9 giây). */
   if(C.mode!=="guest"||!C.transport)return;
   var now=Date.now();
-  if(!force&&now-(C.lastSyncAskAt||0)<900)return;
+  if(!force&&now-(C.lastSyncAskAt||0)<250)return;
   C.lastSyncAskAt=now;
   sendGuestRaw({t:"hello",seq:C.lastViewSeq||0,phaseKey:myPhaseKey()});
 }
-function clearPendingAct(){
-  C.pendingAct=null;UI.actPending=false;
+function scheduleSyncCheck(phaseKey,seq){
+  /* Gói nhịp/pong báo lệch pha có thể tới trước view chuyển pha chỉ
+     vài chục mili giây: chờ 0,3 giây, vẫn lệch mới xin lại — vừa
+     không xin thừa làm nghẽn kênh, vừa không ngồi chờ ở pha cũ. */
+  if(C.syncCheckTimer)return;
+  C.syncCheckTimer=setTimeout(function(){
+    C.syncCheckTimer=null;
+    if(C.mode!=="guest")return;
+    if((phaseKey&&phaseKey!==myPhaseKey())||(seq||0)>(C.lastViewSeq||0))
+      askHostSync(false);
+  },300);
+}
+function updateActPending(){
+  UI.actPending=Object.keys(C.pendingActs).some(function(id){
+    return C.pendingActs[id].a!=="dayVote";
+  });
+}
+function clearPendingActs(){
+  C.pendingActs={};UI.actPending=false;UI.votePending=null;
   if(C.actTimer){clearInterval(C.actTimer);C.actTimer=null;}
 }
 function actRetryTick(){
-  var pa=C.pendingAct;
-  if(!pa){clearPendingAct();return;}
-  var now=Date.now();
-  if(now-pa.startedAt>25000){
-    /* Gửi lại nhiều lần vẫn không xong: báo rõ và mở lại nút bấm,
-       không để người chơi bấm vào nút chết mà không hiểu vì sao. */
-    clearPendingAct();render();
-    toast("Chưa gửi được thao tác — kiểm tra mạng rồi bấm lại nhé.");
-    return;
-  }
-  if(!pa.acked&&now-pa.sentAt>2500){
-    pa.sentAt=now;pa.tries++;
-    sendGuestRaw(pa.obj);
-  }else if(pa.acked&&now-pa.ackAt>2500){
-    /* Host đã nhận thao tác nhưng view kết quả chưa tới (rớt gói):
-       xin host đẩy lại view để hiện đúng kết quả, vd kết quả soi. */
-    pa.ackAt=now;
-    askHostSync(true);
+  var ids=Object.keys(C.pendingActs);
+  if(!ids.length){clearPendingActs();return;}
+  var now=Date.now(),changed=false;
+  ids.forEach(function(id){
+    var pa=C.pendingActs[id];
+    if(!pa)return;
+    if(now-pa.startedAt>25000){
+      delete C.pendingActs[id];changed=true;
+      if(pa.a==="dayVote"&&UI.votePending===pa.target)UI.votePending=null;
+      toast(pa.a==="dayVote"
+        ?"Phiếu chưa gửi được — kiểm tra mạng rồi bấm vote lại nhé."
+        :"Chưa gửi được thao tác — kiểm tra mạng rồi bấm lại nhé.");
+      return;
+    }
+    /* Chưa thấy chủ phòng xác nhận sau 0,8 giây là gửi lại ngay
+       (trước đây chờ 2,5 giây và khóa luôn nút vote trong lúc chờ,
+       nên rớt một gói là có người vote được, có người không). */
+    if(now-pa.sentAt>=800){
+      pa.sentAt=now;pa.tries++;
+      sendGuestRaw(pa.obj);
+    }
+  });
+  updateActPending();
+  if(changed)render();
+  if(!Object.keys(C.pendingActs).length&&C.actTimer){
+    clearInterval(C.actTimer);C.actTimer=null;
   }
 }
 function sendAct(obj){
@@ -3303,20 +3525,58 @@ function sendAct(obj){
     return;
   }
   if(!C.transport){toast("Mất kết nối phòng — chờ nối lại rồi bấm lại nhé.");return;}
-  /* Mỗi thao tác của khách có mã riêng, host ack khi đã nhận. Chưa
-     thấy ack/view mới thì tự gửi lại vài giây một lần: một gói tin
-     rớt (vd bấm Soi người này) không còn làm kẹt cả lượt chơi nữa.
-     Gửi trùng vô hại vì host chặn thao tác lặp theo trạng thái. */
+  /* Mỗi thao tác có mã riêng và được gửi lặp mỗi 0,8 giây tới khi
+     chủ phòng xác nhận đã nhận (ack kèm kết quả ghi nhận). Nhiều
+     thao tác chờ xác nhận cùng lúc được; vote mới thay vote đang
+     chờ cũ. Phiếu vote hiện ngay trên máy người bấm và nút vote
+     không bị khóa: đổi phiếu được cả khi phiếu trước chưa xác nhận. */
   obj.actId=uid();
-  C.pendingAct={obj:obj,actId:obj.actId,seqAtSend:C.lastViewSeq||0,
-                startedAt:Date.now(),sentAt:Date.now(),tries:0,acked:false,ackAt:0};
-  UI.actPending=true;
+  if(obj.a==="dayVote"){
+    Object.keys(C.pendingActs).forEach(function(id){
+      if(C.pendingActs[id].a==="dayVote")delete C.pendingActs[id];
+    });
+    UI.votePending=obj.target;
+  }
+  C.pendingActs[obj.actId]={obj:obj,actId:obj.actId,a:obj.a,target:obj.target,
+    seqAtSend:C.lastViewSeq||0,startedAt:Date.now(),sentAt:Date.now(),tries:0};
+  updateActPending();
   sendGuestRaw(obj);
-  if(!C.actTimer)C.actTimer=setInterval(actRetryTick,1000);
+  if(!C.actTimer)C.actTimer=setInterval(actRetryTick,200);
   render();
 }
+function applyVoteCount(voteCount,aliveCount,authoritative){
+  if(!C.view||C.view.phase!=="day"||C.view.daySub!=="vote"||!C.view.vote)return;
+  if(aliveCount!=null&&authoritative)C.view.vote.aliveCount=aliveCount;
+  if(voteCount!=null){
+    var cap=C.view.vote.aliveCount||voteCount;
+    voteCount=Math.max(0,Math.min(cap,voteCount));
+    /* Số đếm từ gói nhịp chỉ tăng, không giảm: gói giả/gói cũ đến
+       muộn không kéo số đếm ngược lại. Ack của chủ phòng là số thật. */
+    C.view.vote.votedCount=authoritative?voteCount
+      :Math.max(C.view.vote.votedCount||0,voteCount);
+  }
+  var el=$("voteCountText");
+  if(el)el.textContent=C.view.vote.votedCount+" / "+C.view.vote.aliveCount;
+}
 function guestOnRaw(msg){
-  if(!msg||msg.cid!==C.myCid)return;
+  if(!msg)return;
+  if(msg.kind==="beat"){
+    /* Gói nhịp của chủ phòng: lệch bản thì tải bản mới, lệch pha/tụt
+       số thứ tự thì xin lại ngay, đang vote thì cập nhật số người
+       đã vote tại chỗ không cần vẽ lại cả màn hình. */
+    if(msg.code&&C.code&&msg.code!==C.code)return;
+    checkRemoteBuild(msg.build,false);
+    C.lastBeatAt=Date.now();
+    if(C.mode!=="guest")return;
+    applyVoteCount(msg.voteCount,msg.aliveCount);
+    if((msg.seq||0)<=(C.lastViewSeq||0)+200&&msg.phaseKey&&
+       (msg.phaseKey!==myPhaseKey()||(msg.seq||0)>(C.lastViewSeq||0)))
+      scheduleSyncCheck(msg.phaseKey,msg.seq);
+    return;
+  }
+  if(msg.cid!==C.myCid)return;
+  /* Không nhận lệnh tải lại qua gói tin thường: chỉ kênh mã hoá
+     của chủ phòng mới được bảo máy này tải lại (xem obj.t reload). */
   if(msg.kind==="rejoin"){guestReconnect();return;}
   if(msg.kind==="challenge"){
     if(!C.idKey||!cryptoOk)return;
@@ -3329,6 +3589,7 @@ function guestOnRaw(msg){
     C.myId=msg.playerId;
     C.lastPongAt=Date.now();C.connLost=false;
     saveLastRoom(false);
+    checkRemoteBuild(msg.build,false);
     deriveKey(C.keyPair?C.keyPair.privateKey:null,msg.hostPub).then(function(key){
       C.hostKey=key;
       askHostSync(true);
@@ -3341,44 +3602,69 @@ function guestOnRaw(msg){
   }else if(msg.kind==="enc"){
     decObj(C.hostKey,msg.env).then(function(obj){
       if(!obj)return;
+      if(checkRemoteBuild(obj.build,true))return;
+      if(obj.t==="reload"){reloadForBuild(obj.build);return;}
       if(obj.t==="pong"){
         C.lastPongAt=Date.now();
         if(C.connLost&&!C.reconnecting){C.connLost=false;render();}
-        /* Chủ phòng đã sang pha khác (hoặc có view mới hơn) mà máy
-           mình chưa thấy: xin lại trạng thái ngay, không ngồi chờ ở
-           pha cũ. */
         if(obj.phaseKey&&(obj.phaseKey!==myPhaseKey()||
-           (obj.seq||0)>(C.lastViewSeq||0)))askHostSync(false);
+           (obj.seq||0)>(C.lastViewSeq||0)))
+          scheduleSyncCheck(obj.phaseKey,obj.seq);
         return;
       }
       if(obj.t==="ack"){
-        if(C.pendingAct&&obj.actId===C.pendingAct.actId){
-          C.pendingAct.acked=true;C.pendingAct.ackAt=Date.now();
+        var pa=C.pendingActs[obj.actId];
+        if(pa){
+          delete C.pendingActs[obj.actId];
+          updateActPending();
+          if(pa.a==="dayVote"){
+            if(UI.votePending===pa.target)UI.votePending=null;
+            /* Chủ phòng đã ghi nhận phiếu: hiện ngay, không chờ
+               view đầy đủ phía sau (view đó rớt cũng không sao). */
+            if(C.view&&C.view.vote){
+              C.view.vote.myVote=obj.myVote||pa.target;
+            }
+            applyVoteCount(obj.voteCount,obj.aliveCount,true);
+          }
+          render();
         }
+        if((obj.seq||0)>(C.lastViewSeq||0))
+          scheduleSyncCheck(obj.phaseKey,obj.seq);
         return;
       }
       C.lastViewAt=Date.now();C.lastPongAt=Date.now();
       if(obj.t==="view"){
         var seq=obj.view.seq||0;
         var vKey=obj.view.phaseKey||obj.view.phase;
+        if(checkRemoteBuild(obj.view.build,true))return;
         /* Bỏ view cũ đến muộn, không cho màn hình quay ngược trạng
            thái. Riêng view sync gửi lại đúng pha mình đang thấy thì
-           xác nhận lại: gói xác nhận lần trước có thể đã rớt, chủ
-           phòng còn đang gửi lặp chờ mình xác nhận. */
+           xác nhận lại: gói xác nhận lần trước có thể đã rớt. */
         if(seq&&seq<=(C.lastViewSeq||0)){
           if(obj.view.sync&&vKey===myPhaseKey())
             sendGuestRaw({t:"viewAck",seq:seq,phaseKey:vKey});
           return;
         }
         if(seq)C.lastViewSeq=seq;
-        if(C.pendingAct&&seq>C.pendingAct.seqAtSend)clearPendingAct();
+        /* View không kèm khung chat (không có câu mới): giữ khung cũ.
+           Chữ ký chat lệch nghĩa là gói chat trước bị rớt: xin lại
+           view đầy đủ. */
+        var chatStale=false;
+        if(obj.view.chat==null){
+          obj.view.chat=(C.view&&C.view.chat)||[];
+          if(obj.view.chatSig&&C.chatSig&&obj.view.chatSig!==C.chatSig)
+            chatStale=true;
+        }else if(obj.view.chatSig)C.chatSig=obj.view.chatSig;
+        if(UI.votePending!=null&&
+           (obj.view.phase!=="day"||obj.view.daySub!=="vote"||
+            (obj.view.vote&&obj.view.vote.myVote===UI.votePending)))
+          UI.votePending=null;
         C.view=obj.view;C.error="";render();
-        /* View chuyển pha: xác nhận ngay đã sang đúng pha để chủ
-           phòng ngừng gửi lặp cho máy này. */
         if(obj.view.sync)
           sendGuestRaw({t:"viewAck",seq:seq,phaseKey:vKey});
+        if(chatStale)askHostSync(true);
       }
-      if(obj.t==="voiceNote"){playVoiceNote(obj);return;}
+      if(obj.t==="voiceNote")return; /* bản cũ gửi tin nhắn thoại: bỏ qua */
       if(obj.t==="closed"){leaveToHome(obj.reason||"Phòng đã đóng.");}
     });
   }
@@ -3386,7 +3672,7 @@ function guestOnRaw(msg){
 function guestAttempt(transportPromise,waitMs){
   return transportPromise.then(function(t){
     if(!t)return false;
-    C.transport=t;
+    C.transport=t;C.transportKind=t.kind;
     return new Promise(function(resolve){
       var done=false;
       var sendJoin=function(){
@@ -3441,12 +3727,20 @@ function guestConnect(){
     C.keyPair=parts[0];
     C.idKey=parts[1]?parts[1].privateKey:null;
     C.idPub=parts[1]?parts[1].pub:null;
-    var attempts=[
-      function(){return guestAttempt(connectSupabase(C.code,guestOnRaw),6000);}
-    ];
-    MQTT_BROKERS.forEach(function(_,i){
-      attempts.push(function(){return guestAttempt(connectMqtt(C.code,false,i,guestOnRaw,true),4500);});
+    /* Nối lại thì thử đúng kênh đang dùng trước: nhảy kênh khác
+       trong khi chủ phòng còn ở kênh cũ là không gặp nhau, kẹt pha
+       cũ thêm cả chục giây dò kênh. */
+    var attempts=[];
+    var trySupabase=function(){
+      return guestAttempt(connectSupabase(C.code,guestOnRaw),5000);
+    };
+    var tryMqtt=MQTT_BROKERS.map(function(_,i){
+      return function(){
+        return guestAttempt(connectMqtt(C.code,false,i,guestOnRaw,true),4000);
+      };
     });
+    if(C.transportKind==="mqtt")attempts=tryMqtt.concat([trySupabase]);
+    else attempts=[trySupabase].concat(tryMqtt);
     return new Promise(function(resolve){
       (function next(i){
         if(i>=attempts.length){resolve(false);return;}
@@ -3459,7 +3753,7 @@ function guestConnect(){
   });
 }
 function joinRoom(name,code){
-  C.mode="guest";C.name=name;C.code=code;C.view=null;C.error="";C.lastViewSeq=0;clearPendingAct();
+  C.mode="guest";C.name=name;C.code=code;C.view=null;C.error="";C.lastViewSeq=0;C.chatSig=null;clearPendingActs();
   saveLastRoom(false);
   C.connLost=false;C.reconnecting=false;
   C.status="Đang tìm phòng "+code+"…";render();
@@ -3490,7 +3784,12 @@ function guestReconnect(){
     if(C.mode!=="guest")return;
     if(ok){
       C.connLost=false;C.lastPongAt=Date.now();
-      if(C.pendingAct){C.pendingAct.startedAt=Date.now();C.pendingAct.sentAt=0;C.pendingAct.acked=false;}
+      Object.keys(C.pendingActs).forEach(function(id){
+        C.pendingActs[id].startedAt=Date.now();
+        C.pendingActs[id].sentAt=0; /* gửi lại ngay sau khi nối lại */
+      });
+      if(Object.keys(C.pendingActs).length&&!C.actTimer)
+        C.actTimer=setInterval(actRetryTick,200);
       startGuestPing();askHostSync(true);render();
       toast("Đã nối lại phòng "+C.code+" — bạn về đúng ghế cũ.");
     }else{
@@ -3507,30 +3806,26 @@ function startGuestPing(){
   clearInterval(C.pingTimer);
   C.lastViewAt=Date.now();C.lastPingAt=0;
   if(!C.lastPongAt)C.lastPongAt=Date.now();
-  /* Đối chiếu pha với chủ phòng mỗi 2,5 giây (trước đây 6 giây và
-     pong không kèm thông tin pha nên lệch pha cũng không ai biết):
-     ping mang pha + số thứ tự view mình đang thấy, chủ phòng thấy
-     mình tụt pha là gửi ngay view hiện tại về, pong trả về cũng cho
-     mình biết chủ phòng đang ở pha nào để tự xin lại. Lâu không nhận
-     view mới cũng tự xin lại trạng thái vài giây một lần. Nhờ vậy
-     rớt gói chuyển pha thì chậm nhất khoảng một nhịp ping là máy
-     khách tự kéo về đúng pha, thường thì gói gửi lặp của chủ phòng
-     đã tới trước đó. */
+  /* Đối chiếu pha với chủ phòng mỗi giây: ping mang pha + số thứ tự
+     view mình đang thấy, chủ phòng thấy mình tụt pha là gửi ngay
+     view hiện tại về; pong và gói nhịp beat cũng cho mình biết chủ
+     phòng đang ở pha nào để tự xin lại sau 0,3 giây nếu vẫn lệch.
+     Lâu không nhận view mới cũng tự xin lại trạng thái. */
   C.pingTimer=setInterval(function(){
     if(C.mode!=="guest"||C.reconnecting)return;
     var now=Date.now();
-    if(C.transport&&now-(C.lastPingAt||0)>=2500){
+    if(C.transport&&now-(C.lastPingAt||0)>=1000){
       C.lastPingAt=now;
       sendGuestRaw({t:"ping",seq:C.lastViewSeq||0,phaseKey:myPhaseKey()});
     }
-    if(C.view&&now-(C.lastViewAt||0)>15000&&now-(C.lastSyncAskAt||0)>10000)
+    if(C.view&&now-(C.lastViewAt||0)>8000&&now-(C.lastSyncAskAt||0)>4000)
       askHostSync(false);
-    if(now-C.lastPongAt>18000){
+    if(now-C.lastPongAt>15000){
       /* 18 giây không nghe chủ phòng đáp: coi như rớt mạng, tự nối
          lại ngay thay vì ngồi chờ màn hình đứng im. */
       guestReconnect();
     }
-  },1000);
+  },250);
 }
 function createRoom(name){
   C.mode="host";C.name=name;C.code=randCode();C.view=null;C.error="";
@@ -3538,14 +3833,14 @@ function createRoom(name){
   C.status="Đang tạo phòng…";render();
   genKeyPair().then(function(kp){
     C.keyPair=kp;
-    return connectTransport(C.code,true,hostOnRaw);
+    return connectTransport(C.code,true,hostOnRaw,C.transportKind);
   }).then(function(t){
     if(!t){
       C.mode=null;C.status="";
       C.error="Không nối được máy chủ chuyển tiếp. Kiểm tra mạng rồi thử tạo phòng lại, hoặc đổi mạng (4G ↔ Wi-Fi).";
       render();return;
     }
-    C.transport=t;C.status="";
+    C.transport=t;C.transportKind=t.kind;C.status="";
     newGame(name);
     saveLastRoom(true);
     if(C.autoFillBots){C.autoFillBots=false;fillBots();}
@@ -3569,11 +3864,14 @@ function startHostLoop(){
       closeVote();
     if(changed&&(G.phase==="lobby"||G.phase==="day"))pushViews();
     else if(G.phase==="night")render(); /* cập nhật chỉ báo đã xong */
+    /* Gói nhịp mỗi giây: máy nào lệch pha/tụt số thứ tự tự xin lại,
+       số người đã vote cũng cập nhật theo nhịp này nếu view rớt. */
+    broadcastBeat();
     /* Lưới dự phòng cho đồng bộ pha: còn máy chưa xác nhận pha hiện
        tại mà hẹn giờ gửi lặp đã mất (tab bị hệ điều hành đóng băng
-       hẹn giờ…) thì xếp lại nhịp gửi lặp ngay. */
+       hẹn giờ…) thì gửi lại ngay thay vì chờ. */
     if(Object.keys(PHASE_SYNC.pending).length&&!PHASE_SYNC.timer)
-      schedulePhaseSync();
+      resendPhaseSyncNow();
     /* Khách ping mỗi 6 giây; im lặng quá lâu nghĩa là kênh của chủ
        phòng đã chết (rớt mạng dài, đổi mạng…): tự dựng lại kênh với
        cùng mã phòng để khách nối lại về ghế cũ. */
@@ -3581,17 +3879,17 @@ function startHostLoop(){
        Date.now()-C.lastHostRebuildAt>90000){
       hostRebuildTransport();
     }
-  },3000);
+  },1000);
 }
 function hostRebuildTransport(){
   if(C.mode!=="host"||!G||C.hostRebuilding)return;
   C.hostRebuilding=true;C.lastHostRebuildAt=Date.now();
   var old=C.transport;
-  connectTransport(C.code,true,hostOnRaw).then(function(t){
+  connectTransport(C.code,true,hostOnRaw,C.transportKind).then(function(t){
     C.hostRebuilding=false;
     if(C.mode!=="host"||!G){if(t)t.close();return;}
     if(!t)return; /* vòng lặp chủ phòng sẽ thử lại sau */
-    C.transport=t;
+    C.transport=t;C.transportKind=t.kind;
     if(old&&old!==t){try{old.close();}catch(e){}}
     C.lastGuestMsgAt=Date.now();
     pushViews();
@@ -3606,14 +3904,14 @@ function restoreHostRoom(saved){
   C.status="Đang mở lại phòng "+saved.code+"…";render();
   genKeyPair().then(function(kp){
     C.keyPair=kp;
-    return connectTransport(C.code,true,hostOnRaw);
+    return connectTransport(C.code,true,hostOnRaw,C.transportKind);
   }).then(function(t){
     if(!t){
       C.mode=null;C.status="";
       C.error="Chưa nối được mạng để mở lại phòng "+saved.code+". Kiểm tra mạng rồi bấm mở lại phòng cũ lần nữa nhé.";
       render();return;
     }
-    C.transport=t;C.status="";
+    C.transport=t;C.transportKind=t.kind;C.status="";
     G=saved.game;
     G.code=C.code;
     G.players.forEach(function(p){
@@ -3638,7 +3936,7 @@ function leaveToHome(reason){
   clearInterval(C.pingTimer);
   clearTimeout(C.reconnectTimer);
   if(C.transport){try{C.transport.close();}catch(e){}}
-  clearPendingAct();
+  clearPendingActs();
   forgetLastRoom();
   C.mode=null;C.view=null;C.transport=null;G=null;C.status="";C.lastViewSeq=0;
   C.connLost=false;C.reconnecting=false;
@@ -3967,11 +4265,10 @@ function hostBar(btnHtml){
   return '<div class="hostbar"><div class="inner">'+btnHtml+"</div></div>";
 }
 
-/* ---------- Trò chuyện giọng nói trong phòng ----------
-   Máy nói bằng tiếng thật (giọng đọc của máy, mỗi máy một cao độ
-   khác nhau), người bấm mic nói và máy nghe rồi đáp lại. Bong bóng
-   chữ chỉ là phụ đề để biết ai vừa nói gì. Ai không có mic hoặc
-   trình duyệt không nhận giọng nói thì gõ chữ thay thế. */
+/* ---------- Khung chat trong phòng ----------
+   Mọi người thảo luận bằng chữ; máy đáp bằng chữ và đọc thành tiếng
+   nếu bật "tiếng máy nói" (giọng đọc của máy, mỗi máy một cao độ).
+   Không có voice chat người với người, không xin quyền mic. */
 function chatChannelFor(v){
   if(v.phase==="night"||v.phase==="dawn_wait"){
     if(v.me.alive&&v.me.isPack)return"wolf";
@@ -3987,20 +4284,20 @@ function chatHtml(v){
   if(!ch)return"";
   var title=ch==="wolf"?"Đàn sói trao đổi riêng"
     :ch==="ghost"?"Người đã chết trao đổi riêng"
-    :v.phase==="day"?"Thảo luận bằng giọng nói"
+    :v.phase==="day"?"Thảo luận trong khung chat"
     :v.phase==="gameover"?"Trò chuyện sau ván":"Trò chuyện trong phòng";
   var msgs=(v.chat||[]).filter(function(m){return m.ch===ch;});
   var h='<div class="card chatcard"><div class="chathead">'+
-    icon(ch==="wolf"?"wolf":"mic","#ffd98a",22)+
+    icon(ch==="wolf"?"wolf":"users","#ffd98a",22)+
     '<span class="ct">'+title+"</span>"+
     '<button class="btn voicebtn'+(UI.voiceOn?" on":"")+'" data-act="voiceToggle">'+
     icon("volume","currentColor",17)+(UI.voiceOn?"Đang nghe máy nói":"Bật tiếng máy nói")+"</button></div>";
   if(ch==="public"&&v.phase==="day"&&v.me.alive&&!v.me.silencedToday)
-    h+='<p class="muted small" style="margin:0 0 8px;line-height:1.55">Bấm mic rồi nói, ngừng một nhịp là câu tự gửi. Gọi tên hoặc số ghế của máy nào thì máy đó đáp ngay; hỏi cả làng thì một máy trả lời. Máy chỉ nói khi có thông tin hoặc gần giờ vote, còn lại im lặng nghe.</p>';
+    h+='<p class="muted small" style="margin:0 0 8px;line-height:1.55">Gõ câu rồi bấm Gửi. Gọi tên hoặc số ghế của máy nào thì máy đó đáp ngay; hỏi cả làng thì một máy trả lời. Máy chỉ nói khi có thông tin hoặc gần giờ vote, còn lại im lặng nghe.</p>';
   h+='<div class="chatlog" id="chatLog">';
   if(!msgs.length)
     h+='<p class="muted small center" style="margin:8px 0">Chưa ai nói gì. '+
-      (ch==="public"?"Bấm mic nói câu đầu tiên đi.":"")+"</p>";
+      (ch==="public"?"Gõ câu đầu tiên đi.":"")+"</p>";
   h+=msgs.map(function(m){
     if(m.system)
       return '<div class="msg system"><div class="bubble">'+esc(m.text)+"</div></div>";
@@ -4010,9 +4307,6 @@ function chatHtml(v){
       '<div class="bubble"><div class="mname">'+esc(seatLabel(m))+
       (m.isBot?' · <span style="color:#a8dcf5">MÁY</span>':"")+(mine?" · bạn":"")+"</div>"+
       esc(m.text)+
-      (m.kind==="voice"&&UI.voiceNotes[m.id]
-        ?'<div><button class="btn small playnote" data-act="playNote" data-arg="'+m.id+'">Nghe lại giọng nói</button></div>'
-        :"")+
       "</div></div>";
   }).join("");
   h+="</div>";
@@ -4023,40 +4317,19 @@ function chatHtml(v){
       '<button class="btn" data-act="gesture" data-arg="lac">Lắc đầu</button></div>'+
       '<p class="muted small center" style="margin:9px 0 0">Bạn đang bị câm lặng: chỉ gật/lắc được, nhưng vẫn vote trong app như thường.</p>';
   }else{
-    h+='<button class="btn primary" data-act="micToggle" style="min-height:64px;font-size:18px;margin-top:11px'+
-      (UI.micOn?';background:linear-gradient(180deg,#ff8a7a,#e5534b);color:#fff':"")+'">'+
-      icon("mic","currentColor",26)+
-      (UI.micOn?"Đang nghe… nói xong ngừng một nhịp là tự gửi":"Bấm vào đây rồi nói chuyện")+"</button>";
-    if(UI.showTextInput){
-      h+='<div class="chatrow">'+
-        '<input type="text" id="chatInput" maxlength="400" autocomplete="off" placeholder="Gõ chữ thay cho nói" value="'+esc(UI.chatText||"")+'">'+
-        '<button class="btn primary sendbtn" data-act="chatSend">Gửi</button></div>';
-    }else{
-      h+='<button class="btn ghost small" data-act="toggleTextInput" style="margin:8px auto 0;display:flex">Không dùng được mic? Gõ chữ thay thế</button>';
-    }
+    h+='<div class="chatrow">'+
+      '<input type="text" id="chatInput" maxlength="400" autocomplete="off" placeholder="Gõ câu thảo luận…" value="'+esc(UI.chatText||"")+'">'+
+      '<button class="btn primary sendbtn" data-act="chatSend">Gửi</button></div>';
   }
   return h+"</div>";
 }
 function sendChatText(text,kind,mid){
   var v=C.view;if(!v)return;
   var ch=chatChannelFor(v);if(!ch)return;
-  var obj={t:"act",a:"chat",ch:ch,kind:kind||"say",text:text,mid:mid||uid()};
+  var obj={t:"act",a:"chat",actId:uid(),ch:ch,kind:kind||"say",text:text,mid:mid||uid()};
   if(C.mode==="host"){handleAction(C.myId,obj);maybeEndNight();}
   else if(C.transport&&C.hostKey)sendGuestRaw(obj);
   else toast("Mất kết nối phòng — chờ nối lại rồi nói tiếp nhé.");
-}
-function sendVoiceNote(audio,mime,transcript,mid){
-  var v=C.view;if(!v)return;
-  var ch=chatChannelFor(v);if(!ch)return;
-  var obj={t:"act",a:"voiceNote",ch:ch,audio:audio,mime:mime,
-           text:transcript||"",mid:mid||null};
-  if(C.mode==="host")handleAction(C.myId,obj);
-  else if(C.transport&&C.hostKey)sendGuestRaw(obj);
-}
-function sendMicState(on){
-  var obj={t:"act",a:"micState",on:!!on};
-  if(C.mode==="host"&&G)handleAction(C.myId,obj);
-  else if(C.transport&&C.hostKey)sendGuestRaw(obj);
 }
 var _ttsQueue=[],_ttsSpeaking=false;
 function speakText(text,seat,isSystem,pri){
@@ -4105,129 +4378,6 @@ function speakNewMessages(v){
     if(m.isBot||m.system)speakText(m.text,m.seat,m.system,m.pri||0);
   });
 }
-function playVoiceNote(note){
-  if(!note||!note.audio)return;
-  UI.voiceNotes[note.id]={audio:note.audio,mime:note.mime};
-  if(UI.voiceOn){
-    try{
-      var a=new Audio("data:"+(note.mime||"audio/webm")+";base64,"+note.audio);
-      a.play().catch(function(){});
-    }catch(e){}
-  }
-}
-var _mic=null;
-function micToggle(){
-  if(_mic){stopMic();return;}
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  var canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
-  if(!SR&&!canRecord){
-    toast("Trình duyệt này không hỗ trợ mic — bạn gõ chữ ở ô bên cạnh, máy vẫn đọc và đáp lại bằng tiếng.");
-    return;
-  }
-  _mic={rec:null,recorder:null,chunks:[],transcript:"",stream:null,stopping:false,
-        silenceTimer:null};
-  UI.micOn=true;render();
-  /* Người thật bắt đầu nói: ngắt tiếng máy đang đọc trên máy này và
-     báo chủ phòng để các máy im lặng chờ, không nói chồng. */
-  if("speechSynthesis" in window)try{window.speechSynthesis.cancel();}catch(e){}
-  _ttsQueue=[];_ttsSpeaking=false;
-  sendMicState(true);
-  if(SR){
-    try{
-      var rec=new SR();
-      rec.lang="vi-VN";rec.interimResults=true;rec.continuous=true;
-      rec.onresult=function(ev){
-        var finalText="",interim="";
-        for(var i=ev.resultIndex;i<ev.results.length;i++){
-          if(ev.results[i].isFinal)finalText+=ev.results[i][0].transcript;
-          else interim+=ev.results[i][0].transcript;
-        }
-        if(_mic){
-          if(finalText)_mic.transcript=(_mic.transcript+" "+finalText).trim();
-          UI.chatText=(_mic.transcript+" "+interim).trim();
-          var input=$("chatInput");
-          if(input)input.value=UI.chatText;
-          /* Nhận giọng xử lý ngay: ngừng nói khoảng một giây rưỡi là
-             tự gửi câu đi, không phải bấm dừng rồi chờ xử lý bản ghi
-             âm nữa — máy được gọi tên đáp ngay sau đó. */
-          if(_mic.silenceTimer)clearTimeout(_mic.silenceTimer);
-          if(UI.chatText)_mic.silenceTimer=setTimeout(function(){
-            if(_mic)stopMic();
-          },1500);
-        }
-      };
-      rec.onerror=function(){};
-      rec.onend=function(){
-        if(_mic&&!_mic.stopping){try{rec.start();}catch(e){}}
-      };
-      _mic.rec=rec;rec.start();
-    }catch(e){}
-  }
-  if(canRecord){
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-      if(!_mic){stream.getTracks().forEach(function(t){t.stop();});return;}
-      _mic.stream=stream;
-      var mime="";
-      ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"]
-        .forEach(function(m){
-          if(!mime&&window.MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))mime=m;
-        });
-      try{
-        var recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
-        _mic.recorder=recorder;_mic.mime=mime||recorder.mimeType||"audio/webm";
-        recorder.ondataavailable=function(ev){
-          if(ev.data&&ev.data.size&&_mic)_mic.chunks.push(ev.data);
-        };
-        recorder.start();
-      }catch(e){}
-    }).catch(function(){
-      if(_mic&&!_mic.rec){
-        _mic=null;UI.micOn=false;sendMicState(false);render();
-        toast("Chưa được cấp quyền mic — bạn gõ chữ thay thế, máy vẫn đáp lại bằng tiếng.");
-      }
-    });
-  }
-  setTimeout(function(){if(_mic)stopMic();},30000);
-}
-function stopMic(){
-  if(!_mic)return;
-  var mic=_mic;_mic=null;mic.stopping=true;
-  if(mic.silenceTimer)clearTimeout(mic.silenceTimer);
-  UI.micOn=false;
-  sendMicState(false);
-  if(mic.rec){try{mic.rec.stop();}catch(e){}}
-  var transcript=(mic.transcript||UI.chatText||"").trim();
-  UI.chatText="";
-  /* Gửi chữ nhận giọng NGAY để máy đáp trong khoảng một giây; bản
-     ghi âm xử lý xong chỉ gắn vào cùng bong bóng để nghe lại. */
-  var mid=uid();
-  if(transcript)sendChatText(transcript,"say",mid);
-  function finish(audio){
-    if(mic.stream)mic.stream.getTracks().forEach(function(t){t.stop();});
-    if(audio)sendVoiceNote(audio,mic.mime||"audio/webm",
-      transcript?"":transcript,transcript?mid:null);
-    else if(!transcript)
-      toast("Chưa nghe rõ câu nào — bấm mic nói lại, hoặc gõ chữ giúp mình nhé.");
-    render();
-  }
-  if(mic.recorder&&mic.recorder.state!=="inactive"){
-    mic.recorder.onstop=function(){
-      try{
-        var blob=new Blob(mic.chunks,{type:mic.mime||"audio/webm"});
-        if(!blob.size){finish(null);return;}
-        var reader=new FileReader();
-        reader.onload=function(){
-          var data=String(reader.result||"");
-          finish(data.indexOf(",")>=0?data.split(",")[1]:"");
-        };
-        reader.onerror=function(){finish(null);};
-        reader.readAsDataURL(blob);
-      }catch(e){finish(null);}
-    };
-    try{mic.recorder.stop();}catch(e){finish(null);}
-  }else finish(null);
-}
-
 function lastRoomHtml(){
   var r=loadLastRoom();
   if(!r||C.status)return"";
@@ -4255,7 +4405,7 @@ function renderHome(){
   '<div class="topbar"><span></span><button class="iconbtn" data-act="info" aria-label="Chức năng các lá bài">i</button></div>'+
   '<div class="hero"><div class="moon">'+icon("moon","#f2b84b",74)+"</div>"+
   "<h1>Ma Sói Online</h1>"+
-  '<p>Chơi online cùng bạn bè, thiếu người thì thêm máy cho đủ bàn. Máy biết nói chuyện bằng giọng nói, biết suy luận và vote như người chơi thật.</p></div>'+
+  '<p>Chơi online cùng bạn bè, thiếu người thì thêm máy cho đủ bàn. Máy biết chat, suy luận và vote như người chơi thật, đáp lại bằng tiếng nếu bạn bật.</p></div>'+
   (C.status?'<div class="spin"></div><p class="center muted">'+esc(C.status)+"</p>":"")+
   (C.error?'<p class="err center">'+esc(C.error)+"</p>":"")+
   lastRoomHtml()+
@@ -4300,7 +4450,7 @@ function renderLobby(v){
      (v.me.isHost
        ?'<div class="botrow"><button class="btn" data-act="addBot" '+(v.joined>=18?"disabled":"")+">"+icon("bot","#a8dcf5",20)+" Thêm một máy</button>"+
         '<button class="btn" data-act="fillBots" '+(v.joined>=(v.host?v.host.target:8)?"disabled":"")+">Thêm máy cho đủ bàn</button></div>"+
-        '<p class="muted small" style="line-height:1.55;margin:8px 0 0">Máy chơi như người thật: nhận vai, hành động ban đêm, nói chuyện bằng giọng nói, suy luận và vote ban ngày. Bạn bè vào phòng mà bàn đã đầy máy thì một máy sẽ tự nhường ghế.</p>'
+        '<p class="muted small" style="line-height:1.55;margin:8px 0 0">Máy chơi như người thật: nhận vai, hành động ban đêm, chat suy luận và vote ban ngày. Bạn bè vào phòng mà bàn đã đầy máy thì một máy sẽ tự nhường ghế.</p>'
        :"")+"</div>";
   h+=chatHtml(v);
   if(v.me.isHost){
@@ -4338,7 +4488,7 @@ function renderLobby(v){
     h+="</div>";
     h+=hostBar('<button class="btn primary" data-act="start" '+((okTotal&&okJoined&&okPack&&okWaking)?"":"disabled")+">Chia bài ngẫu nhiên</button>");
   }else{
-    h+='<div class="card center"><div class="spin"></div><p class="muted">Chờ chủ phòng setup và chia bài…<br>Hiện có <b style="color:var(--ink)">'+v.joined+" người</b> trong phòng. Trong lúc chờ, cứ bấm mic nói chuyện với cả làng và các máy ở trên.</p></div>";
+    h+='<div class="card center"><div class="spin"></div><p class="muted">Chờ chủ phòng setup và chia bài…<br>Hiện có <b style="color:var(--ink)">'+v.joined+" người</b> trong phòng. Trong lúc chờ, cứ gõ chat với cả làng và các máy ở trên.</p></div>";
   }
   $("app").innerHTML=h;
   fillQr(v.code);
@@ -4482,7 +4632,7 @@ function renderNight(v){
     h+='<div class="card nightwait"><div class="moon">'+icon("moon","#f2b84b",72)+"</div>"+
        "<h2>Đang chờ</h2><p>"+
        (v.me.alive
-         ?"Bạn không có chức năng đêm nay. Chờ trời sáng, cả làng sẽ thảo luận bằng giọng nói trong phòng."
+         ?"Bạn không có chức năng đêm nay. Chờ trời sáng, cả làng sẽ thảo luận trong khung chat."
          :"Bạn đã chết — bạn vẫn trao đổi riêng được với người đã chết ở khung dưới.")+"</p></div>";
   }
   /* Lá bài của tôi nằm trên sơ đồ chỗ ngồi: giữ để xem thì lá bài
@@ -4543,7 +4693,7 @@ function renderDay(v){
   if(!v.me.alive)h+='<p class="center" style="color:#ffb3ae;font-weight:700">Bạn đã chết — xem làng thảo luận, bạn trao đổi riêng được với người đã chết ở khung trò chuyện.</p>';
   h+=silencedNoticeHtml(v);
   if(v.daySub==="discuss"){
-    h+='<div class="card center"><div class="small muted" style="font-weight:800;letter-spacing:.14em">THẢO LUẬN BẰNG GIỌNG NÓI</div>'+
+    h+='<div class="card center"><div class="small muted" style="font-weight:800;letter-spacing:.14em">THẢO LUẬN TRONG KHUNG CHAT</div>'+
        '<div class="timer" id="timerText">'+fmtTime(v.timer.running?Math.round((v.timer.endsAt-(Date.now()-(v._offset||0)))/1000):v.timer.left)+"</div>"+
        '<p class="muted small" style="margin:0">Hết giờ tự chuyển sang vote trong app.</p>';
     if(v.me.isHost){
@@ -4560,27 +4710,32 @@ function renderDay(v){
     if(v.me.isHost){
       h+=hostBar('<button class="btn primary" data-act="startVote">Bắt đầu vote treo cổ</button>');
     }else{
-      h+='<p class="muted small center" style="margin-top:14px">Thảo luận bằng giọng nói trong phòng. Hết giờ hoặc chủ phòng bấm bắt đầu, cả làng sẽ vote ngay trên máy của mình.</p>';
+      h+='<p class="muted small center" style="margin-top:14px">Thảo luận bằng chữ trong khung chat. Hết giờ hoặc chủ phòng bấm bắt đầu, cả làng sẽ vote ngay trên máy của mình.</p>';
     }
   }else if(v.daySub==="vote"){
     var vote=v.vote||{candidates:[],votedCount:0,aliveCount:0,myVote:null,endsAt:0};
     h+='<div class="card center"><div class="small muted" style="font-weight:800;letter-spacing:.14em">VOTE TREO CỔ — PHIẾU KÍN</div>'+
        '<div class="timer" id="voteTimerText">'+fmtTime(Math.round((vote.endsAt-(Date.now()-(v._offset||0)))/1000))+"</div>"+
-       '<p class="muted" style="margin:0;line-height:1.55">Đã vote: <b style="color:var(--ink)">'+vote.votedCount+" / "+vote.aliveCount+
+       '<p class="muted" style="margin:0;line-height:1.55">Đã vote: <b id="voteCountText" style="color:var(--ink)">'+vote.votedCount+" / "+vote.aliveCount+
        '</b> người còn sống. Phiếu kín: không hiện ai đang vote ai, không hiện số phiếu từng người. Đủ phiếu hoặc hết giờ là tự chốt, chỉ công bố ai bị treo cổ hoặc không ai bị treo.</p></div>';
     if(v.me.alive){
+      /* Phiếu vừa bấm hiện ngay (UI.votePending) trong lúc chờ chủ
+         phòng xác nhận; nút vote không bao giờ bị khóa vì đang chờ
+         xác nhận — đổi phiếu được luôn, phiếu mới thay phiếu chờ. */
+      var mySel=UI.votePending!=null?UI.votePending:vote.myVote;
       h+='<div class="card"><h3 style="font-size:21px">Phiếu của bạn</h3>'+
          '<p class="muted small" style="line-height:1.55">Bấm chọn người bạn muốn treo cổ. Chỉ mình bạn thấy phiếu của bạn, đổi phiếu được tới khi chốt vote.</p>'+
          '<div class="opts">'+vote.candidates.map(function(c){
-           var sel=vote.myVote===c.id;
-           return '<button class="opt'+(sel?" sel":"")+'" data-act="dayVote" data-arg="'+c.id+'" '+(UI.actPending?"disabled":"")+'>'+
+           var sel=mySel===c.id;
+           return '<button class="opt'+(sel?" sel":"")+'" data-act="dayVote" data-arg="'+c.id+'">'+
              '<span class="ava seat">'+c.seat+"</span>"+esc(seatLabel(c))+
              (c.id===v.me.id?'<span class="note">(bạn)</span>':c.isBot?'<span class="note">MÁY</span>':"")+
              (sel?'<span class="note" style="color:var(--amber2)">Phiếu của bạn</span>':"")+"</button>";
          }).join("")+
-         '<button class="opt'+(vote.myVote==="none"?" sel":"")+'" data-act="dayVote" data-arg="none" '+(UI.actPending?"disabled":"")+'>Không treo ai'+
-         (vote.myVote==="none"?'<span class="note" style="color:var(--amber2)">Phiếu của bạn</span>':"")+"</button></div>"+
-         (vote.myVote?'<p class="center" style="font-weight:800;color:var(--amber2)">Đã ghi nhận phiếu của bạn ✓</p>'
+         '<button class="opt'+(mySel==="none"?" sel":"")+'" data-act="dayVote" data-arg="none">Không treo ai'+
+         (mySel==="none"?'<span class="note" style="color:var(--amber2)">Phiếu của bạn</span>':"")+"</button></div>"+
+         (UI.votePending!=null?'<p class="center" style="font-weight:800;color:var(--amber2)">Đang gửi phiếu của bạn…</p>'
+          :vote.myVote?'<p class="center" style="font-weight:800;color:var(--amber2)">Đã ghi nhận phiếu của bạn ✓</p>'
                      :'<p class="muted small center">Bạn chưa vote — máy và mọi người đang vote dần.</p>')+"</div>";
     }else{
       h+='<div class="card center"><p class="muted">Bạn đã chết nên không vote được. Phiếu của làng là phiếu kín, chốt xong mới công bố kết quả. Bạn trao đổi riêng với người đã chết ở khung dưới.</p></div>';
@@ -4710,7 +4865,7 @@ function infoHtml(){
   '<button class="iconbtn" data-act="infoClose" aria-label="Đóng">'+icon("x","currentColor",20)+"</button></div>"+
   '<button class="btn" data-act="gallery" style="margin:12px 0 6px">'+icon("cards","#ffd98a",22)+"Xem thư viện 12 lá bài</button>"+
   "<h3>Chơi online với bạn bè và máy</h3>"+
-  "<p>Tạo phòng rồi gửi mã hoặc QR cho bạn bè vào chơi. Thiếu người thì chủ phòng bấm <b>Thêm máy</b> hoặc <b>Thêm máy cho đủ bàn</b> — máy nhận vai như người thật, hành động ban đêm, nói chuyện bằng giọng nói, suy luận theo diễn biến công khai (ai buộc tội ai, ai bênh ai, ai im lặng) và vote ban ngày bằng phiếu kín. Ban ngày cả làng thảo luận bằng giọng nói ngay trong phòng: bấm nút mic để nói, nói xong ngừng một nhịp là câu tự gửi; gọi tên hoặc số ghế của máy nào thì máy đó đáp ngay, hỏi cả làng thì một máy trả lời. Máy nói ít và ngắn, chỉ lên tiếng khi bị gọi tên, có thông tin thật (Tiên tri lộ mặt, Phù thủy cứu xong) hoặc gần giờ vote mới chốt nghi phạm kèm căn cứ từ lời buộc tội, lời bênh và sự im lặng; nhớ bấm <b>Bật tiếng máy nói</b> để nghe máy nói. Vote treo cổ là phiếu kín trong app: lúc vote chỉ hiện đã có bao nhiêu người vote xong, không hiện ai vote ai hay số phiếu từng người; đủ phiếu hoặc hết giờ tự chốt và chỉ công bố ai bị treo cổ hoặc không ai bị treo, không công bố bảng phiếu. Đàn sói có khung trao đổi riêng ban đêm, người đã chết trao đổi riêng với nhau.</p>"+
+  "<p>Tạo phòng rồi gửi mã hoặc QR cho bạn bè vào chơi. Thiếu người thì chủ phòng bấm <b>Thêm máy</b> hoặc <b>Thêm máy cho đủ bàn</b> — máy nhận vai như người thật, hành động ban đêm, chat suy luận theo diễn biến công khai (ai buộc tội ai, ai bênh ai, ai im lặng) và vote ban ngày bằng phiếu kín. Ban ngày cả làng thảo luận bằng chữ trong khung chat: gõ câu rồi gửi; gọi tên hoặc số ghế của máy nào thì máy đó đáp ngay, hỏi cả làng thì một máy trả lời. Máy nói ít và ngắn, chỉ lên tiếng khi bị gọi tên, có thông tin thật (Tiên tri lộ mặt, Phù thủy cứu xong) hoặc gần giờ vote mới chốt nghi phạm kèm căn cứ từ lời buộc tội, lời bênh và sự im lặng; nhớ bấm <b>Bật tiếng máy nói</b> để nghe máy nói. Vote treo cổ là phiếu kín trong app: lúc vote chỉ hiện đã có bao nhiêu người vote xong, không hiện ai vote ai hay số phiếu từng người; đủ phiếu hoặc hết giờ tự chốt và chỉ công bố ai bị treo cổ hoặc không ai bị treo, không công bố bảng phiếu. Đàn sói có khung trao đổi riêng ban đêm, người đã chết trao đổi riêng với nhau.</p>"+
   "<h3>Chức năng từng lá bài</h3><ul>"+roles+"</ul>"+
   '<button class="btn primary" data-act="infoClose" style="margin-top:16px">Đóng</button>'+
   "</div></div>";
@@ -4843,14 +4998,32 @@ function installAndroidHtml(){
 }
 /* Service worker: bản GitHub Pages đặt sw.js ở gốc cạnh index.html (phạm vi
    toàn game, Chrome mới hiện hộp cài); bản xem trước chỉ phục vụ assets/
-   nên thử assets/sw.js. Đường dẫn tương đối, lỗi thì bỏ qua. */
+   nên thử assets/sw.js. Đăng ký với updateViaCache:"none" để trình
+   duyệt luôn kiểm tra sw.js mới trên mạng thay vì dùng bản cache —
+   service worker cũ giữ trang cũ là một nguyên nhân máy chạy bản
+   cũ lệch pha với cả làng. Có bản điều khiển mới là tải lại trang
+   (giữ phòng/ghế cũ) thay vì chạy tiếp bản cũ. */
 (function registerServiceWorker(){
   if(!("serviceWorker" in navigator))return;
   if(location.protocol!=="https:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1")return;
+  var hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(!hadController)return; /* lần cài đầu tiên: không tải lại */
+    hadController=false;
+    reloadForBuild(BUILD+"-sw");
+  });
   var onGithub=/(^|\.)github\.io$/.test(location.hostname);
-  var first=onGithub?"sw.js":"data:application/javascript;base64,LyogTWEgU8OzaSBPbmxpbmUgc2VydmljZSB3b3JrZXIuCiAgIELhuqNuIEdpdEh1YiBQYWdlcyDEkeG6t3QgbeG7mXQgYuG6o24gc2FvIHN3LmpzIOG7nyBn4buRYyAoY+G6oW5oIGluZGV4Lmh0bWwsIHBo4bqhbSB2aQogICB0b8OgbiBi4buZIGdhbWUpIMSR4buDIENocm9tZSBBbmRyb2lkIGhp4buHbiBo4buZcCBjw6BpIGFwcDsgYuG6o24gdHJvbmcgYXNzZXRzLwogICBjaOG7iSBjw7MgcGjhuqFtIHZpIGFzc2V0cy8gbsOqbiBjaOG7pyB54bq/dSDEkeG7gyDEkcSDbmcga8O9IGtow7RuZyBs4buXaSDhu58gYuG6o24geGVtIHRyxrDhu5tjLgogICBN4buNaSDEkcaw4budbmcgZOG6q24gxJHhu4F1IHTGsMahbmcgxJHhu5FpIHRoZW8gcGjhuqFtIHZpIMSRxINuZyBrw70uICovCmNvbnN0IENBQ0hFID0gIm1hLXNvaS1vbmxpbmUtdjEiOwpjb25zdCBzY29wZSA9IHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlOwpjb25zdCB1cmwgPSAocCkgPT4gbmV3IFVSTChwLCBzY29wZSkuaHJlZjsKY29uc3QgQ09SRSA9IFsKICB1cmwoImluZGV4Lmh0bWwiKSwKICB1cmwoIi4uL2luZGV4Lmh0bWwiKSwKICB1cmwoImljb24tMTkyLnBuZyIpLAogIHVybCgiYXNzZXRzL2ljb24tMTkyLnBuZyIpLAogIHVybCgiaWNvbi01MTIucG5nIiksCiAgdXJsKCJhc3NldHMvaWNvbi01MTIucG5nIiksCiAgdXJsKCJhcHBsZS10b3VjaC1pY29uLnBuZyIpLAogIHVybCgiYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiksCiAgdXJsKCJtYW5pZmVzdC53ZWJtYW5pZmVzdCIpLAogIHVybCgiYXNzZXRzL21hbmlmZXN0LndlYm1hbmlmZXN0IiksCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAoKHUpID0+IGMuYWRkKHUpKSkpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuc2tpcFdhaXRpbmcoKSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKQogICAgICAudGhlbigoa2V5cykgPT4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoKGspID0+IGsgIT09IENBQ0hFKS5tYXAoKGspID0+IGNhY2hlcy5kZWxldGUoaykpKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5jbGllbnRzLmNsYWltKCkpCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBjb25zdCByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgY29uc3QgdSA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKHUub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOyAvLyBtw6F5IGNo4bunIHBow7JuZy9DRE46IMSRaSB0aOG6s25nIG3huqFuZwogIGUucmVzcG9uZFdpdGgoCiAgICBmZXRjaChyZXEpCiAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICBpZiAocmVzLm9rKSB7CiAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbigoYykgPT4gYy5wdXQocmVxLCBjb3B5KSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pCiAgICAgIC5jYXRjaCgoKSA9PgogICAgICAgIGNhY2hlcy5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGhpdCkgPT4KICAgICAgICAgIGhpdCB8fCAocmVxLm1vZGUgPT09ICJuYXZpZ2F0ZSIKICAgICAgICAgICAgPyBjYWNoZXMubWF0Y2godXJsKCIuLi9pbmRleC5odG1sIikpLnRoZW4oKGgpID0+IGggfHwgY2FjaGVzLm1hdGNoKHVybCgiaW5kZXguaHRtbCIpKSkKICAgICAgICAgICAgOiB1bmRlZmluZWQpCiAgICAgICAgKQogICAgICApCiAgKTsKfSk7Cg==";
-  navigator.serviceWorker.register(first).catch(function(){
-    if(first!=="data:application/javascript;base64,LyogTWEgU8OzaSBPbmxpbmUgc2VydmljZSB3b3JrZXIuCiAgIELhuqNuIEdpdEh1YiBQYWdlcyDEkeG6t3QgbeG7mXQgYuG6o24gc2FvIHN3LmpzIOG7nyBn4buRYyAoY+G6oW5oIGluZGV4Lmh0bWwsIHBo4bqhbSB2aQogICB0b8OgbiBi4buZIGdhbWUpIMSR4buDIENocm9tZSBBbmRyb2lkIGhp4buHbiBo4buZcCBjw6BpIGFwcDsgYuG6o24gdHJvbmcgYXNzZXRzLwogICBjaOG7iSBjw7MgcGjhuqFtIHZpIGFzc2V0cy8gbsOqbiBjaOG7pyB54bq/dSDEkeG7gyDEkcSDbmcga8O9IGtow7RuZyBs4buXaSDhu58gYuG6o24geGVtIHRyxrDhu5tjLgogICBN4buNaSDEkcaw4budbmcgZOG6q24gxJHhu4F1IHTGsMahbmcgxJHhu5FpIHRoZW8gcGjhuqFtIHZpIMSRxINuZyBrw70uICovCmNvbnN0IENBQ0hFID0gIm1hLXNvaS1vbmxpbmUtdjEiOwpjb25zdCBzY29wZSA9IHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlOwpjb25zdCB1cmwgPSAocCkgPT4gbmV3IFVSTChwLCBzY29wZSkuaHJlZjsKY29uc3QgQ09SRSA9IFsKICB1cmwoImluZGV4Lmh0bWwiKSwKICB1cmwoIi4uL2luZGV4Lmh0bWwiKSwKICB1cmwoImljb24tMTkyLnBuZyIpLAogIHVybCgiYXNzZXRzL2ljb24tMTkyLnBuZyIpLAogIHVybCgiaWNvbi01MTIucG5nIiksCiAgdXJsKCJhc3NldHMvaWNvbi01MTIucG5nIiksCiAgdXJsKCJhcHBsZS10b3VjaC1pY29uLnBuZyIpLAogIHVybCgiYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiksCiAgdXJsKCJtYW5pZmVzdC53ZWJtYW5pZmVzdCIpLAogIHVybCgiYXNzZXRzL21hbmlmZXN0LndlYm1hbmlmZXN0IiksCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAoKHUpID0+IGMuYWRkKHUpKSkpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuc2tpcFdhaXRpbmcoKSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKQogICAgICAudGhlbigoa2V5cykgPT4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoKGspID0+IGsgIT09IENBQ0hFKS5tYXAoKGspID0+IGNhY2hlcy5kZWxldGUoaykpKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5jbGllbnRzLmNsYWltKCkpCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBjb25zdCByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgY29uc3QgdSA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKHUub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOyAvLyBtw6F5IGNo4bunIHBow7JuZy9DRE46IMSRaSB0aOG6s25nIG3huqFuZwogIGUucmVzcG9uZFdpdGgoCiAgICBmZXRjaChyZXEpCiAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICBpZiAocmVzLm9rKSB7CiAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbigoYykgPT4gYy5wdXQocmVxLCBjb3B5KSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pCiAgICAgIC5jYXRjaCgoKSA9PgogICAgICAgIGNhY2hlcy5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGhpdCkgPT4KICAgICAgICAgIGhpdCB8fCAocmVxLm1vZGUgPT09ICJuYXZpZ2F0ZSIKICAgICAgICAgICAgPyBjYWNoZXMubWF0Y2godXJsKCIuLi9pbmRleC5odG1sIikpLnRoZW4oKGgpID0+IGggfHwgY2FjaGVzLm1hdGNoKHVybCgiaW5kZXguaHRtbCIpKSkKICAgICAgICAgICAgOiB1bmRlZmluZWQpCiAgICAgICAgKQogICAgICApCiAgKTsKfSk7Cg==")return navigator.serviceWorker.register("data:application/javascript;base64,LyogTWEgU8OzaSBPbmxpbmUgc2VydmljZSB3b3JrZXIuCiAgIELhuqNuIEdpdEh1YiBQYWdlcyDEkeG6t3QgbeG7mXQgYuG6o24gc2FvIHN3LmpzIOG7nyBn4buRYyAoY+G6oW5oIGluZGV4Lmh0bWwsIHBo4bqhbSB2aQogICB0b8OgbiBi4buZIGdhbWUpIMSR4buDIENocm9tZSBBbmRyb2lkIGhp4buHbiBo4buZcCBjw6BpIGFwcDsgYuG6o24gdHJvbmcgYXNzZXRzLwogICBjaOG7iSBjw7MgcGjhuqFtIHZpIGFzc2V0cy8gbsOqbiBjaOG7pyB54bq/dSDEkeG7gyDEkcSDbmcga8O9IGtow7RuZyBs4buXaSDhu58gYuG6o24geGVtIHRyxrDhu5tjLgogICBN4buNaSDEkcaw4budbmcgZOG6q24gxJHhu4F1IHTGsMahbmcgxJHhu5FpIHRoZW8gcGjhuqFtIHZpIMSRxINuZyBrw70uICovCmNvbnN0IENBQ0hFID0gIm1hLXNvaS1vbmxpbmUtdjEiOwpjb25zdCBzY29wZSA9IHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlOwpjb25zdCB1cmwgPSAocCkgPT4gbmV3IFVSTChwLCBzY29wZSkuaHJlZjsKY29uc3QgQ09SRSA9IFsKICB1cmwoImluZGV4Lmh0bWwiKSwKICB1cmwoIi4uL2luZGV4Lmh0bWwiKSwKICB1cmwoImljb24tMTkyLnBuZyIpLAogIHVybCgiYXNzZXRzL2ljb24tMTkyLnBuZyIpLAogIHVybCgiaWNvbi01MTIucG5nIiksCiAgdXJsKCJhc3NldHMvaWNvbi01MTIucG5nIiksCiAgdXJsKCJhcHBsZS10b3VjaC1pY29uLnBuZyIpLAogIHVybCgiYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiksCiAgdXJsKCJtYW5pZmVzdC53ZWJtYW5pZmVzdCIpLAogIHVybCgiYXNzZXRzL21hbmlmZXN0LndlYm1hbmlmZXN0IiksCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAoKHUpID0+IGMuYWRkKHUpKSkpCiAgICAgIC50aGVuKCgpID0+IHNlbGYuc2tpcFdhaXRpbmcoKSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKQogICAgICAudGhlbigoa2V5cykgPT4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoKGspID0+IGsgIT09IENBQ0hFKS5tYXAoKGspID0+IGNhY2hlcy5kZWxldGUoaykpKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5jbGllbnRzLmNsYWltKCkpCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBjb25zdCByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgY29uc3QgdSA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKHUub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOyAvLyBtw6F5IGNo4bunIHBow7JuZy9DRE46IMSRaSB0aOG6s25nIG3huqFuZwogIGUucmVzcG9uZFdpdGgoCiAgICBmZXRjaChyZXEpCiAgICAgIC50aGVuKChyZXMpID0+IHsKICAgICAgICBpZiAocmVzLm9rKSB7CiAgICAgICAgICBjb25zdCBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbigoYykgPT4gYy5wdXQocmVxLCBjb3B5KSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pCiAgICAgIC5jYXRjaCgoKSA9PgogICAgICAgIGNhY2hlcy5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKGhpdCkgPT4KICAgICAgICAgIGhpdCB8fCAocmVxLm1vZGUgPT09ICJuYXZpZ2F0ZSIKICAgICAgICAgICAgPyBjYWNoZXMubWF0Y2godXJsKCIuLi9pbmRleC5odG1sIikpLnRoZW4oKGgpID0+IGggfHwgY2FjaGVzLm1hdGNoKHVybCgiaW5kZXguaHRtbCIpKSkKICAgICAgICAgICAgOiB1bmRlZmluZWQpCiAgICAgICAgKQogICAgICApCiAgKTsKfSk7Cg==");
+  var first=onGithub?"sw.js":"data:application/javascript;base64,LyogTWEgU8OzaSBPbmxpbmUgc2VydmljZSB3b3JrZXIuCiAgIELhuqNuIEdpdEh1YiBQYWdlcyDEkeG6t3QgbeG7mXQgYuG6o24gc2FvIHN3LmpzIOG7nyBn4buRYyAoY+G6oW5oIGluZGV4Lmh0bWwsIHBo4bqhbSB2aQogICB0b8OgbiBi4buZIGdhbWUpIMSR4buDIENocm9tZSBBbmRyb2lkIGhp4buHbiBo4buZcCBjw6BpIGFwcDsgYuG6o24gdHJvbmcgYXNzZXRzLwogICBjaOG7iSBjw7MgcGjhuqFtIHZpIGFzc2V0cy8gbsOqbiBjaOG7pyB54bq/dSDEkeG7gyDEkcSDbmcga8O9IGtow7RuZyBs4buXaSDhu58gYuG6o24geGVtIHRyxrDhu5tjLgogICBN4buNaSDEkcaw4budbmcgZOG6q24gxJHhu4F1IHTGsMahbmcgxJHhu5FpIHRoZW8gcGjhuqFtIHZpIMSRxINuZyBrw70uCgogICBOZ3V5w6puIHThuq9jIGNo4buRbmcgYuG6o24gY8WpIChtw6F5IGNo4bqheSBi4bqjbiBjxakgbMOgIGzhu4djaCBwaGEvdm90ZSB24bubaSBj4bqjCiAgIGzDoG5nKTogdHJhbmcgZ2FtZSBsdcO0biBs4bqleSB04burIG3huqFuZyB24bubaSBjYWNoZToicmVsb2FkIiDigJQgYuG7jyBxdWEgY+G6owogICBIVFRQIGNhY2hlIGPhu6dhIHRyw6xuaCBkdXnhu4d0IGzhuqtuIGNhY2hlIGPhu6dhIHNlcnZpY2Ugd29ya2VyIOKAlCBjaOG7iSBraGkKICAgbeG6pXQgbeG6oW5nIG3hu5tpIGTDuW5nIGLhuqNuIMSRw6MgbMawdS4gVMOqbiBjYWNoZSDEkeG7lWkgdGhlbyBwaGnDqm4gYuG6o24gZ2FtZSwKICAgYuG6o24gbeG7m2kga8OtY2ggaG/huqF0IGzDoCB4w7NhIHPhuqFjaCBjYWNoZSBjxakgdsOgIGdpw6BuaCBxdXnhu4FuIMSRaeG7gXUga2hp4buDbgogICBuZ2F5OyB0cmFuZyDEkWFuZyBt4bufIHThu7EgdOG6o2kgbOG6oWkga2hpIGPDsyBzZXJ2aWNlIHdvcmtlciBt4bubaS4gKi8KY29uc3QgQ0FDSEUgPSAibWEtc29pLW9ubGluZS12MTYiOwpjb25zdCBzY29wZSA9IHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlOwpjb25zdCB1cmwgPSAocCkgPT4gbmV3IFVSTChwLCBzY29wZSkuaHJlZjsKY29uc3QgQ09SRSA9IFsKICB1cmwoImluZGV4Lmh0bWwiKSwKICB1cmwoIi4uL2luZGV4Lmh0bWwiKSwKICB1cmwoImljb24tMTkyLnBuZyIpLAogIHVybCgiYXNzZXRzL2ljb24tMTkyLnBuZyIpLAogIHVybCgiaWNvbi01MTIucG5nIiksCiAgdXJsKCJhc3NldHMvaWNvbi01MTIucG5nIiksCiAgdXJsKCJhcHBsZS10b3VjaC1pY29uLnBuZyIpLAogIHVybCgiYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiksCiAgdXJsKCJtYW5pZmVzdC53ZWJtYW5pZmVzdCIpLAogIHVybCgiYXNzZXRzL21hbmlmZXN0LndlYm1hbmlmZXN0IiksCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAoKHUpID0+CiAgICAgICAgZmV0Y2godSwgeyBjYWNoZTogInJlbG9hZCIgfSkudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzLm9rKSByZXR1cm4gYy5wdXQodSwgcmVzKTsKICAgICAgICB9KQogICAgICApKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5za2lwV2FpdGluZygpKQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKChrZXlzKSA9PiBQcm9taXNlLmFsbCgKICAgICAgICBrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIChlKSA9PiB7CiAgaWYgKGUuZGF0YSAmJiBlLmRhdGEudHlwZSA9PT0gIlNLSVBfV0FJVElORyIpIHNlbGYuc2tpcFdhaXRpbmcoKTsKfSk7CgpmdW5jdGlvbiBpc1BhZ2VSZXF1ZXN0KHJlcSwgdSkgewogIHJldHVybiByZXEubW9kZSA9PT0gIm5hdmlnYXRlIiB8fAogICAgdS5wYXRobmFtZS5lbmRzV2l0aCgiL2luZGV4Lmh0bWwiKSB8fAogICAgdS5wYXRobmFtZS5lbmRzV2l0aCgiLyIpOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBjb25zdCByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgY29uc3QgdSA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKHUub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOyAvLyBtw6F5IGNo4bunIHBow7JuZy9DRE46IMSRaSB0aOG6s25nIG3huqFuZwogIGlmIChpc1BhZ2VSZXF1ZXN0KHJlcSwgdSkpIHsKICAgIC8qIFRyYW5nIGdhbWU6IGx1w7RuIGLhuqNuIG3hu5tpIG5o4bqldCB04burIG3huqFuZywga2jDtG5nIGJhbyBnaeG7nSBwaOG7pWMgduG7pQogICAgICAgYuG6o24gY8WpIGtoaSBjw7JuIG3huqFuZy4gTeG6pXQgbeG6oW5nIG3hu5tpIHLGoWkgduG7gSBi4bqjbiDEkcOjIGzGsHUuICovCiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChyZXEudXJsLCB7IGNhY2hlOiAicmVsb2FkIiwgY3JlZGVudGlhbHM6ICJzYW1lLW9yaWdpbiIgfSkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KHJlcSwgY29weSkpOwogICAgICAgICAgfQogICAgICAgICAgcmV0dXJuIHJlczsKICAgICAgICB9KQogICAgICAgIC5jYXRjaCgoKSA9PgogICAgICAgICAgY2FjaGVzLm1hdGNoKHJlcSwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkudGhlbigoaGl0KSA9PgogICAgICAgICAgICBoaXQgfHwgY2FjaGVzLm1hdGNoKHVybCgiLi4vaW5kZXguaHRtbCIpKQogICAgICAgICAgICAgIC50aGVuKChoKSA9PiBoIHx8IGNhY2hlcy5tYXRjaCh1cmwoImluZGV4Lmh0bWwiKSkpCiAgICAgICAgICApCiAgICAgICAgKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgZS5yZXNwb25kV2l0aCgKICAgIGZldGNoKHJlcSkKICAgICAgLnRoZW4oKHJlcykgPT4gewogICAgICAgIGlmIChyZXMub2spIHsKICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChyZXEsIGNvcHkpKTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkKICAgICAgLmNhdGNoKCgpID0+IGNhY2hlcy5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pKQogICk7Cn0pOwo=";
+  var opts={updateViaCache:"none"};
+  navigator.serviceWorker.register(first,opts).then(function(reg){
+    if(reg&&reg.update)reg.update().catch(function(){});
+    document.addEventListener("visibilitychange",function(){
+      if(document.visibilityState==="visible"&&reg&&reg.update)
+        reg.update().catch(function(){});
+    });
+  }).catch(function(){
+    if(first!=="data:application/javascript;base64,LyogTWEgU8OzaSBPbmxpbmUgc2VydmljZSB3b3JrZXIuCiAgIELhuqNuIEdpdEh1YiBQYWdlcyDEkeG6t3QgbeG7mXQgYuG6o24gc2FvIHN3LmpzIOG7nyBn4buRYyAoY+G6oW5oIGluZGV4Lmh0bWwsIHBo4bqhbSB2aQogICB0b8OgbiBi4buZIGdhbWUpIMSR4buDIENocm9tZSBBbmRyb2lkIGhp4buHbiBo4buZcCBjw6BpIGFwcDsgYuG6o24gdHJvbmcgYXNzZXRzLwogICBjaOG7iSBjw7MgcGjhuqFtIHZpIGFzc2V0cy8gbsOqbiBjaOG7pyB54bq/dSDEkeG7gyDEkcSDbmcga8O9IGtow7RuZyBs4buXaSDhu58gYuG6o24geGVtIHRyxrDhu5tjLgogICBN4buNaSDEkcaw4budbmcgZOG6q24gxJHhu4F1IHTGsMahbmcgxJHhu5FpIHRoZW8gcGjhuqFtIHZpIMSRxINuZyBrw70uCgogICBOZ3V5w6puIHThuq9jIGNo4buRbmcgYuG6o24gY8WpIChtw6F5IGNo4bqheSBi4bqjbiBjxakgbMOgIGzhu4djaCBwaGEvdm90ZSB24bubaSBj4bqjCiAgIGzDoG5nKTogdHJhbmcgZ2FtZSBsdcO0biBs4bqleSB04burIG3huqFuZyB24bubaSBjYWNoZToicmVsb2FkIiDigJQgYuG7jyBxdWEgY+G6owogICBIVFRQIGNhY2hlIGPhu6dhIHRyw6xuaCBkdXnhu4d0IGzhuqtuIGNhY2hlIGPhu6dhIHNlcnZpY2Ugd29ya2VyIOKAlCBjaOG7iSBraGkKICAgbeG6pXQgbeG6oW5nIG3hu5tpIGTDuW5nIGLhuqNuIMSRw6MgbMawdS4gVMOqbiBjYWNoZSDEkeG7lWkgdGhlbyBwaGnDqm4gYuG6o24gZ2FtZSwKICAgYuG6o24gbeG7m2kga8OtY2ggaG/huqF0IGzDoCB4w7NhIHPhuqFjaCBjYWNoZSBjxakgdsOgIGdpw6BuaCBxdXnhu4FuIMSRaeG7gXUga2hp4buDbgogICBuZ2F5OyB0cmFuZyDEkWFuZyBt4bufIHThu7EgdOG6o2kgbOG6oWkga2hpIGPDsyBzZXJ2aWNlIHdvcmtlciBt4bubaS4gKi8KY29uc3QgQ0FDSEUgPSAibWEtc29pLW9ubGluZS12MTYiOwpjb25zdCBzY29wZSA9IHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlOwpjb25zdCB1cmwgPSAocCkgPT4gbmV3IFVSTChwLCBzY29wZSkuaHJlZjsKY29uc3QgQ09SRSA9IFsKICB1cmwoImluZGV4Lmh0bWwiKSwKICB1cmwoIi4uL2luZGV4Lmh0bWwiKSwKICB1cmwoImljb24tMTkyLnBuZyIpLAogIHVybCgiYXNzZXRzL2ljb24tMTkyLnBuZyIpLAogIHVybCgiaWNvbi01MTIucG5nIiksCiAgdXJsKCJhc3NldHMvaWNvbi01MTIucG5nIiksCiAgdXJsKCJhcHBsZS10b3VjaC1pY29uLnBuZyIpLAogIHVybCgiYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiksCiAgdXJsKCJtYW5pZmVzdC53ZWJtYW5pZmVzdCIpLAogIHVybCgiYXNzZXRzL21hbmlmZXN0LndlYm1hbmlmZXN0IiksCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAoKHUpID0+CiAgICAgICAgZmV0Y2godSwgeyBjYWNoZTogInJlbG9hZCIgfSkudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzLm9rKSByZXR1cm4gYy5wdXQodSwgcmVzKTsKICAgICAgICB9KQogICAgICApKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5za2lwV2FpdGluZygpKQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKChrZXlzKSA9PiBQcm9taXNlLmFsbCgKICAgICAgICBrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIChlKSA9PiB7CiAgaWYgKGUuZGF0YSAmJiBlLmRhdGEudHlwZSA9PT0gIlNLSVBfV0FJVElORyIpIHNlbGYuc2tpcFdhaXRpbmcoKTsKfSk7CgpmdW5jdGlvbiBpc1BhZ2VSZXF1ZXN0KHJlcSwgdSkgewogIHJldHVybiByZXEubW9kZSA9PT0gIm5hdmlnYXRlIiB8fAogICAgdS5wYXRobmFtZS5lbmRzV2l0aCgiL2luZGV4Lmh0bWwiKSB8fAogICAgdS5wYXRobmFtZS5lbmRzV2l0aCgiLyIpOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBjb25zdCByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgY29uc3QgdSA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKHUub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOyAvLyBtw6F5IGNo4bunIHBow7JuZy9DRE46IMSRaSB0aOG6s25nIG3huqFuZwogIGlmIChpc1BhZ2VSZXF1ZXN0KHJlcSwgdSkpIHsKICAgIC8qIFRyYW5nIGdhbWU6IGx1w7RuIGLhuqNuIG3hu5tpIG5o4bqldCB04burIG3huqFuZywga2jDtG5nIGJhbyBnaeG7nSBwaOG7pWMgduG7pQogICAgICAgYuG6o24gY8WpIGtoaSBjw7JuIG3huqFuZy4gTeG6pXQgbeG6oW5nIG3hu5tpIHLGoWkgduG7gSBi4bqjbiDEkcOjIGzGsHUuICovCiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChyZXEudXJsLCB7IGNhY2hlOiAicmVsb2FkIiwgY3JlZGVudGlhbHM6ICJzYW1lLW9yaWdpbiIgfSkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KHJlcSwgY29weSkpOwogICAgICAgICAgfQogICAgICAgICAgcmV0dXJuIHJlczsKICAgICAgICB9KQogICAgICAgIC5jYXRjaCgoKSA9PgogICAgICAgICAgY2FjaGVzLm1hdGNoKHJlcSwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkudGhlbigoaGl0KSA9PgogICAgICAgICAgICBoaXQgfHwgY2FjaGVzLm1hdGNoKHVybCgiLi4vaW5kZXguaHRtbCIpKQogICAgICAgICAgICAgIC50aGVuKChoKSA9PiBoIHx8IGNhY2hlcy5tYXRjaCh1cmwoImluZGV4Lmh0bWwiKSkpCiAgICAgICAgICApCiAgICAgICAgKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgZS5yZXNwb25kV2l0aCgKICAgIGZldGNoKHJlcSkKICAgICAgLnRoZW4oKHJlcykgPT4gewogICAgICAgIGlmIChyZXMub2spIHsKICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChyZXEsIGNvcHkpKTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkKICAgICAgLmNhdGNoKCgpID0+IGNhY2hlcy5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pKQogICk7Cn0pOwo=")
+      return navigator.serviceWorker.register("data:application/javascript;base64,LyogTWEgU8OzaSBPbmxpbmUgc2VydmljZSB3b3JrZXIuCiAgIELhuqNuIEdpdEh1YiBQYWdlcyDEkeG6t3QgbeG7mXQgYuG6o24gc2FvIHN3LmpzIOG7nyBn4buRYyAoY+G6oW5oIGluZGV4Lmh0bWwsIHBo4bqhbSB2aQogICB0b8OgbiBi4buZIGdhbWUpIMSR4buDIENocm9tZSBBbmRyb2lkIGhp4buHbiBo4buZcCBjw6BpIGFwcDsgYuG6o24gdHJvbmcgYXNzZXRzLwogICBjaOG7iSBjw7MgcGjhuqFtIHZpIGFzc2V0cy8gbsOqbiBjaOG7pyB54bq/dSDEkeG7gyDEkcSDbmcga8O9IGtow7RuZyBs4buXaSDhu58gYuG6o24geGVtIHRyxrDhu5tjLgogICBN4buNaSDEkcaw4budbmcgZOG6q24gxJHhu4F1IHTGsMahbmcgxJHhu5FpIHRoZW8gcGjhuqFtIHZpIMSRxINuZyBrw70uCgogICBOZ3V5w6puIHThuq9jIGNo4buRbmcgYuG6o24gY8WpIChtw6F5IGNo4bqheSBi4bqjbiBjxakgbMOgIGzhu4djaCBwaGEvdm90ZSB24bubaSBj4bqjCiAgIGzDoG5nKTogdHJhbmcgZ2FtZSBsdcO0biBs4bqleSB04burIG3huqFuZyB24bubaSBjYWNoZToicmVsb2FkIiDigJQgYuG7jyBxdWEgY+G6owogICBIVFRQIGNhY2hlIGPhu6dhIHRyw6xuaCBkdXnhu4d0IGzhuqtuIGNhY2hlIGPhu6dhIHNlcnZpY2Ugd29ya2VyIOKAlCBjaOG7iSBraGkKICAgbeG6pXQgbeG6oW5nIG3hu5tpIGTDuW5nIGLhuqNuIMSRw6MgbMawdS4gVMOqbiBjYWNoZSDEkeG7lWkgdGhlbyBwaGnDqm4gYuG6o24gZ2FtZSwKICAgYuG6o24gbeG7m2kga8OtY2ggaG/huqF0IGzDoCB4w7NhIHPhuqFjaCBjYWNoZSBjxakgdsOgIGdpw6BuaCBxdXnhu4FuIMSRaeG7gXUga2hp4buDbgogICBuZ2F5OyB0cmFuZyDEkWFuZyBt4bufIHThu7EgdOG6o2kgbOG6oWkga2hpIGPDsyBzZXJ2aWNlIHdvcmtlciBt4bubaS4gKi8KY29uc3QgQ0FDSEUgPSAibWEtc29pLW9ubGluZS12MTYiOwpjb25zdCBzY29wZSA9IHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlOwpjb25zdCB1cmwgPSAocCkgPT4gbmV3IFVSTChwLCBzY29wZSkuaHJlZjsKY29uc3QgQ09SRSA9IFsKICB1cmwoImluZGV4Lmh0bWwiKSwKICB1cmwoIi4uL2luZGV4Lmh0bWwiKSwKICB1cmwoImljb24tMTkyLnBuZyIpLAogIHVybCgiYXNzZXRzL2ljb24tMTkyLnBuZyIpLAogIHVybCgiaWNvbi01MTIucG5nIiksCiAgdXJsKCJhc3NldHMvaWNvbi01MTIucG5nIiksCiAgdXJsKCJhcHBsZS10b3VjaC1pY29uLnBuZyIpLAogIHVybCgiYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiksCiAgdXJsKCJtYW5pZmVzdC53ZWJtYW5pZmVzdCIpLAogIHVybCgiYXNzZXRzL21hbmlmZXN0LndlYm1hbmlmZXN0IiksCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCAoZSkgPT4gewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpCiAgICAgIC50aGVuKChjKSA9PiBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAoKHUpID0+CiAgICAgICAgZmV0Y2godSwgeyBjYWNoZTogInJlbG9hZCIgfSkudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzLm9rKSByZXR1cm4gYy5wdXQodSwgcmVzKTsKICAgICAgICB9KQogICAgICApKSkKICAgICAgLnRoZW4oKCkgPT4gc2VsZi5za2lwV2FpdGluZygpKQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIChlKSA9PiB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKChrZXlzKSA9PiBQcm9taXNlLmFsbCgKICAgICAgICBrZXlzLmZpbHRlcigoaykgPT4gayAhPT0gQ0FDSEUpLm1hcCgoaykgPT4gY2FjaGVzLmRlbGV0ZShrKSkpKQogICAgICAudGhlbigoKSA9PiBzZWxmLmNsaWVudHMuY2xhaW0oKSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIChlKSA9PiB7CiAgaWYgKGUuZGF0YSAmJiBlLmRhdGEudHlwZSA9PT0gIlNLSVBfV0FJVElORyIpIHNlbGYuc2tpcFdhaXRpbmcoKTsKfSk7CgpmdW5jdGlvbiBpc1BhZ2VSZXF1ZXN0KHJlcSwgdSkgewogIHJldHVybiByZXEubW9kZSA9PT0gIm5hdmlnYXRlIiB8fAogICAgdS5wYXRobmFtZS5lbmRzV2l0aCgiL2luZGV4Lmh0bWwiKSB8fAogICAgdS5wYXRobmFtZS5lbmRzV2l0aCgiLyIpOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgKGUpID0+IHsKICBjb25zdCByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgY29uc3QgdSA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKHUub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOyAvLyBtw6F5IGNo4bunIHBow7JuZy9DRE46IMSRaSB0aOG6s25nIG3huqFuZwogIGlmIChpc1BhZ2VSZXF1ZXN0KHJlcSwgdSkpIHsKICAgIC8qIFRyYW5nIGdhbWU6IGx1w7RuIGLhuqNuIG3hu5tpIG5o4bqldCB04burIG3huqFuZywga2jDtG5nIGJhbyBnaeG7nSBwaOG7pWMgduG7pQogICAgICAgYuG6o24gY8WpIGtoaSBjw7JuIG3huqFuZy4gTeG6pXQgbeG6oW5nIG3hu5tpIHLGoWkgduG7gSBi4bqjbiDEkcOjIGzGsHUuICovCiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChyZXEudXJsLCB7IGNhY2hlOiAicmVsb2FkIiwgY3JlZGVudGlhbHM6ICJzYW1lLW9yaWdpbiIgfSkKICAgICAgICAudGhlbigocmVzKSA9PiB7CiAgICAgICAgICBpZiAocmVzLm9rKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oKGMpID0+IGMucHV0KHJlcSwgY29weSkpOwogICAgICAgICAgfQogICAgICAgICAgcmV0dXJuIHJlczsKICAgICAgICB9KQogICAgICAgIC5jYXRjaCgoKSA9PgogICAgICAgICAgY2FjaGVzLm1hdGNoKHJlcSwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkudGhlbigoaGl0KSA9PgogICAgICAgICAgICBoaXQgfHwgY2FjaGVzLm1hdGNoKHVybCgiLi4vaW5kZXguaHRtbCIpKQogICAgICAgICAgICAgIC50aGVuKChoKSA9PiBoIHx8IGNhY2hlcy5tYXRjaCh1cmwoImluZGV4Lmh0bWwiKSkpCiAgICAgICAgICApCiAgICAgICAgKQogICAgKTsKICAgIHJldHVybjsKICB9CiAgZS5yZXNwb25kV2l0aCgKICAgIGZldGNoKHJlcSkKICAgICAgLnRoZW4oKHJlcykgPT4gewogICAgICAgIGlmIChyZXMub2spIHsKICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChyZXEsIGNvcHkpKTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkKICAgICAgLmNhdGNoKCgpID0+IGNhY2hlcy5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pKQogICk7Cn0pOwo=",opts);
   }).catch(function(){});
 })();
 
@@ -4998,29 +5171,15 @@ document.addEventListener("click",function(e){
       }
       render();break;
     }
-    case "micToggle":
-      if(!UI.voiceOn){UI.voiceOn=true;
-        if(C.view&&C.view.chat)C.view.chat.forEach(function(m){UI.spokenIds[m.id]=1;});}
-      micToggle();break;
-    case "toggleTextInput":UI.showTextInput=!UI.showTextInput;render();
-      if(UI.showTextInput){var ci2=$("chatInput");if(ci2)ci2.focus();}
-      break;
     case "chatSend":{
       var input=$("chatInput");
       var text=(input?input.value:UI.chatText||"").trim();
-      if(!text){toast("Nói bằng mic hoặc gõ một câu trước đã.");break;}
+      if(!text){toast("Gõ một câu trước đã.");break;}
       UI.chatText="";if(input)input.value="";
       sendChatText(text,"say");
       break;
     }
     case "gesture":sendChatText(arg,"gesture");break;
-    case "playNote":{
-      var note=UI.voiceNotes[arg];
-      if(note){
-        try{new Audio("data:"+(note.mime||"audio/webm")+";base64,"+note.audio).play().catch(function(){});}catch(e){}
-      }
-      break;
-    }
     case "startVote":hostStartVote();break;
     case "closeVote":closeVote();break;
     case "dayVote":sendAct({a:"dayVote",target:arg});break;
@@ -5226,11 +5385,13 @@ window.__masoi={
   },
   actAs:function(pid,msg){msg.t="act";var b=G._pushCount||0;handleAction(pid,msg);maybeEndNight();if((G._pushCount||0)===b)pushViews();},
   state:function(){return G;},
-  viewFor:function(pid){return buildView(pid);},
+  build:BUILD,
+  viewFor:function(pid){return buildView(pid,true);},
   sync:{state:function(){return{key:PHASE_SYNC.key,seq:PHASE_SYNC.seq,
           pending:Object.keys(PHASE_SYNC.pending),
-          acked:Object.keys(PHASE_SYNC.acked),tries:PHASE_SYNC.tries};},
-        phaseKey:currentPhaseKey,resend:resendPhaseSyncNow},
+          ackedSeq:Object.assign({},PHASE_SYNC.ackedSeq),
+          tries:PHASE_SYNC.tries,delays:PHASE_SYNC_DELAYS.slice()};},
+        phaseKey:currentPhaseKey,resend:resendPhaseSyncNow,beat:broadcastBeat},
   bots:{queue:function(){return BOT_QUEUE.map(function(e){
           return{botId:e.botId,pri:e.pri,topic:e.topic,text:e.text};});},
         counts:function(){return Object.assign({},BOT_DAY_COUNT);},
@@ -5255,16 +5416,34 @@ window.addEventListener("online",function(){
 });
 document.addEventListener("visibilitychange",function(){
   if(document.visibilityState==="hidden"){
-    saveHostState();
+    saveHostState(true);
     return;
   }
+  checkForNewBuild();
   if(C.mode==="guest"&&Date.now()-C.lastPongAt>15000)guestReconnect();
   else if(C.mode==="guest")askHostSync(true);
   else if(C.mode==="host"&&G&&G.players.length>1&&Date.now()-C.lastGuestMsgAt>45000)hostRebuildTransport();
   else if(C.mode==="host")resendPhaseSyncNow();
 });
-window.addEventListener("pagehide",function(){saveHostState();});
+window.addEventListener("pagehide",function(){saveHostState(true);});
 render();
+/* Vừa tự tải lại để cập nhật bản mới: tự vào lại đúng phòng/ghế cũ
+   thay vì bắt người chơi bấm nút vào lại giữa ván. */
+(function autoRejoinAfterUpdate(){
+  var flag=null;
+  try{flag=JSON.parse(localStorage.getItem("masoi-auto-rejoin")||"null");}catch(e){}
+  if(!flag||Date.now()-(flag.ts||0)>3*60*1000)return;
+  try{localStorage.removeItem("masoi-auto-rejoin");}catch(e){}
+  var lr=loadLastRoom();
+  if(!lr||lr.code!==flag.code)return;
+  C.error="";UI.voiceOn=true;
+  if(flag.isHost){
+    var hs=loadHostState(lr.code);
+    if(hs)restoreHostRoom(hs);
+  }else joinRoom(lr.name,lr.code);
+})();
+setTimeout(checkForNewBuild,1500);
+setInterval(checkForNewBuild,90000);
 </script>
 </body>
 </html>
