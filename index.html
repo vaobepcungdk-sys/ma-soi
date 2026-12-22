@@ -276,6 +276,7 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 .callorder .co-num{width:24px;height:24px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(180deg,var(--amber2),var(--amber));color:#2a1c02;font-size:13px;font-weight:800}
 .callorder .co-name{font-size:16px;font-weight:800;line-height:1.3}
+.callorder .badge{margin-left:auto}
 .opts{display:flex;flex-direction:column;gap:9px;margin:14px 0}
 .opt{
   display:flex;align-items:center;gap:11px;width:100%;text-align:left;
@@ -346,7 +347,41 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 .youpill.draw{background:rgba(167,173,214,.16);color:var(--muted);border:1.5px solid var(--line)}
 .spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(167,173,214,.25);border-top-color:var(--amber);margin:26px auto;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.spin{animation:none}.btn:active{transform:none}.playcard.flip{animation:none}}
+.badge.bot{background:rgba(110,195,232,.2);color:#a8dcf5}
+.chatcard{padding:14px}
+.chathead{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.chathead .ct{font-weight:800;font-size:16px;flex:1;min-width:0}
+.voicebtn{flex:none;width:auto;min-height:44px;padding:8px 14px;font-size:13.5px;border-radius:999px}
+.voicebtn.on{background:linear-gradient(180deg,var(--amber2),var(--amber));color:#2a1c02;border-color:transparent}
+.chatlog{display:flex;flex-direction:column;gap:9px;max-height:340px;overflow-y:auto;padding:4px 2px 6px;scrollbar-width:thin}
+.msg{display:flex;gap:9px;align-items:flex-start}
+.msg .mava{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:var(--panel2);color:var(--amber2);border:1px solid var(--line)}
+.msg.bot .mava{background:rgba(110,195,232,.22);color:#a8dcf5}
+.msg.mine{flex-direction:row-reverse}
+.msg.mine .mava{background:linear-gradient(180deg,var(--amber2),var(--amber));color:#2a1c02}
+.msg .bubble{max-width:82%;background:rgba(10,15,36,.62);border:1px solid var(--line);border-radius:15px;padding:8px 12px;line-height:1.5;font-size:15px}
+.msg.mine .bubble{background:rgba(242,184,75,.16);border-color:rgba(242,184,75,.5)}
+.msg .mname{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:2px}
+.msg.bot .mname{color:#a8dcf5}
+.msg.system{justify-content:center}
+.msg.system .bubble{max-width:94%;text-align:center;background:rgba(242,184,75,.1);border-color:rgba(242,184,75,.45);font-weight:700;font-size:14px}
+.msg.gesture .bubble{font-style:italic;color:var(--muted)}
+.playnote{margin-top:6px}
+.chatrow{display:flex;gap:8px;margin-top:11px;align-items:stretch}
+.chatrow input[type=text]{flex:1;min-width:0;min-height:52px;font-size:16px}
+.micbtn{flex:none;width:58px;border-radius:14px;border:1px solid rgba(242,184,75,.6);background:rgba(242,184,75,.16);color:var(--amber2);display:flex;align-items:center;justify-content:center}
+.micbtn.rec{background:rgba(229,83,75,.3);border-color:var(--red);color:#ffb3ae;animation:micpulse 1.1s ease-in-out infinite}
+@keyframes micpulse{50%{transform:scale(1.07)}}
+.sendbtn{flex:none;width:auto;min-height:52px;padding:10px 16px}
+.gesturerow{display:flex;gap:10px;margin-top:11px}
+.gesturerow .btn{flex:1}
+.tallyrow{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;background:rgba(10,15,36,.5);border:1px solid var(--line);margin:8px 0;font-weight:700}
+.tallyrow.top{border-color:rgba(229,83,75,.65);background:rgba(229,83,75,.13)}
+.tallyrow .cnt{margin-left:auto;font-size:19px;font-weight:800;color:var(--amber2)}
+.tallyrow .voters{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.botrow{display:flex;gap:10px;margin:12px 0 4px}
+.botrow .btn{flex:1;min-height:56px;font-size:15px;padding:11px 8px}
+@media(prefers-reduced-motion:reduce){.micbtn.rec{animation:none}}{.spin{animation:none}.btn:active{transform:none}.playcard.flip{animation:none}}
 </style>
 </head>
 <body>
@@ -354,11 +389,11 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 <div id="overlay"></div>
 <script>
 "use strict";
-/* ================= Ma Sói — mỗi người một máy, chủ phòng gọi miệng ================= */
+/* ================= Ma Sói online — bạn bè vào phòng, thêm máy cho đủ bàn, thảo luận bằng giọng nói và vote ngay trong app ================= */
 var SUPABASE_URL="https://lhclujbunbapajghsvgh.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoY2x1amJ1bmJhcGFqZ2hzdmdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNDA4MDUsImV4cCI6MjExMDkxNjgwNX0.qsn471uVQqevJuVemGbBakQK-iI48it7YHbhl_RPeUw";
 var MQTT_BROKERS=["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081"];
-var BUILD="masoi-12";
+var BUILD="masoi-13-online";
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
@@ -370,8 +405,8 @@ function $(id){return document.getElementById(id);}
 var ROLES={
   wolf:     {name:"Sói",faction:"wolf",color:"#e5534b",max:6,desc:"Thức cùng đàn sói mỗi đêm, bỏ phiếu cắn một người. Đa số thắng, hòa thì app chọn ngẫu nhiên trong số hòa."},
   cub:      {name:"Sói con",faction:"wolf",color:"#f08a5d",max:1,desc:"Phe sói nhưng không dậy cùng đàn sói ban đêm: không bỏ phiếu cắn, không biết đàn sói là ai, đàn sói cũng không biết ai là Sói con nên có thể cắn nhầm Sói con. Nếu Sói con chết, đêm tiếp theo đàn sói được cắn hai người khác nhau — app tự biết và chỉ báo riêng cho đàn sói trong đêm đó."},
-  silencer: {name:"Sói câm lặng",faction:"wolf",color:"#b388eb",max:1,desc:"Như Sói, thêm chọn một người bị câm lặng ngày hôm sau ngay trên cùng màn hình đàn sói (chỉ gật/lắc, vẫn vote ngoài đời được). Chỉ người bị câm lặng mới biết: sáng hôm sau máy của riêng người đó hiện thông báo, những người khác không được biết ai bị câm lặng. Được tự câm lặng chính mình. Không trùng người hai đêm liên tiếp."},
-  villager: {name:"Dân làng",faction:"village",color:"#8fd0a8",max:12,desc:"Không có chức năng ban đêm. Ban ngày thảo luận và vote ngoài đời để tìm sói."},
+  silencer: {name:"Sói câm lặng",faction:"wolf",color:"#b388eb",max:1,desc:"Như Sói, thêm chọn một người bị câm lặng ngày hôm sau ngay trên cùng màn hình đàn sói (chỉ gật/lắc, vẫn vote trong app được). Chỉ người bị câm lặng mới biết: sáng hôm sau máy của riêng người đó hiện thông báo, những người khác không được biết ai bị câm lặng. Được tự câm lặng chính mình. Không trùng người hai đêm liên tiếp."},
+  villager: {name:"Dân làng",faction:"village",color:"#8fd0a8",max:12,desc:"Không có chức năng ban đêm. Ban ngày thảo luận bằng giọng nói và vote ngay trong app để tìm sói."},
   seer:     {name:"Tiên tri",faction:"village",color:"#6ec3e8",max:1,desc:"Mỗi đêm soi một người, biết người đó là Sói hay không phải Sói."},
   guard:    {name:"Bảo vệ",faction:"village",color:"#4cc38a",max:1,desc:"Mỗi đêm bảo vệ một người khỏi bị sói cắn, được tự bảo vệ chính mình. Không bảo vệ cùng một người hai đêm liên tiếp. Bảo vệ chỉ đỡ được sói cắn — bị phù thủy đầu độc vẫn chết."},
   witch:    {name:"Phù thủy",faction:"village",color:"#c792ea",max:1,desc:"Có một thuốc cứu và một thuốc độc, mỗi loại dùng một lần, được dùng cả hai bình trong cùng một đêm (chọn cứu và/hoặc đầu độc rồi mới bấm Xong; bấm Xong là chốt cả đêm). Được tự cứu mình nếu bị sói cắn và được tự đầu độc mình. Bình độc giết được cả người đang được Bảo vệ bảo vệ. Chỉ khi bình cứu còn chưa dùng mới được biết nạn nhân của sói; đã dùng bình cứu rồi thì không còn được biết sói cắn ai nữa, kể cả các đêm sau."},
@@ -427,7 +462,10 @@ var ICONS={
   phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
   x:'<path d="M5 5l14 14M19 5L5 19"/>',
   chevL:'<path d="M14.5 5L8 12l6.5 7"/>',
-  chevR:'<path d="M9.5 5L16 12l-6.5 7"/>'
+  chevR:'<path d="M9.5 5L16 12l-6.5 7"/>',
+  mic:'<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  volume:'<path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/>',
+  bot:'<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 8V4.5M8.5 4.5h7"/><circle cx="9.5" cy="13" r=".7" fill="currentColor"/><circle cx="14.5" cy="13" r=".7" fill="currentColor"/><path d="M9.5 16.5h5"/>'
 };
 function icon(name,color,size){
   return '<svg viewBox="0 0 24 24" fill="none" stroke="'+(color||"currentColor")+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(size?' width="'+size+'" height="'+size+'"':"")+'>'+(ICONS[name]||ICONS.moon)+'</svg>';
@@ -776,7 +814,7 @@ var C={mode:null,code:null,name:null,myId:null,transport:null,view:null,
        lastPongAt:0,connLost:false,reconnecting:false,reconnectTimer:null,
        browserOffline:false,lastGuestMsgAt:0,hostRebuilding:false,lastHostRebuildAt:0,
        status:"",error:""};
-var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,phaseKey:"",holdRole:false,holdFaction:false,flipAnim:false,infoOpen:false,galleryOpen:false,galleryIdx:0,installOpen:false,lynchSel:null,lynchConfirm:false,seatSel:null,actPending:false};
+var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,phaseKey:"",holdRole:false,holdFaction:false,flipAnim:false,infoOpen:false,galleryOpen:false,galleryIdx:0,installOpen:false,seatSel:null,actPending:false,voiceOn:false,showTextInput:false,lastSpokenId:null,spokenIds:{},voiceNotes:{},micOn:false,chatText:""};
 
 /* ================= CHỦ PHÒNG: trạng thái thật của ván ================= */
 var G=null;
@@ -784,8 +822,10 @@ function newGame(hostName){
   var target=8;
   G={phase:"lobby",code:C.code,target:target,deck:preset(target),
      discussMin:3,
-     players:[{id:uid(),name:hostName,isHost:true,online:true,cid:"host",key:null,seat:1,
+     players:[{id:uid(),name:hostName,isHost:true,isBot:false,online:true,cid:"host",key:null,seat:1,
                role:null,alive:true,ready:false,loverId:null,turned:false,elderLives:2}],
+     chat:[],voteHistory:[],claims:{},seerReveal:{},botMem:{},dayVotes:{},voteChanges:{},
+     dayStartedAt:0,nightStartedAt:0,voteEndsAt:0,
      night:0,taskDone:{},nd:null,
      lastGuard:null,lastSilence:null,doubleBiteNext:false,
      pendingDawn:null,dawnInfo:null,daySub:null,timerEndsAt:0,timerLeft:0,timerRunning:false,
@@ -817,10 +857,10 @@ function hostPlayer(){return G.players.find(function(p){return p.isHost;})||G.pl
    (số người chủ phòng setup; nếu vào phòng đông hơn setup thì bàn nở
    thêm ghế cho đủ người đã vào). Ghế đánh số 1..N quanh vòng. Vào
    phòng được xếp ghế trống đầu tiên, rồi mỗi người tự bấm ghế trống
-   đúng vị trí mình đang ngồi ngoài đời để đổi sang; chủ phòng xếp lại
+   để chọn chỗ ngồi quanh bàn online; chủ phòng xếp lại
    được cho bất kỳ ai (ghế đích có người thì hai người đổi chỗ). Mỗi
    máy tự xoay sơ đồ để ghế của chính mình luôn ở dưới cùng, người bên
-   trái/phải ngoài đời ở đúng bên trái/phải, người đối diện ở phía
+   trái/phải ở đúng bên trái/phải, người đối diện ở phía
    trên. Từ lúc chia bài ghế cố định cả ván, rớt mạng vào lại đúng tên
    về đúng ghế, chơi ván mới trong cùng phòng giữ nguyên ghế. */
 function seatCount(){return Math.max(G.target,G.players.length);}
@@ -936,12 +976,13 @@ function pushViews(){
   C.view=buildView(C.myId);
   render();
   G.players.forEach(function(p){
-    if(p.isHost||!p.cid||p.cid==="host")return;
+    if(p.isHost||!p.cid||p.cid==="host"||isBot(p))return;
     var view=buildView(p.id);
     encObj(p.key,{t:"view",view:view}).then(function(env){
       if(C.transport)C.transport.send({kind:"enc",cid:p.cid,env:env});
     });
   });
+  scheduleBots();
 }
 function sendToGuest(p,obj){
   if(!p.cid||p.cid==="host")return;
@@ -1020,9 +1061,14 @@ function handleJoin(msg){
       C.transport.send({kind:"reject",cid:msg.cid,reason:"Phòng đã đủ 18 người."});
       return;
     }
-    player={id:uid(),name:name,isHost:false,online:true,cid:msg.cid,key:null,seat:null,
+    player={id:uid(),name:name,isHost:false,isBot:false,online:true,cid:msg.cid,key:null,seat:null,
             role:null,alive:true,ready:false,loverId:null,turned:false,elderLives:2};
-    G.players.push(player);normalizeSeats();
+    G.players.push(player);
+    if(G.players.length>G.target){
+      var botOut=G.players.filter(isBot).pop();
+      if(botOut)G.players=G.players.filter(function(x){return x.id!==botOut.id;});
+    }
+    normalizeSeats();
   }
   if(msg.idPub&&!player.idPub)player.idPub=msg.idPub;
   completeJoin(player,msg.cid,msg.pub);
@@ -1093,7 +1139,7 @@ function hostMoveSeat(id,dir){
 function hostKick(id){
   if(G.phase!=="lobby")return;
   var p=P(id);if(!p||p.isHost)return;
-  sendToGuest(p,{t:"closed",reason:"Chủ phòng đã mời bạn ra khỏi phòng."});
+  if(!isBot(p))sendToGuest(p,{t:"closed",reason:"Chủ phòng đã mời bạn ra khỏi phòng."});
   G.players=G.players.filter(function(x){return x.id!==id;});
   normalizeSeats();
   pushViews();
@@ -1112,12 +1158,16 @@ function startGame(){
   });
   G.night=0;G.winner=null;G.log=[];G.seerLog={};G.potions={save:true,poison:true};
   G.lastGuard=null;G.lastSilence=null;G.doubleBiteNext=false;G.silencedToday=null;G.notices={};G.pendingLoverDeath=null;G.cupidReturned=false;G.gameoverInfo=null;
+  G.voteHistory=[];G.claims={};G.seerReveal={};G.botMem={};G.dayVotes={};G.voteChanges={};G._botVoteTarget=null;
+  BOT_FLAGS={};BOT_REACTED={};BOT_DAY_COUNT={};BOT_SPEAK_AT=0;
   G.phase="reveal";
+  systemChat("Đã chia bài cho "+G.players.length+" người chơi. Mỗi người giữ lá bài của mình để xem vai, xem xong bấm sẵn sàng.");
   pushViews();
 }
 function playAgain(){
   G.players.forEach(function(p){p.role=null;p.alive=true;p.ready=false;p.loverId=null;p.turned=false;p.elderLives=2;});
   G.phase="lobby";G.night=0;G.winner=null;G.log=[];G.dawnInfo=null;G.voteInfo=null;G.silencedToday=null;G.notices={};G.cupidReturned=false;G.gameoverInfo=null;G.pendingLoverDeath=null;
+  G.voteHistory=[];G.claims={};G.seerReveal={};G.botMem={};G.dayVotes={};G.voteChanges={};
   if(G.target!==G.players.length){/* giữ nguyên setup, chủ phòng tự chỉnh */}
   normalizeSeats();
   pushViews();
@@ -1126,9 +1176,10 @@ function playAgain(){
 /* ---------- Đêm song song, không pha nối tiếp, không đồng hồ ----------
    Không cần thời gian: mọi chức năng mở song song cùng lúc suốt đêm.
    Màn hình mọi người đều sáng, mỗi máy hiện chức năng của vai mình
-   (nếu có) để thao tác bất cứ lúc nào; chủ phòng gọi miệng chỉ là
-   hình thức và không bấm chuyển pha gì hết, cũng ngủ như mọi người
-   chơi, chỉ thao tác vai của chính mình nếu có chức năng.
+   (nếu có) để thao tác bất cứ lúc nào; chủ phòng không bấm chuyển
+   pha gì hết, cũng chơi như mọi người, chỉ thao tác vai của chính
+   mình nếu có chức năng. Đàn sói trao đổi riêng trong khung trò
+   chuyện của đàn, người khác không thấy.
    Phụ thuộc cập nhật trực tiếp: máy Phù thủy lúc đầu hiện
    "Sói chưa cắn ai cả", sói cắn xong thì hiện sói đã cắn ai để phù
    thủy quyết cứu/độc — chỉ khi bình cứu còn chưa dùng; đã dùng
@@ -1143,6 +1194,7 @@ function playAgain(){
 function startNight(){
   G.night++;
   G.phase="night";
+  G.nightStartedAt=Date.now();
   G.silencedToday=null;G.notices={};G.dawnInfo=null;G.voteInfo=null;
   var dbl=G.doubleBiteNext;G.doubleBiteNext=false;
   G.nd={cupidPair:null,guardTarget:null,guardDone:false,
@@ -1355,49 +1407,939 @@ function proceedAfterDeaths(after){
   if(w){G.winner=w;G.phase="gameover";if(!G.gameoverInfo)G.gameoverInfo={kind:after==="day"?"dawn":"vote",night:G.night,deaths:G.dawnInfo?G.dawnInfo.deaths:[],voteInfo:G.voteInfo};pushViews();return;}
   if(after==="day"){
     G.phase="day";G.daySub="discuss";
-    G.timerLeft=G.discussMin*60;G.timerRunning=false;G.timerEndsAt=0;
-    G.voteInfo=null;G.votePending=null;
+    G.dayStartedAt=Date.now();G._botVoteTarget=null;
+    G.timerLeft=G.discussMin*60;G.timerRunning=true;G.timerEndsAt=Date.now()+G.timerLeft*1000;
+    G.voteInfo=null;G.votePending=null;G.dayVotes={};
+    systemChat("Ngày "+G.night+" bắt đầu. Cả làng thảo luận bằng giọng nói ngay trong phòng: bấm mic để nói, máy sẽ nghe và đáp lại. Hết "+G.discussMin+" phút sẽ tự chuyển sang vote, chủ phòng cũng có thể bắt đầu vote sớm.");
   }else{
     startNight();return;
   }
   pushViews();
 }
 
-/* ---------- Ban ngày: thảo luận + vote ngoài đời ---------- */
-function hostTimer(action){
-  if(G.phase!=="day"||G.daySub!=="discuss")return;
-  if(action==="start"){G.timerRunning=true;G.timerEndsAt=Date.now()+G.timerLeft*1000;}
-  if(action==="pause"){G.timerLeft=Math.max(0,Math.round((G.timerEndsAt-Date.now())/1000));G.timerRunning=false;}
-  if(action==="reset"){G.timerLeft=G.discussMin*60;G.timerRunning=false;G.timerEndsAt=0;}
+/* ================= ONLINE: TRÒ CHUYỆN GIỌNG NÓI + VOTE TRONG APP + MÁY CHƠI =================
+   Toàn bộ phần trước đây làm ngoài đời nay nằm trong app:
+   - Ban ngày cả làng thảo luận bằng giọng nói ngay trong phòng online
+     (người bấm mic nói, máy đáp lại bằng tiếng; phụ đề hiện dưới dạng
+     bong bóng để biết ai vừa nói gì, ai không có mic thì gõ chữ).
+   - Vote treo cổ bỏ phiếu ngay trong app: mỗi người còn sống một
+     phiếu, đổi phiếu được tới khi chốt; đủ phiếu hoặc hết giờ thì tự
+     chốt, công bố bảng phiếu ai vote ai. Hòa phiếu cao nhất hoặc
+     phiếu "không treo ai" cao nhất thì không ai bị treo.
+   - Đàn sói trao đổi riêng trong đêm, người đã chết trao đổi riêng
+     với nhau — người ngoài hai nhóm này không thấy, không nghe.
+   - Máy (bot) chơi như người: có vai, có kiến thức đúng theo vai của
+     mình (Sói con không biết đàn sói, dân không biết ai là sói...),
+     biết nói, biết nghe người nói rồi đáp lại, biết vote và chơi theo
+     chiến thuật: sói không bênh đồng đội lộ liễu, cắn người nói nhiều/
+     suy luận giỏi/nghi là Tiên tri và dồn phiếu ban ngày; dân theo dõi
+     ai vote ai, ai đổi phiếu, ai bênh ai, ai im lặng; Tiên tri soi đủ
+     hai đêm mới lộ mặt kể cả người soi ra dân; Phù thủy giữ bình cứu
+     cho Tiên tri đã lộ mặt hoặc chính mình, cứu xong thì nói ra; Bảo
+     vệ đi theo Tiên tri đã lộ mặt. */
+var BOT_NAMES=["Tuấn","Linh","Hùng","Mai","Đức","Thảo","Nam","Vy","Khoa","Trang","Phúc","Nhi","Long","Hạnh","Sơn","My","Khang","Trâm"];
+var BOT_FLAGS={},BOT_REACTED={},BOT_SPEAK_AT=0,BOT_DAY_COUNT={};
+function isBot(p){return !!(p&&p.isBot);}
+function aliveBots(){return alivePlayers().filter(isBot);}
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function chance(x){return Math.random()<x;}
+function normText(s){
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");
+}
+function ensureOnlineState(){
+  if(!G)return;
+  if(!G.chat)G.chat=[];
+  if(!G.voteHistory)G.voteHistory=[];
+  if(!G.claims)G.claims={};
+  if(!G.seerReveal)G.seerReveal={};
+  if(!G.botMem)G.botMem={};
+  if(!G.dayVotes)G.dayVotes={};
+  if(!G.voteChanges)G.voteChanges={};
+}
+function addBot(){
+  if(!G||G.phase!=="lobby"||G.players.length>=18)return null;
+  ensureOnlineState();
+  var used={};G.players.forEach(function(p){used[p.name.toLowerCase()]=1;});
+  var name=BOT_NAMES.find(function(n){return !used[n.toLowerCase()];})||("Máy "+(G.players.length+1));
+  var p={id:uid(),name:name,isHost:false,isBot:true,online:true,cid:null,key:null,seat:null,
+         role:null,alive:true,ready:false,loverId:null,turned:false,elderLives:2,
+         trait:{talk:.55+Math.random()*.45,bold:Math.random(),logic:.45+Math.random()*.55}};
+  G.players.push(p);normalizeSeats();pushViews();
+  var bots=G.players.filter(isBot).length;
+  if(bots<=2)botSay(p,rnd([
+    "Chào cả nhà, mình là "+name+". Vào chơi Ma Sói với mọi người đây.",
+    "Alo alo, "+name+" có mặt. Hôm nay mình là dân hiền nhé, đừng vote mình sớm.",
+    "Chào mọi người, mình "+name+". Chơi vui vẻ, ai là sói thì tự giác khai đi nhé."
+  ]),700,"public");
+  return p;
+}
+function removeBot(id){
+  if(!G||G.phase!=="lobby")return;
+  var p=P(id);if(!p||!isBot(p))return;
+  G.players=G.players.filter(function(x){return x.id!==id;});
+  normalizeSeats();pushViews();
+}
+function fillBots(){
+  if(!G||G.phase!=="lobby")return;
+  var added=0;
+  while(G.players.length<G.target&&G.players.length<18){
+    if(!addBot())break;added++;
+  }
+  if(added){
+    var bots=G.players.filter(isBot);
+    if(bots.length)botSay(bots[bots.length-1],
+      "Đủ bàn rồi đó "+hostPlayer().name+" ơi, chia bài đi, mình nôn nóng quá.",1400,"public");
+  }
   pushViews();
 }
-/* Vote ban ngày diễn ra ngoài đời (giơ tay/chỉ người). App không thu phiếu:
-   chủ phòng nhập kết quả cuối — người bị treo cổ hoặc không ai bị treo —
-   rồi xác nhận, app mới xử lý hậu quả và công bố đồng thời trên mọi máy. */
-function hostEnterVoteResult(sel){
-  if(G.phase!=="day"||G.daySub!=="discuss")return;
+
+/* ---------- Trò chuyện: phụ đề của lời nói trong phòng ---------- */
+function chatVisibleFor(msg,me){
+  if(!msg||!me)return false;
+  if(msg.ch==="public")return true;
+  if(G.phase==="gameover")return true;
+  if(msg.ch==="wolf")return isPack(me)&&me.alive;
+  if(msg.ch==="ghost")return !me.alive;
+  return false;
+}
+function chatForView(me){
+  ensureOnlineState();
+  return G.chat.filter(function(m){return chatVisibleFor(m,me);}).slice(-60).map(function(m){
+    return{id:m.id,pid:m.pid,seat:m.seat,name:m.name,isBot:!!m.isBot,ch:m.ch,
+           text:m.text,kind:m.kind||"say",ts:m.ts,system:!!m.system};
+  });
+}
+function mentionedPlayers(text){
+  var n=" "+normText(text)+" ",out=[];
+  G.players.forEach(function(p){
+    var seatRe=new RegExp("(so|seat|#)\\s*"+seatOf(p)+"(?![0-9])");
+    if(seatRe.test(n)||n.indexOf(" "+normText(p.name)+" ")>=0||
+       n.indexOf(" "+normText(p.name)+",")>=0||n.indexOf(" "+normText(p.name)+"?")>=0)
+      out.push(p);
+  });
+  return out;
+}
+function detectClaim(p,text){
+  var n=normText(text);
+  ensureOnlineState();
+  var role=null;
+  if(/toi la tien tri|minh la tien tri|tien tri day|toi soi|minh soi|soi ra/.test(n))role="seer";
+  else if(/toi la phu thuy|minh la phu thuy|phu thuy day/.test(n))role="witch";
+  else if(/toi la bao ve|minh la bao ve|bao ve day/.test(n))role="guard";
+  else if(/toi la tho san|minh la tho san/.test(n))role="hunter";
+  if(role&&p.alive){
+    G.claims[p.id]={role:role,day:G.night};
+    if(role==="seer"&&!G.seerReveal[p.id]){
+      var wolves=mentionedPlayers(text).filter(function(x){
+        return x.id!==p.id&&/la soi|soi day|chinh la soi/.test(n);
+      }).map(function(x){return x.id;});
+      G.seerReveal[p.id]={wolves:wolves,clears:[]};
+    }
+  }
+  return role;
+}
+function addChat(pid,text,ch,kind){
+  ensureOnlineState();
+  text=String(text||"").trim().slice(0,400);
+  if(!text)return null;
+  var p=pid?P(pid):null;
+  var msg={id:uid(),pid:pid||null,seat:p?seatOf(p):0,name:p?p.name:"Quản trò",
+           isBot:p?isBot(p):false,ch:ch||"public",text:text,kind:kind||"say",
+           ts:Date.now(),system:!p};
+  G.chat.push(msg);
+  if(G.chat.length>300)G.chat=G.chat.slice(-300);
+  if(p&&msg.ch==="public"&&kind!=="gesture")detectClaim(p,text);
+  pushViews();
+  if(p&&kind!=="gesture")botReactTo(msg);
+  return msg;
+}
+function systemChat(text){return addChat(null,text,"public","system");}
+function canChat(p,ch,kind){
+  if(!p)return false;
+  if(G.phase==="lobby"||G.phase==="reveal"||G.phase==="gameover")return ch==="public";
+  if(G.phase==="night"||G.phase==="dawn_wait"){
+    if(!p.alive)return ch==="ghost";
+    return ch==="wolf"&&isPack(p);
+  }
+  /* dawn / day / hunter */
+  if(!p.alive)return ch==="ghost";
+  if(ch!=="public")return false;
+  if(G.silencedToday===p.id&&kind!=="gesture")return false;
+  return true;
+}
+function handleChatAct(p,msg){
+  ensureOnlineState();
+  var ch=msg.ch||"public",kind=msg.kind==="gesture"?"gesture":"say";
+  if(msg.mid&&G.chat.some(function(m){return m.id===msg.mid;}))return;
+  if(kind==="gesture"&&G.silencedToday!==p.id)return;
+  if(!canChat(p,ch,kind))return;
+  var text=kind==="gesture"
+    ?(msg.text==="lac"?"lắc đầu":"gật đầu")
+    :String(msg.text||"").trim().slice(0,400);
+  if(!text)return;
+  var m=addChat(p.id,text,ch,kind);
+  if(m&&msg.mid)m.id=msg.mid;
+}
+function handleVoiceNote(p,msg){
+  ensureOnlineState();
+  var ch=msg.ch||"public";
+  if(!canChat(p,ch,"say"))return;
+  var transcript=String(msg.text||"").trim().slice(0,400);
+  var m=addChat(p.id,transcript||"(tin nhắn thoại)",ch,"voice");
+  var audio=String(msg.audio||"");
+  if(audio&&audio.length<950000){
+    var note={t:"voiceNote",id:m?m.id:uid(),seat:seatOf(p),name:p.name,
+              audio:audio,mime:msg.mime||"audio/webm"};
+    G.players.forEach(function(x){
+      /* Chỉ gửi tiếng tới người được phép nghe kênh này: đàn sói
+         nghe khung sói, người đã chết nghe khung người chết, khung
+         chung thì cả làng. Không để lọt tiếng riêng ra ngoài. */
+      if(!x.isHost&&!isBot(x)&&chatVisibleFor({ch:ch},x))sendToGuest(x,note);
+    });
+    if(C.mode==="host"&&p.id!==C.myId&&chatVisibleFor({ch:ch},hostPlayer()))
+      playVoiceNote(note);
+    if(m)UI.voiceNotes[m.id]={audio:audio,mime:note.mime};
+  }
+  if(!transcript&&ch==="public"&&p.alive&&G.phase==="day"){
+    var bots=aliveBots();
+    if(bots.length)botSay(rnd(bots),
+      "Mình nghe chưa rõ lắm "+p.name+" ơi, bạn nói lại kèm số ghế của người bạn nghi giúp mình nhé.",1600,"public");
+  }
+}
+
+/* ---------- Vote treo cổ trong app ---------- */
+function hostStartVote(){
+  if(!G||G.phase!=="day"||G.daySub!=="discuss")return;
+  ensureOnlineState();
+  G.daySub="vote";
+  G.dayVotes={};G.voteChanges={};G._tallyInfo=null;
   G.timerRunning=false;
-  if(sel==="none"){
-    G.voteInfo={lynched:null,extraDeaths:[],hunterShot:false};
+  G.voteEndsAt=Date.now()+60000;
+  systemChat("Hết giờ thảo luận — bắt đầu vote treo cổ. Mỗi người còn sống một phiếu, bấm chọn người ngay trên máy mình. Hòa phiếu cao nhất thì không ai bị treo.");
+  pushViews();
+}
+function tallyVotes(){
+  var counts={},none=0,voters={};
+  Object.keys(G.dayVotes||{}).forEach(function(pid){
+    var t=G.dayVotes[pid];
+    if(t==="none"){none++;return;}
+    counts[t]=(counts[t]||0)+1;
+    if(!voters[t])voters[t]=[];
+    var v=P(pid);if(v)voters[t].push({seat:seatOf(v),name:v.name});
+  });
+  var tally=Object.keys(counts).map(function(id){
+    var p=P(id);
+    return{id:id,name:p?p.name:"?",seat:p?seatOf(p):0,count:counts[id],voters:voters[id]||[]};
+  }).sort(function(a,b){return b.count-a.count||a.seat-b.seat;});
+  return{tally:tally,noneCount:none,
+         totalVotes:Object.keys(G.dayVotes||{}).length};
+}
+function closeVote(){
+  if(!G||G.phase!=="day"||G.daySub!=="vote")return;
+  ensureOnlineState();
+  var info=tallyVotes();
+  G._tallyInfo=info;
+  G.voteHistory.push({day:G.night,votes:Object.assign({},G.dayVotes),
+                      changes:Object.assign({},G.voteChanges)});
+  var top=info.tally[0],second=info.tally[1];
+  var tie=!!(top&&second&&top.count===second.count);
+  var noneWins=!!(top&&info.noneCount>=top.count);
+  if(!top||tie||noneWins){
+    G.voteInfo={lynched:null,extraDeaths:[],hunterShot:false,
+                tally:info.tally,noneCount:info.noneCount,tie:tie};
     G.daySub="vote_result";
-    G.log.unshift("Ngày "+G.night+": vote ngoài đời xong, không ai bị treo cổ.");
+    G.log.unshift("Ngày "+G.night+": vote trong app xong, "+
+      (tie?"hòa phiếu cao nhất nên không ai bị treo cổ.":"không ai bị treo cổ."));
+    systemChat(tie?"Hòa phiếu cao nhất — hôm nay không ai bị treo cổ."
+                  :"Kết quả vote: không ai bị treo cổ hôm nay.");
     var w0=checkWinner();
     if(w0){G.winner=w0;G.phase="gameover";G.gameoverInfo={kind:"vote",night:G.night,voteInfo:G.voteInfo};}
     pushViews();
     return;
   }
-  var lynched=P(sel);
+  var lynched=P(top.id);
   if(!lynched||!lynched.alive)return;
+  systemChat("Kết quả vote: "+label(lynched)+" bị treo cổ với "+top.count+" phiếu.");
   if(lynched.role==="hunter"&&alivePlayers().length>1){
-    /* Thợ săn bị vote treo cổ: chọn người bắn theo ngay trên máy thợ săn,
-       trước khi hiện kết quả cuối. Chưa áp dụng cái chết, máy người khác
-       chỉ thấy đang chờ công bố. */
     G.votePending={lynchedId:lynched.id,hunterShotId:null,hunterDone:false};
     G.daySub="hunter_pick";
     pushViews();
     return;
   }
   finalizeLynch(lynched.id,null);
+}
+function maybeCloseVote(){
+  if(!G||G.phase!=="day"||G.daySub!=="vote")return;
+  var alive=alivePlayers();
+  if(alive.length&&alive.every(function(p){return G.dayVotes[p.id];}))closeVote();
+}
+
+/* ---------- Bộ não của máy: nghi ngờ dựa trên diễn biến thật ---------- */
+function chatToday(ch){
+  ensureOnlineState();
+  var start=G.dayStartedAt||0;
+  return G.chat.filter(function(m){
+    return m.ch===(ch||"public")&&!m.system&&m.ts>=start;
+  });
+}
+function msgCountToday(pid){
+  return chatToday("public").filter(function(m){
+    return m.pid===pid&&m.kind!=="gesture";
+  }).length;
+}
+function accusations(){
+  /* Ai đang bị ai nghi, rút từ lời nói thật trong phòng. */
+  var out={};
+  ensureOnlineState();
+  G.chat.forEach(function(m){
+    if(m.ch!=="public"||m.system||m.kind==="gesture"||!m.pid)return;
+    var n=normText(m.text);
+    /* Câu biện hộ ("X nghi mình nhưng mình không phải sói") và câu
+       hỏi ("bạn nghi ai?") không phải lời buộc tội người được nhắc
+       tên trong câu — tính nhầm là cả làng nghi oan người hỏi. */
+    if(/khong phai soi|minh la dan|nghi minh|nghi ai|vote ai|treo ai/.test(n))return;
+    var accuse=/nghi|la soi|soi day|vote|treo|bat (so|ban|anh|chi|em)|danh (so|ban)/.test(n);
+    var defend=/benh|khong phai soi|la dan|tin (so|ban|anh|chi|em)|tha cho/.test(n);
+    mentionedPlayers(m.text).forEach(function(t){
+      if(t.id===m.pid)return;
+      if(!out[t.id])out[t.id]={accuse:[],defend:[]};
+      if(accuse)out[t.id].accuse.push(m.pid);
+      else if(defend)out[t.id].defend.push(m.pid);
+    });
+  });
+  return out;
+}
+function claimedSeers(){
+  ensureOnlineState();
+  return Object.keys(G.claims).filter(function(id){
+    return G.claims[id].role==="seer"&&P(id)&&P(id).alive;
+  });
+}
+function suspicion(bot){
+  /* Điểm nghi ngờ của riêng máy này về từng người còn sống, chỉ dùng
+     kiến thức máy được phép biết theo vai của mình + diễn biến công
+     khai (lời nói, phiếu vote, ai im lặng, ai bênh ai). */
+  ensureOnlineState();
+  var score={};
+  alivePlayers().forEach(function(p){if(p.id!==bot.id)score[p.id]=Math.random()*2.4;});
+  var acc=accusations();
+  Object.keys(acc).forEach(function(id){
+    if(score[id]==null)return;
+    score[id]+=Math.min(3,acc[id].accuse.length)*0.9;
+    score[id]-=Math.min(2,acc[id].defend.length)*1.1;
+    /* Bênh một người đang bị nghi nhiều là dấu hiệu đáng ngờ. */
+    acc[id].defend.forEach(function(pid){
+      if(score[pid]!=null&&acc[id].accuse.length>=2)score[pid]+=1.2;
+    });
+  });
+  /* Im lặng cả buổi thảo luận là đáng ngờ; nói nhiều thì đỡ nghi
+     (trừ khi máy là sói — sói lại muốn cắn người nói giỏi). */
+  var elapsed=Date.now()-(G.dayStartedAt||Date.now());
+  alivePlayers().forEach(function(p){
+    if(score[p.id]==null)return;
+    var c=msgCountToday(p.id);
+    if(elapsed>45000&&c===0)score[p.id]+=2.2;
+    else if(elapsed>45000&&c===1)score[p.id]+=0.7;
+    if(c>=3)score[p.id]-=0.6;
+  });
+  /* Lịch sử vote: đổi phiếu nhiều, vote vào Tiên tri đã lộ mặt,
+     dồn phiếu theo đám đông phút cuối đều đáng ngờ. */
+  G.voteHistory.forEach(function(h){
+    Object.keys(h.changes||{}).forEach(function(pid){
+      if(score[pid]!=null)score[pid]+=Math.min(2,(h.changes[pid]||0)*0.7);
+    });
+    Object.keys(h.votes||{}).forEach(function(pid){
+      var t=h.votes[pid];
+      if(score[pid]==null||t==="none")return;
+      if(G.claims[t]&&G.claims[t].role==="seer")score[pid]+=2;
+    });
+  });
+  /* Tiên tri đã lộ mặt chỉ đích danh ai là sói thì dân tin theo;
+     người được Tiên tri soi ra dân thì được minh oan. */
+  claimedSeers().forEach(function(sid){
+    if(sid===bot.id)return;
+    var rev=G.seerReveal[sid]||{wolves:[],clears:[]};
+    (rev.wolves||[]).forEach(function(id){if(score[id]!=null)score[id]+=9;});
+    (rev.clears||[]).forEach(function(id){if(score[id]!=null)score[id]-=7;});
+    if(score[sid]!=null)score[sid]-=3.5;
+  });
+  /* Kiến thức riêng theo vai. */
+  if(isPack(bot)){
+    packAlive().forEach(function(w){if(score[w.id]!=null)score[w.id]=-100;});
+  }
+  if(bot.role==="seer"){
+    (G.seerLog[bot.id]||[]).forEach(function(s){
+      var t=G.players.find(function(p){return p.seat===s.seat&&p.name===s.name;});
+      if(t&&score[t.id]!=null)score[t.id]=s.isWolf?100:-100;
+    });
+    /* Người khác nhận là Tiên tri trong khi mình mới là Tiên tri
+       thật: gần như chắc chắn là sói giả danh. */
+    claimedSeers().forEach(function(sid){
+      if(sid!==bot.id&&score[sid]!=null)score[sid]=90;
+    });
+  }
+  if(inCupidFaction(bot)){
+    G.players.filter(inCupidFaction).forEach(function(p){
+      if(score[p.id]!=null)score[p.id]=-100;
+    });
+  }
+  if(bot.loverId&&score[bot.loverId]!=null)score[bot.loverId]=-100;
+  return score;
+}
+function topSuspect(bot,filterFn){
+  var score=suspicion(bot);
+  var cands=alivePlayers().filter(function(p){
+    return p.id!==bot.id&&score[p.id]>-50&&(!filterFn||filterFn(p));
+  }).sort(function(a,b){return score[b.id]-score[a.id];});
+  if(!cands.length)return null;
+  /* Máy không phải lúc nào cũng chọn đúng người nghi nhất: mỗi máy
+     có góc nhìn riêng, thỉnh thoảng chọn người nghi thứ hai/ba để
+     cả làng không dồn phiếu như một người. Nhưng đã có bằng chứng
+     chắc chắn (Tiên tri soi ra sói) thì luôn chọn đúng người đó. */
+  if(score[cands[0].id]>=50)return cands[0];
+  var roll=Math.random();
+  if(cands.length>2&&roll<.15&&score[cands[0].id]-score[cands[2].id]<2.5)return cands[2];
+  if(cands.length>1&&roll<.45&&score[cands[0].id]-score[cands[1].id]<2.5)return cands[1];
+  return cands[0];
+}
+function reasonFor(bot,target){
+  var acc=accusations()[target.id]||{accuse:[],defend:[]};
+  var reasons=[];
+  if(msgCountToday(target.id)===0&&Date.now()-(G.dayStartedAt||0)>40000)
+    reasons.push("từ sáng tới giờ "+target.name+" chưa nói câu nào, im lặng kiểu này rất đáng ngờ");
+  if(acc.defend.length&&acc.accuse.length>=2)
+    reasons.push("có người bênh "+target.name+" lộ quá, mình thấy mùi đồng đội cứu nhau");
+  var lastVote=G.voteHistory[G.voteHistory.length-1];
+  if(lastVote&&lastVote.changes&&lastVote.changes[target.id]>=2)
+    reasons.push("hôm qua "+target.name+" đổi phiếu tới "+lastVote.changes[target.id]+" lần, lúc thế này lúc thế kia");
+  if(lastVote&&lastVote.votes&&G.claims[lastVote.votes[target.id]]&&
+     G.claims[lastVote.votes[target.id]].role==="seer")
+    reasons.push("hôm qua "+target.name+" dám vote cả Tiên tri đã lộ mặt");
+  if(acc.accuse.length>=3)
+    reasons.push("không chỉ mình mình nghi "+target.name+" đâu, mấy người cùng thấy "+target.name+" có vấn đề");
+  if(!reasons.length)reasons.push(rnd([
+    "cách "+target.name+" nói chuyện mình thấy gượng, cứ né né câu hỏi chính",
+    target.name+" toàn hùa theo người khác chứ chưa tự suy luận được câu nào ra hồn",
+    "mình để ý "+target.name+" từ hôm qua rồi, phản ứng lúc có người chết rất lạ",
+    target.name+" bênh người này chê người kia mà chẳng có lý do gì rõ ràng"
+  ]));
+  return rnd(reasons);
+}
+function ref(p){return "số "+seatOf(p)+" "+p.name;}
+
+/* ---------- Máy nói: xếp hàng nói lần lượt như người thật ---------- */
+function botSay(bot,text,delay,ch){
+  if(!bot||!text)return;
+  var now=Date.now();
+  var slot=Math.max(now+(delay||0),BOT_SPEAK_AT);
+  BOT_SPEAK_AT=slot+Math.min(9000,1400+text.length*85);
+  var night=G?G.night:0,phase=G?G.phase:"";
+  setTimeout(function(){
+    if(!G||C.mode!=="host")return;
+    if(G.night!==night)return;
+    if((ch||"public")==="public"&&(G.phase==="night"||G.phase==="dawn_wait"))return;
+    if(phase==="lobby"&&G.phase!=="lobby")return;
+    var p=P(bot.id);if(!p)return;
+    if((ch||"public")==="public"&&G.phase==="day"&&!p.alive)return;
+    if(G.silencedToday===p.id&&(ch||"public")==="public"&&G.phase==="day"){
+      addChat(p.id,chance(.5)?"gật đầu":"lắc đầu","public","gesture");
+      return;
+    }
+    addChat(p.id,text,ch||"public","say");
+  },Math.max(0,slot-now));
+}
+function botDayCount(bot){
+  var k=G.night+":"+bot.id;
+  return BOT_DAY_COUNT[k]||0;
+}
+function botDaySpoke(bot){
+  var k=G.night+":"+bot.id;
+  BOT_DAY_COUNT[k]=(BOT_DAY_COUNT[k]||0)+1;
+}
+function seerRevealText(bot){
+  var log=G.seerLog[bot.id]||[];
+  if(!log.length)return null;
+  var wolves=log.filter(function(s){return s.isWolf;});
+  var clears=log.filter(function(s){return !s.isWolf;});
+  var parts=["Mình nói luôn cho rõ: mình là Tiên tri."];
+  log.forEach(function(s){
+    parts.push("Đêm "+s.night+" mình soi số "+s.seat+" "+s.name+", "+
+      (s.isWolf?"đó là SÓI, chắc chắn luôn.":"người này không phải sói, dân mình đừng vote nhầm."));
+  });
+  if(wolves.length)
+    parts.push("Hôm nay cả làng dồn phiếu treo số "+wolves[wolves.length-1].seat+" "+
+      wolves[wolves.length-1].name+" giúp mình. Bảo vệ nhớ bảo vệ mình đêm nay nhé.");
+  else
+    parts.push("Chưa soi ra sói nhưng mình lộ mặt để dân có điểm tựa. Bảo vệ bảo vệ mình đêm nay nhé.");
+  return parts.join(" ");
+}
+function botOpening(bot){
+  if(!bot.alive||G.phase!=="day"||G.daySub!=="discuss")return;
+  if(botDayCount(bot)>=5)return;
+  botDaySpoke(bot);
+  ensureOnlineState();
+  var mem=G.botMem[bot.id]||(G.botMem[bot.id]={});
+  /* Tiên tri: soi đủ hai đêm mới lộ mặt, trừ khi đã soi ra sói và
+     làng sắp vote nhầm, hoặc chính mình bị nghi nặng. */
+  if(bot.role==="seer"&&!mem.revealed){
+    var log=G.seerLog[bot.id]||[];
+    var accMe=(accusations()[bot.id]||{accuse:[]}).accuse.length;
+    var foundWolf=log.some(function(s){return s.isWolf;});
+    if(log.length>=2||(foundWolf&&G.night>=2)||accMe>=3||(foundWolf&&accMe>=2)){
+      mem.revealed=true;
+      botSay(bot,seerRevealText(bot),400,"public");
+      return;
+    }
+  }
+  if(bot.role==="seer"&&mem.revealed&&chance(.7)){
+    var log2=G.seerLog[bot.id]||[];
+    var knownWolf=log2.filter(function(x){return x.isWolf;})[0];
+    botSay(bot,knownWolf
+      ?"Mình nhắc lại: mình là Tiên tri, số "+knownWolf.seat+" "+knownWolf.name+" là sói mình đã soi ra. Hôm nay dồn phiếu đúng người đó nhé."
+      :"Mình là Tiên tri đã lộ mặt hôm trước, đêm qua mình soi thêm một người nữa, lát mình nói rõ kết quả cho làng.",400,"public");
+    return;
+  }
+  /* Phù thủy cứu xong thì nói ra để làng có thông tin. */
+  if(bot.role==="witch"&&mem.savedName&&!mem.announcedSave){
+    mem.announcedSave=true;
+    botSay(bot,"Mình là Phù thủy, nói luôn cho làng yên tâm: đêm qua sói cắn "+mem.savedName+
+      ", mình đã dùng bình cứu cứu người đó rồi. Ai còn nghi "+mem.savedName+" là sói thì bỏ ý đó đi nhé.",400,"public");
+    return;
+  }
+  if(bot.role==="jester"&&!bot.loverId){
+    botSay(bot,rnd([
+      "Mình nói thật, mình chán cái làng này lắm rồi, ai muốn vote mình thì vote đi, mình chẳng thèm biện hộ đâu.",
+      "Đêm qua mình ngủ ngon lắm, sói cắn ai mình cũng kệ. Mà này, sao mọi người cứ nhìn mình thế?",
+      "Mình nghi tất cả mọi người, kể cả chính mình. Vote ai cũng được, nhanh lên cho xong."
+    ]),400,"public");
+    return;
+  }
+  var acc=accusations();
+  var myAccusers=(acc[bot.id]||{accuse:[]}).accuse
+    .map(P).filter(function(p){return p&&p.alive;});
+  if(myAccusers.length&&chance(.75)){
+    botSay(bot,botDefense(bot,myAccusers[0]),400,"public");
+    return;
+  }
+  var target=topSuspect(bot);
+  var silent=alivePlayers().filter(function(p){
+    return p.id!==bot.id&&msgCountToday(p.id)===0;
+  });
+  var roll=Math.random();
+  var targetScore=target?(suspicion(bot)[target.id]||0):0;
+  if(target&&roll<.55&&targetScore>1.6){
+    botSay(bot,rnd([
+      "Mình nghi "+ref(target)+" nhất. Lý do là "+reasonFor(bot,target)+".",
+      "Theo mình hôm nay nên treo "+ref(target)+". Vì "+reasonFor(bot,target)+". Mọi người thấy sao?",
+      "Mình nói thẳng nhé, "+ref(target)+" rất đáng ngờ: "+reasonFor(bot,target)+"."
+    ]),400,"public");
+  }else if(silent.length&&roll<.75){
+    var s=rnd(silent);
+    botSay(bot,ref(s)+" ơi, từ sáng giờ bạn chưa nói câu nào. Bạn nghi ai nhất, nói cho làng nghe đi?",400,"public");
+  }else if(target){
+    botSay(bot,rnd([
+      "Mình chưa chắc chắn lắm nhưng đang để mắt tới "+ref(target)+". "+ref(target)+" giải thích giúp mình hôm qua bạn vote theo lý do gì?",
+      "Mình là dân thường thôi, chưa có thông tin gì đặc biệt. Tạm thời mình nghi "+ref(target)+" nhất.",
+      "Ai có thông tin gì thì nói ra đi, mình đang phân vân giữa mấy người, nghiêng về "+ref(target)+" hơn."
+    ]),400,"public");
+  }else{
+    botSay(bot,"Mình chưa nghi rõ ai cả, mọi người cứ nói đi, mình nghe rồi quyết định.",400,"public");
+  }
+}
+function botDefense(bot,accuser){
+  var lines=[
+    accuser.name+" nghi mình thì mình chịu, nhưng mình là dân thật. Vote mình là làng mất một phiếu dân, sói nó mừng lắm đấy.",
+    "Mình hiểu sao "+accuser.name+" nghi mình, nhưng thử nghĩ xem: nếu mình là sói, mình đã chẳng nói nhiều thế này để bị chú ý.",
+    accuser.name+" ơi, bạn nghi mình dựa vào đâu? Nói rõ lý do đi, mình trả lời từng ý một.",
+    "Mình không phải sói. Hôm nay mà treo mình thì mai làng thiếu người, lúc đó đừng trách mình không cảnh báo."
+  ];
+  if(bot.role==="seer"){
+    var log=G.seerLog[bot.id]||[];
+    if(log.length&&!G.botMem[bot.id].revealed){
+      G.botMem[bot.id].revealed=true;
+      return seerRevealText(bot)+" Nên đừng vote mình, vote đúng người mình chỉ kìa.";
+    }
+  }
+  if(isPack(bot)&&chance(.4)){
+    var t=topSuspect(bot,function(p){return !isPack(p);});
+    if(t)return rnd(lines)+" Mình thấy "+ref(t)+" mới đáng nghi hơn nhiều, vì "+reasonFor(bot,t)+".";
+  }
+  return rnd(lines);
+}
+function botReply(bot,trigger,counted){
+  if(!bot.alive||G.phase!=="day")return;
+  if(!counted){
+    if(botDayCount(bot)>=6)return;
+    botDaySpoke(bot);
+  }
+  var text=trigger.text,n=normText(text);
+  var speaker=P(trigger.pid);
+  var mentions=mentionedPlayers(text);
+  var accusesMe=mentions.some(function(p){return p.id===bot.id;})&&
+    (/nghi (minh|ban|so|anh|chi|em)/.test(n)||/la soi|vote (so|ban|minh)|treo (so|ban|minh)/.test(n));
+  if(accusesMe&&speaker){
+    botSay(bot,botDefense(bot,speaker),900,"public");
+    return;
+  }
+  if(/vai gi|la ai|chuc nang gi|dan hay soi/.test(n)&&mentions.some(function(p){return p.id===bot.id;})){
+    ensureOnlineState();
+    var mem=G.botMem[bot.id]||(G.botMem[bot.id]={});
+    if(bot.role==="seer"&&(G.seerLog[bot.id]||[]).length>=2&&!mem.revealed){
+      mem.revealed=true;botSay(bot,seerRevealText(bot),900,"public");return;
+    }
+    if(bot.role==="witch"&&mem.announcedSave){
+      botSay(bot,"Mình nói rồi mà, mình là Phù thủy, bình cứu mình đã dùng để cứu người đêm trước.",900,"public");return;
+    }
+    if(!mem.fakeClaim)
+      mem.fakeClaim=isPack(bot)&&chance(.25)?rnd(["guard","witch"]):"villager";
+    var claimName={villager:"dân thường",guard:"Bảo vệ",witch:"Phù thủy"}[mem.fakeClaim]||"dân thường";
+    botSay(bot,"Mình là "+claimName+" thôi, nói thật đấy. Giờ bạn cho mình biết bạn nghi ai nhất đi?",900,"public");
+    return;
+  }
+  if(/nghi ai|theo ban|y kien|vote ai|treo ai/.test(n)){
+    var t=topSuspect(bot);
+    if(t)botSay(bot,"Theo mình thì "+ref(t)+" đáng nghi nhất, vì "+reasonFor(bot,t)+
+      ". Mình định vote "+t.name+" hôm nay.",900,"public");
+    return;
+  }
+  if(/chao|alo|hello|hi /.test(n)){
+    botSay(bot,rnd([
+      "Chào "+(speaker?speaker.name:"bạn")+", vào việc luôn đi, bạn nghi ai nhất hôm nay?",
+      "Alo, mình nghe đây. Đêm qua ai chết làm mình lo quá, làng mình phải đoàn kết nhé."
+    ]),900,"public");
+    return;
+  }
+  /* Người vừa nghi một người khác: máy đồng tình, phản đối hoặc
+     bổ sung quan sát của mình — như người thật đang trao đổi. */
+  var accused=mentions.filter(function(p){return p.id!==bot.id&&p.alive;})[0];
+  if(accused&&/nghi|la soi|vote|treo/.test(n)){
+    var score=suspicion(bot)[accused.id]||0;
+    if(score<=-50){
+      botSay(bot,"Khoan đã, mình không nghĩ "+ref(accused)+" là sói đâu. Treo nhầm người này là làng thiệt nặng đấy.",900,"public");
+    }else if(score>3){
+      botSay(bot,"Mình đồng ý với "+(speaker?speaker.name:"bạn")+", "+ref(accused)+
+        " đáng nghi thật. Thêm nữa là "+reasonFor(bot,accused)+".",900,"public");
+    }else{
+      var mine=topSuspect(bot);
+      botSay(bot,"Mình chưa chắc về "+ref(accused)+" lắm."+
+        (mine&&mine.id!==accused.id?" Mình đang nghi "+ref(mine)+" hơn, vì "+reasonFor(bot,mine)+".":""),
+        900,"public");
+    }
+    return;
+  }
+  if(chance(.5)){
+    var t2=topSuspect(bot);
+    botSay(bot,rnd([
+      "Ừ, mình cũng đang nghĩ vậy. Mà mọi người để ý ai im lặng từ sáng giờ chưa?",
+      t2?("Mình bổ sung thêm: "+ref(t2)+" cũng đáng ngờ, "+reasonFor(bot,t2)+"."):"Mình nghe tiếp đây, ai có thông tin thì nói nhé.",
+      "Hợp lý đấy. Nhưng mình muốn nghe thêm người bị nghi giải thích đã rồi mới chốt phiếu."
+    ]),900,"public");
+  }
+}
+function botReactTo(msg){
+  if(C.mode!=="host"||!G)return;
+  if(msg.ch!=="public"||G.phase!=="day"||G.daySub!=="discuss")return;
+  if(BOT_REACTED[msg.id])return;
+  BOT_REACTED[msg.id]=1;
+  var speaker=P(msg.pid);
+  var mentions=mentionedPlayers(msg.text);
+  var mentionedBots=mentions.filter(function(p){
+    return isBot(p)&&p.alive&&p.id!==msg.pid;
+  });
+  /* Trần tổng số câu máy nói trong một ngày và mỗi máy chỉ biện hộ
+     một lần trước cùng một người buộc tội: tránh vòng lặp máy đáp
+     máy không dứt như người thật cũng không ai nói thế. */
+  var totalKey="total:"+G.night;
+  if((BOT_DAY_COUNT[totalKey]||0)>=26)return;
+  var n=normText(msg.text);
+  var isDefense=/khong phai soi|minh la dan|nghi minh/.test(n);
+  var responders=[];
+  mentionedBots.slice(0,2).forEach(function(b){
+    if(isDefense&&isBot(speaker))return;
+    if(botDayCount(b)>=6)return;
+    var defendKey="def:"+G.night+":"+b.id+":"+(speaker?speaker.id:"");
+    if(/nghi|la soi|vote|treo/.test(n)&&BOT_FLAGS[defendKey])return;
+    BOT_FLAGS[defendKey]=1;
+    responders.push(b);
+  });
+  if(!responders.length&&speaker&&!isBot(speaker)){
+    /* Người thật vừa nói mà không gọi tên máy nào: một máy đáp lại
+       để cuộc trò chuyện không bị cụt. */
+    var bots=aliveBots().filter(function(b){return botDayCount(b)<6;});
+    if(bots.length&&chance(.85))responders.push(rnd(bots));
+  }else if(!responders.length&&speaker&&isBot(speaker)&&!isDefense&&chance(.3)){
+    var others=aliveBots().filter(function(b){
+      return b.id!==speaker.id&&botDayCount(b)<4;
+    });
+    if(others.length)responders.push(rnd(others));
+  }
+  responders.forEach(function(b,i){
+    botDaySpoke(b);
+    BOT_DAY_COUNT[totalKey]=(BOT_DAY_COUNT[totalKey]||0)+1;
+    setTimeout(function(){
+      if(G&&G.phase==="day"&&G.daySub==="discuss"&&b.alive)botReply(b,msg,true);
+    },600+i*900+Math.random()*900);
+  });
+}
+
+/* ---------- Máy hành động ban đêm theo chiến thuật ---------- */
+function wolfBiteTarget(bot){
+  ensureOnlineState();
+  var cands=alivePlayers().filter(function(p){
+    return !isPack(p)&&G.nd.wolfVictims.indexOf(p.id)<0&&
+      !(inCupidFaction(bot)&&inCupidFaction(p));
+  });
+  if(!cands.length)return null;
+  var acc=accusations();
+  function biteScore(p){
+    var s=Math.random()*2;
+    if(G.claims[p.id]&&G.claims[p.id].role==="seer")s+=30;
+    if(G.claims[p.id]&&(G.claims[p.id].role==="witch"||G.claims[p.id].role==="guard"))s+=16;
+    s+=Math.min(8,msgCountToday(p.id)*1.6);
+    /* Người suy luận giỏi: đã nghi đúng đồng đội sói thì phải diệt. */
+    packAlive().forEach(function(w){
+      if(acc[w.id]&&acc[w.id].accuse.indexOf(p.id)>=0)s+=7;
+    });
+    if(p.id===hostPlayer().id)s+=1;
+    return s;
+  }
+  return cands.sort(function(a,b){return biteScore(b)-biteScore(a);})[0];
+}
+function botNightAct(bot){
+  if(!G||G.phase!=="night"||!bot.alive)return;
+  ensureOnlineState();
+  var td=taskDoneOf(bot),nd=G.nd;
+  if(isPack(bot)&&!td.wolves){
+    if(!nd._botWolfTarget||nd.wolfVictims.indexOf(nd._botWolfTarget)>=0||
+       !P(nd._botWolfTarget)||!P(nd._botWolfTarget).alive){
+      var t=wolfBiteTarget(bot);
+      nd._botWolfTarget=t?t.id:null;
+      if(t&&packAlive().some(isBot))
+        botSay(bot,"Đêm nay cắn "+ref(t)+" nhé, người này nói nhiều mà suy luận cũng giỏi, để sống là nguy cho đàn mình.",
+               300,"wolf");
+    }
+    var silence=null;
+    if(bot.role==="silencer"&&!td.silence){
+      var seers=claimedSeers().map(P).filter(function(p){
+        return p&&p.alive&&p.id!==G.lastSilence;
+      });
+      var talkative=alivePlayers().filter(function(p){
+        return p.id!==G.lastSilence&&p.id!==bot.id;
+      }).sort(function(a,b){return msgCountToday(b.id)-msgCountToday(a.id);})[0];
+      var st=seers[0]||talkative;
+      silence=st?st.id:null;
+    }
+    handleAction(bot.id,{a:"wolfVote",target:nd._botWolfTarget,silence:silence});
+    maybeEndNight();return;
+  }
+  if(bot.role==="seer"&&!td.seer){
+    var checked={};
+    (G.seerLog[bot.id]||[]).forEach(function(s){checked[s.seat]=1;});
+    var t2=topSuspect(bot,function(p){return !checked[seatOf(p)];})||
+           alivePlayers().filter(function(p){return p.id!==bot.id&&!checked[seatOf(p)];})[0];
+    handleAction(bot.id,{a:"seer",target:t2?t2.id:null});
+    maybeEndNight();return;
+  }
+  if(bot.role==="guard"&&!td.guard){
+    /* Bảo vệ đi theo Tiên tri đã lộ mặt; đêm không bảo vệ lại được
+       Tiên tri thì tự bảo vệ mình, hôm sau quay lại bảo vệ Tiên tri. */
+    var seer=claimedSeers().map(P).filter(function(p){return p&&p.alive;})[0];
+    var target=null;
+    if(seer&&seer.id!==G.lastGuard)target=seer.id;
+    else if(bot.id!==G.lastGuard&&(seer||chance(.55)))target=bot.id;
+    else{
+      var talk=alivePlayers().filter(function(p){return p.id!==G.lastGuard;})
+        .sort(function(a,b){return msgCountToday(b.id)-msgCountToday(a.id);})[0];
+      target=talk?talk.id:null;
+    }
+    handleAction(bot.id,{a:"guard",target:target});
+    maybeEndNight();return;
+  }
+  if(bot.role==="witch"&&!td.witch){
+    nd._witchWaits=(nd._witchWaits||0)+1;
+    if(!nd.wolvesDone&&packAlive().length&&nd._witchWaits<=20&&
+       Date.now()-(G.nightStartedAt||0)<35000){
+      /* Chờ sói cắn xong mới quyết cứu/độc, như người thật. */
+      setTimeout(function(){botNightAct(bot);},1800);
+      return;
+    }
+    var save=null,poison=null;
+    var victim=nd.wolfVictims.map(P).filter(Boolean)[0];
+    if(G.potions.save&&victim){
+      var victimIsSeer=G.claims[victim.id]&&G.claims[victim.id].role==="seer";
+      if(victim.id===bot.id||victimIsSeer)save=victim.id;
+      else if(G.night===1&&chance(.35))save=victim.id;
+      else if(alivePlayers().length<=6&&chance(.5))save=victim.id;
+    }
+    if(G.potions.poison){
+      var score=suspicion(bot);
+      var t3=topSuspect(bot);
+      if(t3&&score[t3.id]>=9)poison=t3.id;
+      else if(t3&&alivePlayers().length<=6&&score[t3.id]>=5&&chance(.6))poison=t3.id;
+    }
+    if(save){
+      var mem=G.botMem[bot.id]||(G.botMem[bot.id]={});
+      mem.savedName=label(P(save));mem.announcedSave=false;
+    }
+    handleAction(bot.id,{a:"witch",save:save,poison:poison});
+    maybeEndNight();return;
+  }
+  if(bot.role==="hunter"&&!td.hunter){
+    var t4=topSuspect(bot);
+    handleAction(bot.id,{a:"hunterDesignate",target:t4?t4.id:null});
+    maybeEndNight();return;
+  }
+  if(bot.role==="cupid"&&G.night===1&&!td.cupid){
+    var others=shuffle(alivePlayers().filter(function(p){return p.id!==bot.id;}).slice());
+    if(others.length>=2)
+      handleAction(bot.id,{a:"cupid",pair:[others[0].id,others[1].id]});
+    maybeEndNight();return;
+  }
+}
+function botVoteChoice(bot){
+  ensureOnlineState();
+  if(bot.role==="jester"&&!bot.loverId&&chance(.35)){
+    var any=alivePlayers().filter(function(p){return p.id!==bot.id;});
+    return any.length?rnd(any).id:"none";
+  }
+  if(isPack(bot)){
+    /* Sói dồn phiếu vào một mục tiêu chung, không bênh đồng đội lộ
+       liễu: đồng đội bị Tiên tri chỉ mặt hoặc bị nghi quá nặng thì
+       sói cũng vote theo để giữ vỏ bọc. */
+    var acc=accusations();
+    var doomed=packAlive().filter(function(w){
+      if(w.id===bot.id)return false;
+      var rev=claimedSeers().some(function(sid){
+        return (G.seerReveal[sid]||{wolves:[]}).wolves.indexOf(w.id)>=0;
+      });
+      return rev||(acc[w.id]&&acc[w.id].accuse.length>=3);
+    })[0];
+    if(doomed&&chance(.75))return doomed.id;
+    if(!G._botVoteTarget||!P(G._botVoteTarget)||!P(G._botVoteTarget).alive||
+       isPack(P(G._botVoteTarget))){
+      var t=topSuspect(bot,function(p){return !isPack(p);});
+      G._botVoteTarget=t?t.id:null;
+    }
+    return G._botVoteTarget||"none";
+  }
+  var t2=topSuspect(bot);
+  if(!t2)return"none";
+  var score=suspicion(bot)[t2.id]||0;
+  if(score<0.4&&chance(.5))return"none";
+  return t2.id;
+}
+function scheduleBots(){
+  if(C.mode!=="host"||!G)return;
+  ensureOnlineState();
+  function once(key,delay,fn){
+    /* Khóa giữ nguyên theo pha/ngày trong key: pushViews gọi lại
+       scheduleBots liên tục cũng không xếp trùng một việc hai lần. */
+    if(BOT_FLAGS[key])return;
+    BOT_FLAGS[key]=1;
+    setTimeout(function(){
+      if(C.mode==="host"&&G)fn();
+    },delay);
+  }
+  if(G.phase==="reveal"){
+    G.players.filter(isBot).forEach(function(b,i){
+      if(!b.ready)once("ready:"+b.id,900+i*650,function(){
+        if(G.phase==="reveal"&&!b.ready){b.ready=true;pushViews();}
+      });
+    });
+  }
+  if(G.phase==="night"){
+    aliveBots().forEach(function(b){
+      var tasks=nightTasks(b),td=taskDoneOf(b);
+      var pending=tasks.some(function(t){return !td[t];});
+      if(!pending)return;
+      var key="night:"+G.night+":"+b.id+":"+G.nd.wolfRounds;
+      once(key,1600+Math.random()*4200,function(){
+        if(G.phase==="night")botNightAct(b);
+      });
+    });
+  }
+  if(G.phase==="dawn"){
+    var deaths=G.dawnInfo?G.dawnInfo.deaths:[];
+    aliveBots().slice(0,3).forEach(function(b,i){
+      if(!chance(.8))return;
+      once("dawn:"+G.night+":"+b.id,1200+i*2600,function(){
+        if(G.phase!=="dawn"&&!(G.phase==="day"&&G.daySub==="discuss"))return;
+        if(!b.alive)return;
+        botSay(b,deaths.length?rnd([
+          "Trời ơi, "+deaths.map(function(d){return "số "+d.seat+" "+d.name;}).join(", ")+" chết rồi. Sói ra tay ác quá, hôm nay làng phải tìm cho ra sói.",
+          "Sáng ra đã có người chết. Mình nghĩ sói đang diệt người nói giỏi, mọi người cẩn thận nhé.",
+          "Thương "+deaths[0].name+" quá. Hôm nay ai im lặng là mình nghi người đó đầu tiên."
+        ]):rnd([
+          "Đêm qua không ai chết, may quá. Chắc Bảo vệ hoặc Phù thủy đã ra tay rồi.",
+          "Không ai chết cả, làng mình còn nguyên. Hôm nay tranh thủ tìm sói đi mọi người."
+        ]),300,"public");
+      });
+    });
+  }
+  if(G.phase==="day"&&G.daySub==="discuss"){
+    var bots=shuffle(aliveBots().slice());
+    bots.forEach(function(b,i){
+      once("open:"+G.night+":"+b.id,1800+i*5200+Math.random()*1800,function(){
+        botOpening(b);
+      });
+    });
+    /* Người bị câm lặng là máy: chỉ gật/lắc trong lúc làng thảo luận. */
+    var silenced=P(G.silencedToday);
+    if(silenced&&isBot(silenced)&&silenced.alive){
+      once("silence:"+G.night,7000,function(){
+        if(G.phase==="day"&&G.daySub==="discuss"&&silenced.alive)
+          addChat(silenced.id,chance(.5)?"gật đầu":"lắc đầu","public","gesture");
+      });
+    }
+  }
+  if(G.phase==="day"&&G.daySub==="vote"){
+    aliveBots().forEach(function(b,i){
+      if(G.dayVotes[b.id])return;
+      once("vote:"+G.night+":"+b.id,1800+i*1700+Math.random()*2600,function(){
+        if(G.phase!=="day"||G.daySub!=="vote"||!b.alive||G.dayVotes[b.id])return;
+        var choice=botVoteChoice(b);
+        if(choice!=="none"&&chance(.45)){
+          var t=P(choice);
+          if(t)botSay(b,"Mình vote "+ref(t)+". "+reasonFor(b,t)+", mình chốt phiếu này.",200,"public");
+        }
+        handleAction(b.id,{a:"dayVote",target:choice});
+      });
+    });
+  }
+  if(G.phase==="day"&&G.daySub==="hunter_pick"&&G.votePending){
+    var hunter=P(G.votePending.lynchedId);
+    if(hunter&&isBot(hunter)&&!G.votePending.hunterDone){
+      once("hunterpick:"+G.night+":"+hunter.id,2200,function(){
+        if(G.phase!=="day"||G.daySub!=="hunter_pick"||!G.votePending)return;
+        var t=topSuspect(hunter,function(p){return p.alive;});
+        handleAction(hunter.id,{a:"hunterShot",target:t?t.id:null});
+      });
+    }
+  }
+  if(G.phase==="gameover"){
+    G.players.filter(isBot).slice(0,3).forEach(function(b,i){
+      once("gg:"+b.id+":"+(G.winner?G.winner.type:""),1500+i*2800,function(){
+        if(G.phase!=="gameover")return;
+        var won=myResult(b)==="win";
+        botSay(b,won?rnd([
+          "Thắng rồi! Ván này mình chơi hay không mọi người?",
+          "Haha, phe mình thắng. Chơi ván nữa không cả nhà?"
+        ]):rnd([
+          "Thua rồi, tiếc quá. Ván sau mình phục thù nhé.",
+          "Ôi trời, hóa ra sói ở ngay cạnh mình mà không biết. Ván nữa đi mọi người."
+        ]),300,"public");
+      });
+    });
+  }
+}
+
+/* ---------- Ban ngày online: thảo luận bằng giọng nói, hết giờ tự vote ---------- */
+function hostTimer(action){
+  if(G.phase!=="day"||G.daySub!=="discuss")return;
+  if(action==="start"){G.timerRunning=true;G.timerEndsAt=Date.now()+G.timerLeft*1000;}
+  if(action==="pause"){G.timerLeft=Math.max(0,Math.round((G.timerEndsAt-Date.now())/1000));G.timerRunning=false;}
+  if(action==="reset"){G.timerLeft=G.discussMin*60;G.timerRunning=true;G.timerEndsAt=Date.now()+G.timerLeft*1000;}
+  pushViews();
 }
 function finalizeLynch(lynchedId,hunterShotId){
   var lynched=P(lynchedId);
@@ -1421,9 +2363,10 @@ function finalizeLynch(lynchedId,hunterShotId){
     }
   }
   applyDeaths(deaths);
+  var tallyInfo=G._tallyInfo||{tally:[],noneCount:0};
   G.voteInfo={lynched:{id:lynched.id,name:lynched.name,seat:seatOf(lynched)},
     extraDeaths:extra.map(function(id){var p=P(id);return{id:id,name:p.name,seat:seatOf(p)};}),
-    hunterShot:!!hunterShotId};
+    hunterShot:!!hunterShotId,tally:tallyInfo.tally,noneCount:tallyInfo.noneCount,tie:false};
   G.log.unshift("Ngày "+G.night+": "+label(lynched)+" bị vote treo cổ."+
     (extra.length?" "+label(P(extra[0]))+" chết theo.":""));
   G.votePending=null;
@@ -1475,12 +2418,31 @@ function handleAction(pid,msg){
     p.seat=seat;pushViews();return;
   }
   if(a==="ready"&&G.phase==="reveal"){p.ready=!!msg.ready;pushViews();return;}
+  if(a==="chat"){handleChatAct(p,msg);return;}
+  if(a==="voiceNote"){handleVoiceNote(p,msg);return;}
+  if(a==="dayVote"&&G.phase==="day"&&G.daySub==="vote"&&p.alive){
+    var vt=msg.target;
+    if(vt!=="none"){var vp=P(vt);if(!vp||!vp.alive)return;}
+    if(G.dayVotes[pid]&&G.dayVotes[pid]!==vt)
+      G.voteChanges[pid]=(G.voteChanges[pid]||0)+1;
+    G.dayVotes[pid]=vt;
+    pushViews();
+    maybeCloseVote();
+    return;
+  }
   if(a==="hunterShot"&&G.phase==="day"&&G.daySub==="hunter_pick"&&G.votePending&&G.votePending.lynchedId===pid){
     var shotT=P(msg.target);
     if(msg.target&&(!shotT||!shotT.alive||msg.target===pid))return;
     G.votePending.hunterShotId=msg.target||null;
     G.votePending.hunterDone=true;
-    pushViews();return;
+    pushViews();
+    /* Thợ săn chọn xong là tự công bố kết quả cuối luôn, không chờ
+       chủ phòng bấm thêm — đúng nhịp chơi online. */
+    setTimeout(function(){
+      if(G&&G.phase==="day"&&G.daySub==="hunter_pick"&&G.votePending&&G.votePending.hunterDone)
+        hostAnnounceFinal();
+    },1600);
+    return;
   }
   if(a==="hunter"&&G.phase==="hunter"&&G.hunterCtx&&G.hunterCtx.hunterId===pid){
     var target=P(msg.target);
@@ -1606,7 +2568,7 @@ function publicPlayers(viewer){
     /* Không lộ thân phận người chết: vai chỉ hiện khi ván kết thúc
        để lật bài mọi người. Ngoại lệ Chán đời nằm ở winner text. */
     var role=(G.phase==="gameover")?p.role:null;
-    return{id:p.id,name:p.name,seat:seatOf(p),alive:p.alive,online:!!p.online,isHost:p.isHost,
+    return{id:p.id,name:p.name,seat:seatOf(p),alive:p.alive,online:!!p.online,isHost:p.isHost,isBot:isBot(p),
            role:role,ready:p.ready};
   });
 }
@@ -1776,7 +2738,9 @@ function buildView(pid){
         potions:me.role==="witch"?{save:G.potions.save,poison:G.potions.poison}:null,
         seerLog:G.seerLog[me.id]||[],
         silencedToday:G.silencedToday===me.id&&me.alive,
+        isPack:isPack(me),
         notice:G.notices[me.id]||null},
+    chat:chatForView(me),
     readyCount:G.players.filter(function(p){return p.ready;}).length,
     log:G.log.slice(0,8),winner:G.winner,gameoverInfo:G.gameoverInfo,dawnInfo:G.dawnInfo,
     hostNow:Date.now()};
@@ -1788,6 +2752,12 @@ function buildView(pid){
     v.daySub=G.daySub;
     v.timer={running:G.timerRunning,endsAt:G.timerEndsAt,left:G.timerLeft,discussMin:G.discussMin};
     v.voteInfo=G.voteInfo;
+    v.vote={myVote:(G.dayVotes||{})[me.id]||null,
+      votedCount:Object.keys(G.dayVotes||{}).length,
+      aliveCount:alivePlayers().length,
+      endsAt:G.voteEndsAt||0,
+      candidates:alivePlayers().slice().sort(function(a,b){return a.seat-b.seat;})
+        .map(function(x){return{id:x.id,name:x.name,seat:seatOf(x),isBot:isBot(x)};})};
     if(G.daySub==="hunter_pick"&&G.votePending){
       v.hunterPick={amHunter:G.votePending.lynchedId===me.id,
         done:G.votePending.hunterDone,
@@ -1804,7 +2774,8 @@ function buildView(pid){
     v.phaseKey="hunter"+G.night+"-"+G.hunterCtx.after;
   }
   if(me.isHost){
-    v.host={target:G.target,deck:G.deck,discussMin:G.discussMin};
+    v.host={target:G.target,deck:G.deck,discussMin:G.discussMin,
+            botCount:G.players.filter(isBot).length};
   }
   return v;
 }
@@ -1916,6 +2887,7 @@ function guestOnRaw(msg){
         if(C.pendingAct&&seq>C.pendingAct.seqAtSend)clearPendingAct();
         C.view=obj.view;C.error="";render();
       }
+      if(obj.t==="voiceNote"){playVoiceNote(obj);return;}
       if(obj.t==="closed"){leaveToHome(obj.reason||"Phòng đã đóng.");}
     });
   }
@@ -2074,6 +3046,7 @@ function createRoom(name){
     C.transport=t;C.status="";
     newGame(name);
     saveLastRoom(true);
+    if(C.autoFillBots){C.autoFillBots=false;fillBots();}
     C.lastGuestMsgAt=Date.now();
     pushViews();
     startHostLoop();
@@ -2085,8 +3058,13 @@ function startHostLoop(){
     if(C.mode!=="host"||!G)return;
     var changed=false;
     G.players.forEach(function(p){
+      if(isBot(p)){p.online=true;return;}
       if(!p.isHost&&p.online&&p.lastSeen&&Date.now()-p.lastSeen>20000){p.online=false;changed=true;}
     });
+    if(G.phase==="day"&&G.daySub==="discuss"&&G.timerRunning&&Date.now()>=G.timerEndsAt)
+      hostStartVote();
+    if(G.phase==="day"&&G.daySub==="vote"&&G.voteEndsAt&&Date.now()>=G.voteEndsAt)
+      closeVote();
     if(changed&&(G.phase==="lobby"||G.phase==="day"))pushViews();
     else if(G.phase==="night")render(); /* cập nhật chỉ báo đã xong */
     /* Khách ping mỗi 6 giây; im lặng quá lâu nghĩa là kênh của chủ
@@ -2134,8 +3112,10 @@ function restoreHostRoom(saved){
     G.players.forEach(function(p){
       p.key=null;p.pendingProve=null;
       if(p.isHost){p.cid="host";p.online=true;}
+      else if(isBot(p)){p.cid=null;p.online=true;}
       else{p.cid=null;p.online=false;}
     });
+    ensureOnlineState();
     normalizeSeats();
     C.myId=hostPlayer().id;
     C.lastGuestMsgAt=Date.now();
@@ -2223,7 +3203,7 @@ function mySeatHtml(v){
 }
 /* Sơ đồ bàn tròn: bàn ở giữa, ghế quanh vòng đúng số người của ván.
    Mỗi máy tự xoay vòng để ghế của chính mình ở dưới cùng — người ngồi
-   bên trái ngoài đời hiện ở phía trái, bên phải ở phía phải, người
+   bên trái hiện ở phía trái, bên phải ở phía phải, người
    đối diện ở phía trên, nên ai cũng nhận ra ai dù chưa quen nhau.
    Trong sảnh ghế bấm được để chọn chỗ; vào ván rồi chỉ xem. */
 function tableHtml(v,interactive){
@@ -2256,11 +3236,12 @@ function tableHtml(v,interactive){
       inner=(mine?'<span class="ctag">Bạn</span>'
               :interactive&&UI.seatSel===p.id?'<span class="ctag">Đang xếp</span>'
               :p.isHost?'<span class="ctag">★</span>':"")+
-        (!p.online?'<span class="cdot" title="Mất mạng"></span>':"")+
+        (!p.online&&!p.isBot?'<span class="cdot" title="Mất mạng"></span>':"")+
         '<span class="cnum">'+seat+'</span>'+
         '<span class="cname">'+esc(p.name)+"</span>"+
         (p.role&&v.phase==="gameover"
-          ?'<span class="crole" style="color:'+ROLES[p.role].color+'">'+esc(ROLES[p.role].name)+"</span>":"");
+          ?'<span class="crole" style="color:'+ROLES[p.role].color+'">'+esc(ROLES[p.role].name)+"</span>"
+          :p.isBot?'<span class="crole" style="color:#a8dcf5">MÁY</span>':"");
       label2="Ghế "+seat+": "+p.name+(mine?" (bạn)":"")+(p.isHost?", chủ phòng":"")+
         (p.alive?"":", đã chết")+(!p.online?", mất mạng":"");
     }
@@ -2277,10 +3258,13 @@ function playerList(v,showReady){
       '<span class="ava seat">'+p.seat+'</span>'+
       '<span class="grow">'+esc(seatLabel(p))+(p.id===v.me.id?' <span class="muted">(bạn)</span>':"")+'</span>'+
       (p.isHost?'<span class="badge">Chủ phòng</span>':"")+
+      (p.isBot?'<span class="badge bot">MÁY</span>':"")+
       (!p.alive?'<span class="badge grey">Đã chết</span>':"")+
       (p.role&&v.phase==="gameover"?'<span class="badge">'+esc(ROLES[p.role].name)+'</span>':"")+
       (showReady?(p.ready?'<span class="badge">Đã xem vai</span>':'<span class="badge grey">Chưa xem</span>'):"")+
-      (!p.online?'<span class="badge red">Mất mạng</span>':"")+
+      (!p.online&&!p.isBot?'<span class="badge red">Mất mạng</span>':"")+
+      (v.phase==="lobby"&&v.me.isHost&&!p.isHost
+        ?'<button class="btn small ghost" data-act="kick" data-arg="'+p.id+'" style="min-height:38px;padding:6px 10px">'+(p.isBot?"Bỏ máy":"Mời ra")+"</button>":"")+
       '</div>';
   }).join("")+"</div>";
 }
@@ -2382,7 +3366,7 @@ function silencedNoticeHtml(v){
   if(!v.me.silencedToday)return"";
   return '<div class="silencenotice" role="status"><div class="sn-title">'+icon("silencer","#d9c6ff",32)+
     "<span>Bạn bị câm lặng hôm nay</span></div>"+
-    '<div class="sn-sub">Hôm nay bạn không được nói — chỉ gật/lắc đầu, vẫn vote giơ tay được như thường.</div></div>';
+    '<div class="sn-sub">Hôm nay bạn không được nói — chỉ bấm gật/lắc đầu trong phòng, vẫn vote trong app như thường.</div></div>';
 }
 function wolfBannerHtml(v){
   /* Băng Phe Sói màu đỏ chung cho mọi con sói: đồng bọn sói đều tô
@@ -2464,40 +3448,6 @@ function privateInfoHtml(v){
   }
   return bits.join("");
 }
-/* Thứ tự gọi đêm của chủ phòng, thật ngắn: mỗi dòng chỉ số thứ tự
-   + tên gọi, không mô tả thêm. Lọc đúng theo bộ bài (setup) của ván
-   này: lá nào không có trong bộ bài thì không có dòng gọi đó, thứ
-   tự tương đối giữ nguyên như đã thống nhất. Cupid chỉ gọi ở đêm 1
-   để ghép đôi; cặp đôi không phải bấm Xong nên không có dòng gọi
-   phe Cupid ở các đêm sau. Sói
-   con, Dân làng, Già làng, Bán sói và Chán đời không có dòng gọi
-   riêng. Danh sách chỉ dựa vào bộ bài và số đêm — không đổi theo
-   ai còn sống hay đã chết, để chủ phòng cứ gọi đủ như nhau mỗi
-   đêm. Chỉ máy chủ phòng mới có v.host.deck nên máy người chơi
-   không thấy khối này và cũng không nhận được bộ bài. */
-function callOrderHtml(v,nightOverride){
-  if(!v.me.isHost||!v.host||!v.host.deck)return"";
-  var deck=v.host.deck;
-  var night=nightOverride||(v.phase==="reveal"?1:v.night);
-  if(!night||night<1)night=1;
-  var steps=[];
-  if(night===1&&(deck.cupid||0)>0)steps.push("Cupid");
-  if((deck.guard||0)>0)steps.push("Bảo vệ");
-  if(((deck.wolf||0)+(deck.silencer||0))>0)steps.push("Đàn sói");
-  if((deck.silencer||0)>0)steps.push("Sói câm lặng");
-  if((deck.seer||0)>0)steps.push("Tiên tri");
-  if((deck.witch||0)>0)steps.push("Phù thủy");
-  if((deck.hunter||0)>0)steps.push("Thợ săn");
-  if(!steps.length)return"";
-  return '<section class="callorder" aria-label="Thứ tự gọi đêm '+night+'">'+
-    '<div class="co-head">'+icon("moon","#f2b84b",22)+
-    '<div class="co-title">Thứ tự gọi đêm '+night+"</div>"+
-    '<span class="badge">Chủ phòng</span></div>'+
-    "<ol>"+steps.map(function(name,i){
-      return "<li><span class=\"co-num\">"+(i+1)+"</span>"+
-        '<span class="co-name">'+esc(name)+"</span></li>";
-    }).join("")+"</ol></section>";
-}
 function logHtml(v){
   if(!v.log||!v.log.length)return"";
   return '<div class="card"><b>Diễn biến</b>'+v.log.map(function(l){
@@ -2506,6 +3456,228 @@ function logHtml(v){
 }
 function hostBar(btnHtml){
   return '<div class="hostbar"><div class="inner">'+btnHtml+"</div></div>";
+}
+
+/* ---------- Trò chuyện giọng nói trong phòng ----------
+   Máy nói bằng tiếng thật (giọng đọc của máy, mỗi máy một cao độ
+   khác nhau), người bấm mic nói và máy nghe rồi đáp lại. Bong bóng
+   chữ chỉ là phụ đề để biết ai vừa nói gì. Ai không có mic hoặc
+   trình duyệt không nhận giọng nói thì gõ chữ thay thế. */
+function chatChannelFor(v){
+  if(v.phase==="night"||v.phase==="dawn_wait"){
+    if(v.me.alive&&v.me.isPack)return"wolf";
+    if(!v.me.alive)return"ghost";
+    return null;
+  }
+  if(!v.me.alive&&v.phase!=="lobby"&&v.phase!=="reveal"&&v.phase!=="gameover")
+    return"ghost";
+  return"public";
+}
+function chatHtml(v){
+  var ch=chatChannelFor(v);
+  if(!ch)return"";
+  var title=ch==="wolf"?"Đàn sói trao đổi riêng"
+    :ch==="ghost"?"Người đã chết trao đổi riêng"
+    :v.phase==="day"?"Thảo luận bằng giọng nói"
+    :v.phase==="gameover"?"Trò chuyện sau ván":"Trò chuyện trong phòng";
+  var msgs=(v.chat||[]).filter(function(m){return m.ch===ch;});
+  var h='<div class="card chatcard"><div class="chathead">'+
+    icon(ch==="wolf"?"wolf":"mic","#ffd98a",22)+
+    '<span class="ct">'+title+"</span>"+
+    '<button class="btn voicebtn'+(UI.voiceOn?" on":"")+'" data-act="voiceToggle">'+
+    icon("volume","currentColor",17)+(UI.voiceOn?"Đang nghe máy nói":"Bật tiếng máy nói")+"</button></div>";
+  if(ch==="public"&&v.phase==="day"&&v.me.alive&&!v.me.silencedToday)
+    h+='<p class="muted small" style="margin:0 0 8px;line-height:1.55">Nói chuyện như người với người: bấm nút mic ở dưới rồi nói, gọi tên hoặc số ghế của máy là máy nghe và đáp lại bằng tiếng. Chữ ở đây chỉ là phụ đề của lời nói.</p>';
+  h+='<div class="chatlog" id="chatLog">';
+  if(!msgs.length)
+    h+='<p class="muted small center" style="margin:8px 0">Chưa ai nói gì. '+
+      (ch==="public"?"Bấm mic nói câu đầu tiên đi.":"")+"</p>";
+  h+=msgs.map(function(m){
+    if(m.system)
+      return '<div class="msg system"><div class="bubble">'+esc(m.text)+"</div></div>";
+    var mine=m.pid===v.me.id;
+    return '<div class="msg'+(m.isBot?" bot":"")+(mine?" mine":"")+(m.kind==="gesture"?" gesture":"")+'">'+
+      '<span class="mava">'+(m.seat||"")+"</span>"+
+      '<div class="bubble"><div class="mname">'+esc(seatLabel(m))+
+      (m.isBot?' · <span style="color:#a8dcf5">MÁY</span>':"")+(mine?" · bạn":"")+"</div>"+
+      esc(m.text)+
+      (m.kind==="voice"&&UI.voiceNotes[m.id]
+        ?'<div><button class="btn small playnote" data-act="playNote" data-arg="'+m.id+'">Nghe lại giọng nói</button></div>'
+        :"")+
+      "</div></div>";
+  }).join("");
+  h+="</div>";
+  var silenced=v.me.silencedToday&&ch==="public"&&v.phase==="day";
+  if(silenced){
+    h+='<div class="gesturerow">'+
+      '<button class="btn" data-act="gesture" data-arg="gat">Gật đầu</button>'+
+      '<button class="btn" data-act="gesture" data-arg="lac">Lắc đầu</button></div>'+
+      '<p class="muted small center" style="margin:9px 0 0">Bạn đang bị câm lặng: chỉ gật/lắc được, nhưng vẫn vote trong app như thường.</p>';
+  }else{
+    h+='<button class="btn primary" data-act="micToggle" style="min-height:64px;font-size:18px;margin-top:11px'+
+      (UI.micOn?';background:linear-gradient(180deg,#ff8a7a,#e5534b);color:#fff':"")+'">'+
+      icon("mic","currentColor",26)+
+      (UI.micOn?"Đang nghe bạn nói… bấm lần nữa để gửi":"Bấm vào đây rồi nói chuyện")+"</button>";
+    if(UI.showTextInput){
+      h+='<div class="chatrow">'+
+        '<input type="text" id="chatInput" maxlength="400" autocomplete="off" placeholder="Gõ chữ thay cho nói" value="'+esc(UI.chatText||"")+'">'+
+        '<button class="btn primary sendbtn" data-act="chatSend">Gửi</button></div>';
+    }else{
+      h+='<button class="btn ghost small" data-act="toggleTextInput" style="margin:8px auto 0;display:flex">Không dùng được mic? Gõ chữ thay thế</button>';
+    }
+  }
+  return h+"</div>";
+}
+function sendChatText(text,kind){
+  var v=C.view;if(!v)return;
+  var ch=chatChannelFor(v);if(!ch)return;
+  var obj={t:"act",a:"chat",ch:ch,kind:kind||"say",text:text,mid:uid()};
+  if(C.mode==="host"){handleAction(C.myId,obj);maybeEndNight();}
+  else if(C.transport&&C.hostKey)sendGuestRaw(obj);
+  else toast("Mất kết nối phòng — chờ nối lại rồi nói tiếp nhé.");
+}
+function sendVoiceNote(audio,mime,transcript){
+  var v=C.view;if(!v)return;
+  var ch=chatChannelFor(v);if(!ch)return;
+  var obj={t:"act",a:"voiceNote",ch:ch,audio:audio,mime:mime,text:transcript||""};
+  if(C.mode==="host")handleAction(C.myId,obj);
+  else if(C.transport&&C.hostKey)sendGuestRaw(obj);
+}
+var _ttsQueue=[],_ttsSpeaking=false;
+function speakText(text,seat,isSystem){
+  if(!UI.voiceOn||!("speechSynthesis" in window))return;
+  _ttsQueue.push({text:text,seat:seat||1,system:!!isSystem});
+  pumpTts();
+}
+function pumpTts(){
+  if(_ttsSpeaking||!_ttsQueue.length||!("speechSynthesis" in window))return;
+  var item=_ttsQueue.shift();
+  var u=new SpeechSynthesisUtterance(item.text);
+  u.lang="vi-VN";
+  u.rate=item.system?1.0:1.04;
+  u.pitch=item.system?0.85:0.82+((item.seat-1)%6)*0.13;
+  try{
+    var voices=window.speechSynthesis.getVoices()||[];
+    var vi=voices.filter(function(x){return /^vi/i.test(x.lang);});
+    if(vi.length)u.voice=vi[(item.seat-1)%vi.length];
+  }catch(e){}
+  _ttsSpeaking=true;
+  u.onend=u.onerror=function(){_ttsSpeaking=false;pumpTts();};
+  try{window.speechSynthesis.speak(u);}
+  catch(e){_ttsSpeaking=false;}
+}
+function speakNewMessages(v){
+  if(!v||!v.chat)return;
+  v.chat.forEach(function(m){
+    if(UI.spokenIds[m.id])return;
+    UI.spokenIds[m.id]=1;
+    if(!UI.voiceOn)return;
+    if(m.pid===v.me.id)return;
+    if(m.kind==="gesture")return;
+    if(m.isBot||m.system)speakText(m.text,m.seat,m.system);
+  });
+}
+function playVoiceNote(note){
+  if(!note||!note.audio)return;
+  UI.voiceNotes[note.id]={audio:note.audio,mime:note.mime};
+  if(UI.voiceOn){
+    try{
+      var a=new Audio("data:"+(note.mime||"audio/webm")+";base64,"+note.audio);
+      a.play().catch(function(){});
+    }catch(e){}
+  }
+}
+var _mic=null;
+function micToggle(){
+  if(_mic){stopMic();return;}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+  if(!SR&&!canRecord){
+    toast("Trình duyệt này không hỗ trợ mic — bạn gõ chữ ở ô bên cạnh, máy vẫn đọc và đáp lại bằng tiếng.");
+    return;
+  }
+  _mic={rec:null,recorder:null,chunks:[],transcript:"",stream:null,stopping:false};
+  UI.micOn=true;render();
+  if(SR){
+    try{
+      var rec=new SR();
+      rec.lang="vi-VN";rec.interimResults=true;rec.continuous=true;
+      rec.onresult=function(ev){
+        var finalText="",interim="";
+        for(var i=ev.resultIndex;i<ev.results.length;i++){
+          if(ev.results[i].isFinal)finalText+=ev.results[i][0].transcript;
+          else interim+=ev.results[i][0].transcript;
+        }
+        if(_mic){
+          if(finalText)_mic.transcript=(_mic.transcript+" "+finalText).trim();
+          UI.chatText=(_mic.transcript+" "+interim).trim();
+          var input=$("chatInput");
+          if(input)input.value=UI.chatText;
+        }
+      };
+      rec.onerror=function(){};
+      rec.onend=function(){
+        if(_mic&&!_mic.stopping){try{rec.start();}catch(e){}}
+      };
+      _mic.rec=rec;rec.start();
+    }catch(e){}
+  }
+  if(canRecord){
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      if(!_mic){stream.getTracks().forEach(function(t){t.stop();});return;}
+      _mic.stream=stream;
+      var mime="";
+      ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"]
+        .forEach(function(m){
+          if(!mime&&window.MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))mime=m;
+        });
+      try{
+        var recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+        _mic.recorder=recorder;_mic.mime=mime||recorder.mimeType||"audio/webm";
+        recorder.ondataavailable=function(ev){
+          if(ev.data&&ev.data.size&&_mic)_mic.chunks.push(ev.data);
+        };
+        recorder.start();
+      }catch(e){}
+    }).catch(function(){
+      if(_mic&&!_mic.rec){
+        _mic=null;UI.micOn=false;render();
+        toast("Chưa được cấp quyền mic — bạn gõ chữ thay thế, máy vẫn đáp lại bằng tiếng.");
+      }
+    });
+  }
+  setTimeout(function(){if(_mic)stopMic();},30000);
+}
+function stopMic(){
+  if(!_mic)return;
+  var mic=_mic;_mic=null;mic.stopping=true;
+  UI.micOn=false;
+  if(mic.rec){try{mic.rec.stop();}catch(e){}}
+  var transcript=(mic.transcript||UI.chatText||"").trim();
+  UI.chatText="";
+  function finish(audio){
+    if(mic.stream)mic.stream.getTracks().forEach(function(t){t.stop();});
+    if(audio)sendVoiceNote(audio,mic.mime||"audio/webm",transcript);
+    else if(transcript)sendChatText(transcript,"say");
+    else toast("Chưa nghe rõ câu nào — bấm mic nói lại, hoặc gõ chữ giúp mình nhé.");
+    render();
+  }
+  if(mic.recorder&&mic.recorder.state!=="inactive"){
+    mic.recorder.onstop=function(){
+      try{
+        var blob=new Blob(mic.chunks,{type:mic.mime||"audio/webm"});
+        if(!blob.size){finish(null);return;}
+        var reader=new FileReader();
+        reader.onload=function(){
+          var data=String(reader.result||"");
+          finish(data.indexOf(",")>=0?data.split(",")[1]:"");
+        };
+        reader.onerror=function(){finish(null);};
+        reader.readAsDataURL(blob);
+      }catch(e){finish(null);}
+    };
+    try{mic.recorder.stop();}catch(e){finish(null);}
+  }else finish(null);
 }
 
 function lastRoomHtml(){
@@ -2534,7 +3706,8 @@ function renderHome(){
   $("app").innerHTML=
   '<div class="topbar"><span></span><button class="iconbtn" data-act="info" aria-label="Chức năng các lá bài">i</button></div>'+
   '<div class="hero"><div class="moon">'+icon("moon","#f2b84b",74)+"</div>"+
-  "<h1>Ma Sói</h1></div>"+
+  "<h1>Ma Sói</h1>"+
+  '<p>Chơi online cùng bạn bè, thiếu người thì thêm máy cho đủ bàn. Máy biết nói chuyện bằng giọng nói, biết suy luận và vote như người chơi thật.</p></div>'+
   (C.status?'<div class="spin"></div><p class="center muted">'+esc(C.status)+"</p>":"")+
   (C.error?'<p class="err center">'+esc(C.error)+"</p>":"")+
   lastRoomHtml()+
@@ -2542,7 +3715,10 @@ function renderHome(){
   '<div class="card"><label class="flabel" for="myname">Tên của bạn (bắt buộc)</label>'+
   '<input type="text" id="myname" maxlength="24" placeholder="Ví dụ: Toại" autocomplete="off" value="'+esc(C.name||"")+'">'+
   '<div style="height:14px"></div>'+
-  '<button class="btn primary" data-act="create" '+(C.status?"disabled":"")+">Tạo phòng mới</button>"+
+  '<button class="btn primary" data-act="createBots" '+(C.status?"disabled":"")+">Chơi với máy — đủ bàn ngay</button>"+
+  '<div style="height:10px"></div>'+
+  '<button class="btn" data-act="create" '+(C.status?"disabled":"")+">Tạo phòng online mời bạn bè</button>"+
+  '<p class="muted small center" style="margin:10px 0 0;line-height:1.55">Bạn bè vào phòng bằng mã hoặc QR. Thiếu người, chủ phòng bấm thêm máy là đủ bàn, máy sẽ nói chuyện và chơi cùng cả làng.</p>'+
   '<p class="muted small center" style="margin:14px 0">— hoặc vào phòng của bạn bè —</p>'+
   '<label class="flabel" for="roomcode">Mã phòng</label>'+
   '<input type="text" id="roomcode" class="code" maxlength="5" placeholder="ABCDE" autocomplete="off" value="'+esc(prefill)+'">'+
@@ -2567,10 +3743,16 @@ function renderLobby(v){
      (selPlayer
        ?'<p class="muted small center seathint">Đang xếp chỗ cho <b>'+esc(seatLabel(selPlayer))+'</b> — bấm ghế đích để chuyển sang, ghế đích có người thì hai người đổi chỗ. Bấm lại vào người đó để hủy.</p>'
        :v.me.isHost
-         ?'<p class="muted small center seathint">Bấm <b>ghế trống</b> đúng vị trí bạn đang ngồi ngoài đời để đổi ghế của bạn. Xếp chỗ cho người khác: bấm vào người đó, rồi bấm ghế đích.</p>'
-         :'<p class="muted small center seathint">Bấm <b>ghế trống</b> đúng vị trí bạn đang ngồi ngoài đời. Ghế của bạn luôn ở dưới cùng, người bên trái/phải và đối diện hiện đúng vị trí như ngoài đời.</p>')+
+         ?'<p class="muted small center seathint">Bấm <b>ghế trống</b> để đổi ghế của bạn. Xếp chỗ cho người khác hoặc cho máy: bấm vào người đó, rồi bấm ghế đích.</p>'
+         :'<p class="muted small center seathint">Bấm <b>ghế trống</b> để chọn chỗ ngồi của bạn quanh bàn online. Ghế của bạn luôn ở dưới cùng sơ đồ.</p>')+
      "</div>";
-  h+='<div class="card"><b>Người chơi ('+v.joined+')</b>'+playerList(v,false)+"</div>";
+  h+='<div class="card"><b>Người chơi ('+v.joined+')</b>'+playerList(v,false)+
+     (v.me.isHost
+       ?'<div class="botrow"><button class="btn" data-act="addBot" '+(v.joined>=18?"disabled":"")+">"+icon("bot","#a8dcf5",20)+" Thêm một máy</button>"+
+        '<button class="btn" data-act="fillBots" '+(v.joined>=(v.host?v.host.target:8)?"disabled":"")+">Thêm máy cho đủ bàn</button></div>"+
+        '<p class="muted small" style="line-height:1.55;margin:8px 0 0">Máy chơi như người thật: nhận vai, hành động ban đêm, nói chuyện bằng giọng nói, suy luận và vote ban ngày. Bạn bè vào phòng mà bàn đã đầy máy thì một máy sẽ tự nhường ghế.</p>'
+       :"")+"</div>";
+  h+=chatHtml(v);
   if(v.me.isHost){
     var deck=v.host.deck,total=deckTotal(deck),pack=packCount(deck);
     h+='<div class="card"><h3 style="font-size:20px">Setup ván</h3>'+
@@ -2601,12 +3783,12 @@ function renderLobby(v){
     else if(!okWaking)h+='<p class="err center">Cần ít nhất 1 Sói hoặc Sói câm lặng dậy cắn ban đêm — Sói con không dậy cùng đàn sói.</p>';
     else if(!okJoined)h+='<p class="muted small center">Chờ đủ '+v.host.target+" người vào phòng rồi chia bài.</p>";
     h+=
-       '<div class="switchrow"><div><b>Thời gian thảo luận</b><div class="muted small">Đồng hồ ban ngày</div></div>'+
+       '<div class="switchrow"><div><b>Thời gian thảo luận</b><div class="muted small">Hết giờ tự chuyển sang vote trong app</div></div>'+
        '<div class="stepper"><button data-act="discuss" data-arg="-1">−</button><span class="num" style="font-size:20px">'+v.host.discussMin+' phút</span><button data-act="discuss" data-arg="1">+</button></div></div>';
     h+="</div>";
     h+=hostBar('<button class="btn primary" data-act="start" '+((okTotal&&okJoined&&okPack&&okWaking)?"":"disabled")+">Chia bài ngẫu nhiên</button>");
   }else{
-    h+='<div class="card center"><div class="spin"></div><p class="muted">Chờ chủ phòng setup và chia bài…<br>Hiện có <b style="color:var(--ink)">'+v.joined+" người</b> trong phòng.</p></div>";
+    h+='<div class="card center"><div class="spin"></div><p class="muted">Chờ chủ phòng setup và chia bài…<br>Hiện có <b style="color:var(--ink)">'+v.joined+" người</b> trong phòng. Trong lúc chờ, cứ bấm mic nói chuyện với cả làng và các máy ở trên.</p></div>";
   }
   $("app").innerHTML=h;
   fillQr(v.code);
@@ -2615,13 +3797,13 @@ function renderReveal(v){
   document.body.classList.remove("night");
   var h=topbar(v);
   h+='<h2 class="center" style="font-size:30px;margin-top:10px">Đã chia bài</h2>'+
-     '<p class="muted center">Giữ lá bài để lật xem vai của riêng bạn, đừng để người bên cạnh thấy.</p>';
+     '<p class="muted center">Giữ lá bài để lật xem vai của riêng bạn.</p>';
   h+=mySeatHtml(v);
-  h+=callOrderHtml(v);
   h+=holdRoleHtml(v,true);
   h+='<div style="height:12px"></div><button class="btn '+(v.me.ready?"":"primary")+'" data-act="ready" '+(UI.actPending?"disabled":"")+">"+
      (UI.actPending?"Đang gửi…":v.me.ready?"Đã sẵn sàng ✓ (bấm để hủy)":"Tôi đã xem vai, sẵn sàng")+"</button>";
   h+='<div class="card"><b>Đã xem vai: '+v.readyCount+" / "+v.joined+"</b>"+tableHtml(v,false)+playerList(v,true)+"</div>";
+  h+=chatHtml(v);
   if(v.me.isHost){
     h+=hostBar('<button class="btn primary" data-act="startNight">Bắt đầu đêm 1 — cả làng đi ngủ</button>');
   }else{
@@ -2709,7 +3891,7 @@ function actionHtml(v){
     var ready=UI.sel.length===(a.type==="cupid"?2:1);
     if(a.type==="wolves"&&a.silenceOptions&&!a.silenceDone){
       h+='<b style="display:block;margin-top:6px">Sói câm lặng — chọn người câm lặng ngày mai</b>'+
-         '<p class="muted small">Người đó ngày mai không được nói, chỉ gật/lắc, vẫn vote ngoài đời được. Chỉ người đó được biết — sáng mai máy của riêng người đó hiện thông báo, người khác không biết ai bị câm lặng. Được tự câm lặng chính mình. Không trùng người đêm trước.</p>'+
+         '<p class="muted small">Người đó ngày mai không được nói, chỉ gật/lắc, vẫn vote trong app được. Chỉ người đó được biết — sáng mai máy của riêng người đó hiện thông báo, người khác không biết ai bị câm lặng. Được tự câm lặng chính mình. Không trùng người đêm trước.</p>'+
          '<div class="opts">'+a.silenceOptions.map(function(o){
            var sel=UI.silenceSel===o.id;
            return '<button class="opt'+(sel?" sel":"")+'" data-act="silenceOpt" data-arg="'+o.id+'" '+((o.disabled||UI.actPending)?"disabled":"")+'>'+
@@ -2743,22 +3925,22 @@ function renderNight(v){
      chức năng. Từ đêm thứ hai trở đi băng mới đẩy xuống chỗ giữ
      xem phe (Phe của tôi), màn hình chính không hiện nữa. */
   if(v.night===1)h+=cupidBannerHtml(v,true);
-  h+=callOrderHtml(v);
-  h+='<p class="muted small center" style="margin:6px 0 0">Mọi chức năng đang mở song song — thao tác xong bấm Xong trên máy mình.</p>';
+  h+='<p class="muted small center" style="margin:6px 0 0">Mọi chức năng đang mở song song ngay trong app — thao tác xong bấm Xong trên máy mình. Đàn sói trao đổi riêng ở khung dưới phần chức năng.</p>';
   if(v.action){
     h+=actionHtml(v);
   }else{
     h+='<div class="card nightwait"><div class="moon">'+icon("moon","#f2b84b",72)+"</div>"+
        "<h2>Đang chờ</h2><p>"+
        (v.me.alive
-         ?"Bạn không có chức năng đêm nay. Nhắm mắt chờ trời sáng — màn hình mọi người đều sáng như nhau."
-         :"Bạn đã chết — giữ im lặng, chờ trời sáng.")+"</p></div>";
+         ?"Bạn không có chức năng đêm nay. Chờ trời sáng, cả làng sẽ thảo luận bằng giọng nói trong phòng."
+         :"Bạn đã chết — bạn vẫn trao đổi riêng được với người đã chết ở khung dưới.")+"</p></div>";
   }
   /* Lá bài của tôi nằm trên sơ đồ chỗ ngồi: giữ để xem thì lá bài
      lật ra ngay tại chỗ và phần chức năng ở ngay dưới lá bài hiện
      trong tầm mắt, sơ đồ chỗ ngồi bị đẩy xuống dưới. Để lá bài ở
      cuối trang như trước thì khi giữ không cuộn được, không thấy
      phần chức năng bên dưới. */
+  h+=chatHtml(v);
   h+=holdRoleHtml(v);
   h+='<div class="card"><b>Chỗ ngồi quanh bàn</b>'+tableHtml(v,false)+"</div>";
   $("app").innerHTML=h;
@@ -2770,7 +3952,7 @@ function renderDawnWait(v){
      '<div class="pb-name">Trời sắp sáng</div></div>';
   h+='<div class="card nightwait"><div class="moon">'+icon("sun","#f2b84b",72)+"</div>"+
     "<h2>Trời sáng</h2><p>"+
-    (v.me.isHost?"Gọi cả làng thức dậy, rồi bấm công bố kết quả buổi sáng ở dưới."
+    (v.me.isHost?"Bấm công bố kết quả buổi sáng ở dưới, cả làng sẽ thấy cùng lúc trên máy của mình."
                 :"Chờ chủ phòng công bố kết quả buổi sáng.")+"</p></div>";
   h+=holdRoleHtml(v);
   if(v.me.isHost){
@@ -2795,6 +3977,7 @@ function renderDawn(v){
   h+=turnedNoticeHtml(v);
   h+=deathsHtml(v.dawnInfo?v.dawnInfo.deaths:[]);
   h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+tableHtml(v,false)+playerList(v,false)+"</div>";
+  h+=chatHtml(v);
   h+=holdRoleHtml(v);
   if(v.me.isHost){
     h+=hostBar('<button class="btn primary" data-act="dawnContinue">Bắt đầu thảo luận</button>');
@@ -2807,50 +3990,61 @@ function renderDay(v){
   var h=topbar(v);
   h+='<h2 class="center" style="font-size:30px;margin-top:8px">Ngày '+v.night+"</h2>";
   h+=mySeatHtml(v);
-  if(!v.me.alive)h+='<p class="center" style="color:#ffb3ae;font-weight:700">Bạn đã chết — giữ im lặng, xem làng thảo luận.</p>';
+  if(!v.me.alive)h+='<p class="center" style="color:#ffb3ae;font-weight:700">Bạn đã chết — xem làng thảo luận, bạn trao đổi riêng được với người đã chết ở khung trò chuyện.</p>';
   h+=silencedNoticeHtml(v);
   if(v.daySub==="discuss"){
-    h+='<div class="card center"><div class="small muted" style="font-weight:800;letter-spacing:.14em">THẢO LUẬN</div>'+
-       '<div class="timer" id="timerText">'+fmtTime(v.timer.running?Math.round((v.timer.endsAt-(Date.now()-(v._offset||0)))/1000):v.timer.left)+"</div>";
+    h+='<div class="card center"><div class="small muted" style="font-weight:800;letter-spacing:.14em">THẢO LUẬN BẰNG GIỌNG NÓI</div>'+
+       '<div class="timer" id="timerText">'+fmtTime(v.timer.running?Math.round((v.timer.endsAt-(Date.now()-(v._offset||0)))/1000):v.timer.left)+"</div>"+
+       '<p class="muted small" style="margin:0">Hết giờ tự chuyển sang vote trong app.</p>';
     if(v.me.isHost){
-      h+='<div class="rowbtns">'+
+      h+='<div class="rowbtns" style="margin-top:10px">'+
         (v.timer.running?'<button class="btn" data-act="timer" data-arg="pause">Tạm dừng</button>'
-                        :'<button class="btn" data-act="timer" data-arg="start">Bắt đầu đếm</button>')+
+                        :'<button class="btn" data-act="timer" data-arg="start">Tiếp tục đếm</button>')+
         '<button class="btn ghost" data-act="timer" data-arg="reset">Đặt lại '+v.timer.discussMin+" phút</button></div>";
     }
     h+="</div>";
-    /* Ban ngày cũng như ban đêm: Lá bài của tôi nằm trên sơ đồ chỗ
-       ngồi, giữ để xem thì thấy phần chức năng ngay dưới lá bài. */
+    h+=chatHtml(v);
     h+=holdRoleHtml(v);
     h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+tableHtml(v,false)+playerList(v,false)+"</div>";
     h+=logHtml(v);
     if(v.me.isHost){
-      /* Chỉ máy chủ phòng có chỗ nhập kết quả vote ngoài đời.
-         Máy người chơi thường chỉ thấy trạng thái ban ngày ở trên. */
-      var aliveList=v.players.filter(function(p){return p.alive;});
-      var selName=UI.lynchSel==="none"?"Không ai bị treo"
-        :(UI.lynchSel?seatLabel(aliveList.find(function(p){return p.id===UI.lynchSel;})):null);
-      h+='<div class="card"><h3 style="font-size:21px">Kết quả vote ngoài đời</h3>'+
-         '<p class="muted small" style="line-height:1.55">Cả làng vote giơ tay/chỉ người ngoài đời xong, chủ phòng chọn kết quả ở đây rồi xác nhận. App sẽ xử lý hậu quả và công bố đồng thời trên máy mọi người.</p>'+
-         '<div class="opts">'+aliveList.map(function(pl){
-           var sel=UI.lynchSel===pl.id;
-           return '<button class="opt'+(sel?" sel":"")+'" data-act="lynchPick" data-arg="'+pl.id+'">'+
-             '<span class="ava seat">'+pl.seat+"</span>"+esc(seatLabel(pl))+
-             (pl.id===v.me.id?'<span class="note">(bạn)</span>':"")+
-             (sel?'<span class="note" style="color:var(--amber2)">Bị treo cổ</span>':"")+"</button>";
-         }).join("")+
-         '<button class="opt'+(UI.lynchSel==="none"?" sel":"")+'" data-act="lynchPick" data-arg="none">Không ai bị treo</button></div></div>';
-      h+=hostBar('<button class="btn primary" data-act="lynchConfirm" '+(UI.lynchSel?"":"disabled")+">"+
-        (!UI.lynchSel?"Chọn kết quả vote ở trên"
-          :UI.lynchConfirm?("Chắc chắn: "+esc(selName||"")+" — bấm lần nữa để công bố")
-          :("Xác nhận & công bố: "+esc(selName||"")))+"</button>");
+      h+=hostBar('<button class="btn primary" data-act="startVote">Bắt đầu vote treo cổ</button>');
     }else{
-      h+='<p class="muted small center" style="margin-top:14px">Thảo luận và vote giơ tay ngoài đời. Vote xong, chủ phòng nhập kết quả và công bố trên máy mọi người.</p>';
+      h+='<p class="muted small center" style="margin-top:14px">Thảo luận bằng giọng nói trong phòng. Hết giờ hoặc chủ phòng bấm bắt đầu, cả làng sẽ vote ngay trên máy của mình.</p>';
+    }
+  }else if(v.daySub==="vote"){
+    var vote=v.vote||{candidates:[],votedCount:0,aliveCount:0,myVote:null,endsAt:0};
+    h+='<div class="card center"><div class="small muted" style="font-weight:800;letter-spacing:.14em">VOTE TREO CỔ TRONG APP</div>'+
+       '<div class="timer" id="voteTimerText">'+fmtTime(Math.round((vote.endsAt-(Date.now()-(v._offset||0)))/1000))+"</div>"+
+       '<p class="muted" style="margin:0;line-height:1.55">Đã vote: <b style="color:var(--ink)">'+vote.votedCount+" / "+vote.aliveCount+
+       '</b> người còn sống. Đủ phiếu hoặc hết giờ là tự chốt, công bố ai vote ai. Hòa phiếu cao nhất thì không ai bị treo.</p></div>';
+    if(v.me.alive){
+      h+='<div class="card"><h3 style="font-size:21px">Phiếu của bạn</h3>'+
+         '<p class="muted small" style="line-height:1.55">Bấm chọn người bạn muốn treo cổ. Đổi phiếu được tới khi chốt vote.</p>'+
+         '<div class="opts">'+vote.candidates.map(function(c){
+           var sel=vote.myVote===c.id;
+           return '<button class="opt'+(sel?" sel":"")+'" data-act="dayVote" data-arg="'+c.id+'" '+(UI.actPending?"disabled":"")+'>'+
+             '<span class="ava seat">'+c.seat+"</span>"+esc(seatLabel(c))+
+             (c.id===v.me.id?'<span class="note">(bạn)</span>':c.isBot?'<span class="note">MÁY</span>':"")+
+             (sel?'<span class="note" style="color:var(--amber2)">Phiếu của bạn</span>':"")+"</button>";
+         }).join("")+
+         '<button class="opt'+(vote.myVote==="none"?" sel":"")+'" data-act="dayVote" data-arg="none" '+(UI.actPending?"disabled":"")+'>Không treo ai'+
+         (vote.myVote==="none"?'<span class="note" style="color:var(--amber2)">Phiếu của bạn</span>':"")+"</button></div>"+
+         (vote.myVote?'<p class="center" style="font-weight:800;color:var(--amber2)">Đã ghi nhận phiếu của bạn ✓</p>'
+                     :'<p class="muted small center">Bạn chưa vote — máy và mọi người đang vote dần.</p>')+"</div>";
+    }else{
+      h+='<div class="card center"><p class="muted">Bạn đã chết nên không vote được. Xem làng vote ở trên và trao đổi riêng với người đã chết ở khung dưới.</p></div>';
+    }
+    h+=chatHtml(v);
+    h+=holdRoleHtml(v);
+    h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+tableHtml(v,false)+playerList(v,false)+"</div>";
+    if(v.me.isHost){
+      h+=hostBar('<button class="btn primary" data-act="closeVote">Chốt vote ngay ('+vote.votedCount+"/"+vote.aliveCount+" phiếu)</button>");
     }
   }else if(v.daySub==="hunter_pick"){
     if(v.hunterPick&&v.hunterPick.amHunter){
       h+='<div class="card"><h3 style="font-size:23px">Thợ săn — chọn người bắn theo</h3>'+
-         '<p class="muted">Bạn bị vote treo cổ. Chọn một người bắn theo ngay bây giờ, trước khi chủ phòng công bố kết quả cuối.</p>'+
+         '<p class="muted">Bạn bị vote treo cổ. Chọn một người bắn theo ngay bây giờ, chọn xong app tự công bố kết quả cuối.</p>'+
          '<div class="opts">'+v.hunterPick.options.map(function(o){
            var sel=UI.sel.indexOf(o.id)>=0;
            return '<button class="opt'+(sel?" sel":"")+'" data-act="opt" data-arg="'+o.id+'">'+
@@ -2862,7 +4056,7 @@ function renderDay(v){
       h+=holdRoleHtml(v);
     }else{
       h+='<div class="card center" style="padding:34px 18px"><h3 style="font-size:24px">Đã có kết quả vote</h3>'+
-         '<p class="muted">Chờ chủ phòng công bố kết quả.</p></div>';
+         '<p class="muted">Thợ săn đang chọn người bắn theo, xong là app tự công bố kết quả cuối.</p></div>';
       h+=holdRoleHtml(v);
       h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+tableHtml(v,false)+playerList(v,false)+"</div>";
     }
@@ -2881,10 +4075,20 @@ function renderDay(v){
         h+='<div class="deathrow"><span><b>'+esc(seatLabel(d))+"</b> chết theo</span></div>";
       });
     }else{
-      h+='<p style="font-weight:700;font-size:18px">Không ai bị treo cổ.</p>';
+      h+='<p style="font-weight:700;font-size:18px">'+(info.tie?"Hòa phiếu cao nhất — không ai bị treo cổ.":"Không ai bị treo cổ.")+"</p>";
+    }
+    if(info.tally&&info.tally.length){
+      h+='<b style="display:block;margin-top:14px">Bảng phiếu — ai vote ai</b>'+
+        info.tally.map(function(t,i){
+          return '<div class="tallyrow'+(i===0&&info.lynched?" top":"")+'"><span class="ava seat" style="width:34px;height:34px;border-radius:50%;background:var(--panel2);color:var(--amber2);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">'+t.seat+"</span>"+
+            "<span>"+esc(seatLabel(t))+
+            '<span class="voters">'+(t.voters||[]).map(function(x){return esc(seatLabel(x));}).join(", ")+" đã vote</span></span>"+
+            '<span class="cnt">'+t.count+" phiếu</span></div>";
+        }).join("")+
+        (info.noneCount?'<p class="muted small">Phiếu không treo ai: '+info.noneCount+"</p>":"");
     }
     h+="</div>";
-    h+=callOrderHtml(v,v.night+1);
+    h+=chatHtml(v);
     h+=holdRoleHtml(v);
     h+='<div class="card"><b>Người còn sống: '+v.players.filter(function(p){return p.alive;}).length+"</b>"+tableHtml(v,false)+playerList(v,false)+"</div>";
     h+=logHtml(v);
@@ -2947,6 +4151,7 @@ function renderGameover(v){
   }
   h+=privateInfoHtml(v);
   h+='<div class="card"><b>Lật bài — Số ghế · Tên · Vai</b>'+tableHtml(v,false)+playerList(v,false)+"</div>";
+  h+=chatHtml(v);
   h+=logHtml(v);
   if(v.me.isHost){
     h+=hostBar('<button class="btn primary" data-act="playAgain">Chơi ván mới trong phòng này</button>');
@@ -2964,7 +4169,9 @@ function infoHtml(){
   '<div class="galhead"><h2>Chức năng các lá bài</h2>'+
   '<button class="iconbtn" data-act="infoClose" aria-label="Đóng">'+icon("x","currentColor",20)+"</button></div>"+
   '<button class="btn" data-act="gallery" style="margin:12px 0 6px">'+icon("cards","#ffd98a",22)+"Xem thư viện 12 lá bài</button>"+
-  "<ul>"+roles+"</ul>"+
+  "<h3>Chơi online với bạn bè và máy</h3>"+
+  "<p>Tạo phòng rồi gửi mã hoặc QR cho bạn bè vào chơi. Thiếu người thì chủ phòng bấm <b>Thêm máy</b> hoặc <b>Thêm máy cho đủ bàn</b> — máy nhận vai như người thật, hành động ban đêm, nói chuyện bằng giọng nói, suy luận theo diễn biến (ai vote ai, ai bênh ai, ai im lặng) và vote ban ngày. Ban ngày cả làng thảo luận bằng giọng nói ngay trong phòng: bấm nút mic để nói, gọi tên hoặc số ghế của máy là máy nghe và đáp lại; nhớ bấm <b>Bật tiếng máy nói</b> để nghe máy nói. Vote treo cổ bỏ phiếu ngay trong app, đủ phiếu hoặc hết giờ tự chốt và công bố bảng phiếu; hòa phiếu cao nhất thì không ai bị treo. Đàn sói có khung trao đổi riêng ban đêm, người đã chết trao đổi riêng với nhau.</p>"+
+  "<h3>Chức năng từng lá bài</h3><ul>"+roles+"</ul>"+
   '<button class="btn primary" data-act="infoClose" style="margin-top:16px">Đóng</button>'+
   "</div></div>";
 }
@@ -3097,6 +4304,9 @@ function connBannerHtml(){
   return"";
 }
 function render(){
+  var activeId=document.activeElement&&document.activeElement.id;
+  var chatInputEl=$("chatInput");
+  if(chatInputEl)UI.chatText=chatInputEl.value;
   var v=C.view;
   if(!C.mode||!v){renderHome();$("overlay").innerHTML=overlayHtml();bindGallery();return;}
   /* reset lựa chọn cục bộ khi đổi màn hình; trong cùng một đêm giữ
@@ -3104,7 +4314,7 @@ function render(){
   var key=v.phaseKey||v.phase;
   if(UI.phaseKey!==key){
     UI.phaseKey=key;UI.sel=[];UI.silenceSel=null;UI.wolfStepSeen=0;UI.witchSave=null;UI.witchPoison=null;UI.holdRole=false;UI.holdFaction=false;
-    UI.lynchSel=null;UI.lynchConfirm=false;UI.seatSel=null;
+    UI.seatSel=null;
     if(v.action&&v.action.selected)UI.sel=v.action.selected.slice();
     if(v.action&&v.action.type==="witch"){
       UI.witchSave=v.action.selectedSave||null;
@@ -3130,6 +4340,13 @@ function render(){
   var banner=connBannerHtml();
   if(banner)$("app").insertAdjacentHTML("afterbegin",banner);
   $("overlay").innerHTML=overlayHtml();bindGallery();
+  var log=$("chatLog");
+  if(log)log.scrollTop=log.scrollHeight;
+  if(activeId==="chatInput"){
+    var ci=$("chatInput");
+    if(ci){ci.focus();try{ci.setSelectionRange(ci.value.length,ci.value.length);}catch(e){}}
+  }
+  speakNewMessages(v);
 }
 
 /* ================= SỰ KIỆN ================= */
@@ -3150,17 +4367,60 @@ document.addEventListener("click",function(e){
     case "galGo":goGallery(parseInt(arg,10),true);break;
     case "install":UI.installOpen=true;render();break;
     case "installClose":UI.installOpen=false;render();break;
-    case "create":{
+    case "create":
+    case "createBots":{
       var name=($("myname").value||"").trim();
       if(!name){toast("Nhập tên của bạn trước đã.");$("myname").focus();return;}
-      C.error="";createRoom(name);break;
+      C.error="";UI.voiceOn=true;C.autoFillBots=(act==="createBots");createRoom(name);break;
     }
+    case "addBot":addBot();break;
+    case "fillBots":fillBots();break;
+    case "voiceToggle":{
+      UI.voiceOn=!UI.voiceOn;
+      if(UI.voiceOn){
+        /* Chỉ đọc những câu nói từ lúc bật tiếng trở đi. */
+        if(C.view&&C.view.chat)C.view.chat.forEach(function(m){UI.spokenIds[m.id]=1;});
+        speakText("Đã bật tiếng. Máy sẽ nói chuyện với bạn bằng giọng nói.",1,true);
+        toast("Đã bật tiếng máy nói.");
+      }else{
+        _ttsQueue=[];
+        if("speechSynthesis" in window)try{window.speechSynthesis.cancel();}catch(e){}
+        toast("Đã tắt tiếng máy nói.");
+      }
+      render();break;
+    }
+    case "micToggle":
+      if(!UI.voiceOn){UI.voiceOn=true;
+        if(C.view&&C.view.chat)C.view.chat.forEach(function(m){UI.spokenIds[m.id]=1;});}
+      micToggle();break;
+    case "toggleTextInput":UI.showTextInput=!UI.showTextInput;render();
+      if(UI.showTextInput){var ci2=$("chatInput");if(ci2)ci2.focus();}
+      break;
+    case "chatSend":{
+      var input=$("chatInput");
+      var text=(input?input.value:UI.chatText||"").trim();
+      if(!text){toast("Nói bằng mic hoặc gõ một câu trước đã.");break;}
+      UI.chatText="";if(input)input.value="";
+      sendChatText(text,"say");
+      break;
+    }
+    case "gesture":sendChatText(arg,"gesture");break;
+    case "playNote":{
+      var note=UI.voiceNotes[arg];
+      if(note){
+        try{new Audio("data:"+(note.mime||"audio/webm")+";base64,"+note.audio).play().catch(function(){});}catch(e){}
+      }
+      break;
+    }
+    case "startVote":hostStartVote();break;
+    case "closeVote":closeVote();break;
+    case "dayVote":sendAct({a:"dayVote",target:arg});break;
     case "join":{
       var name2=($("myname").value||"").trim();
       var code=($("roomcode").value||"").trim().toUpperCase();
       if(!name2){toast("Nhập tên của bạn trước đã.");$("myname").focus();return;}
       if(code.length!==5){toast("Mã phòng có 5 ký tự.");$("roomcode").focus();return;}
-      C.error="";joinRoom(name2,code);break;
+      C.error="";UI.voiceOn=true;joinRoom(name2,code);break;
     }
     case "rejoin":{
       var lr=loadLastRoom();if(!lr){render();break;}
@@ -3248,13 +4508,6 @@ document.addEventListener("click",function(e){
     case "announceDawn":hostAnnounceDawn();break;
     case "dawnContinue":hostDawnContinue();break;
     case "timer":hostTimer(arg);break;
-    case "lynchPick":UI.lynchSel=arg;UI.lynchConfirm=false;render();break;
-    case "lynchConfirm":{
-      if(!UI.lynchSel)break;
-      if(!UI.lynchConfirm){UI.lynchConfirm=true;render();break;}
-      var sel=UI.lynchSel;UI.lynchSel=null;UI.lynchConfirm=false;
-      hostEnterVoteResult(sel);break;
-    }
     case "announceFinal":hostAnnounceFinal();break;
     case "hunterShotConfirm":sendAct({a:"hunterShot",target:UI.sel[0]});break;
     case "hunterShotSkip":sendAct({a:"hunterShot",target:null});break;
@@ -3291,6 +4544,11 @@ document.addEventListener("keyup",function(e){
   document.addEventListener(ev,holdEnd);
 });
 document.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&document.activeElement&&document.activeElement.id==="chatInput"){
+    e.preventDefault();
+    var b=document.querySelector('[data-act="chatSend"]');if(b)b.click();
+    return;
+  }
   if(UI.galleryOpen){
     if(e.key==="ArrowRight")goGallery(UI.galleryIdx+1,true);
     else if(e.key==="ArrowLeft")goGallery(UI.galleryIdx-1,true);
@@ -3314,6 +4572,16 @@ setInterval(function(){
     el.textContent=fmtTime(left);
     el.classList.toggle("low",left<=10);
   }
+  var vel=$("voteTimerText");
+  if(vel&&C.view&&C.view.phase==="day"&&C.view.vote){
+    var vleft=Math.round((C.view.vote.endsAt-(Date.now()-(C.view._offset||0)))/1000);
+    vel.textContent=fmtTime(vleft);
+    vel.classList.toggle("low",vleft<=10);
+  }
+  if(C.mode==="host"&&G&&G.phase==="day"){
+    if(G.daySub==="discuss"&&G.timerRunning&&Date.now()>=G.timerEndsAt)hostStartVote();
+    if(G.daySub==="vote"&&G.voteEndsAt&&Date.now()>=G.voteEndsAt)closeVote();
+  }
 },500);
 
 /* Mốc kiểm chứng nội bộ: mô phỏng người chơi khác trên máy chủ phòng */
@@ -3328,7 +4596,8 @@ window.__masoi={
   viewFor:function(pid){return buildView(pid);},
   host:{startGame:startGame,startNight:startNight,maybeEndNight:maybeEndNight,
         announceDawn:hostAnnounceDawn,dawnContinue:hostDawnContinue,
-        enterVoteResult:hostEnterVoteResult,announceFinal:hostAnnounceFinal,moveSeat:hostMoveSeat,placeSeat:hostPlaceSeat,
+        startVote:hostStartVote,closeVote:closeVote,addBot:addBot,fillBots:fillBots,
+        announceFinal:hostAnnounceFinal,moveSeat:hostMoveSeat,placeSeat:hostPlaceSeat,
         voteContinue:hostVoteContinue,playAgain:playAgain,setTarget:hostSetTarget,
         deckDelta:hostDeckDelta,quickPick:hostQuickPick}
 };
