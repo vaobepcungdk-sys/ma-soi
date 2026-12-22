@@ -393,7 +393,7 @@ button.chair.empty:active .cnum{border-color:var(--amber);color:var(--amber2)}
 var SUPABASE_URL="https://lhclujbunbapajghsvgh.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoY2x1amJ1bmJhcGFqZ2hzdmdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNDA4MDUsImV4cCI6MjExMDkxNjgwNX0.qsn471uVQqevJuVemGbBakQK-iI48it7YHbhl_RPeUw";
 var MQTT_BROKERS=["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081"];
-var BUILD="masoi-13-online";
+var BUILD="masoi-14-online";
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
@@ -1159,7 +1159,7 @@ function startGame(){
   G.night=0;G.winner=null;G.log=[];G.seerLog={};G.potions={save:true,poison:true};
   G.lastGuard=null;G.lastSilence=null;G.doubleBiteNext=false;G.silencedToday=null;G.notices={};G.pendingLoverDeath=null;G.cupidReturned=false;G.gameoverInfo=null;
   G.voteHistory=[];G.claims={};G.seerReveal={};G.botMem={};G.dayVotes={};G.voteChanges={};G._botVoteTarget=null;
-  BOT_FLAGS={};BOT_REACTED={};BOT_DAY_COUNT={};BOT_SPEAK_AT=0;
+  BOT_FLAGS={};BOT_REACTED={};BOT_DAY_COUNT={};BOT_TOPICS={};BOT_SPEAK_AT=0;cancelBotQueue(true);
   G.phase="reveal";
   systemChat("Đã chia bài cho "+G.players.length+" người chơi. Mỗi người giữ lá bài của mình để xem vai, xem xong bấm sẵn sàng.");
   pushViews();
@@ -1167,7 +1167,8 @@ function startGame(){
 function playAgain(){
   G.players.forEach(function(p){p.role=null;p.alive=true;p.ready=false;p.loverId=null;p.turned=false;p.elderLives=2;});
   G.phase="lobby";G.night=0;G.winner=null;G.log=[];G.dawnInfo=null;G.voteInfo=null;G.silencedToday=null;G.notices={};G.cupidReturned=false;G.gameoverInfo=null;G.pendingLoverDeath=null;
-  G.voteHistory=[];G.claims={};G.seerReveal={};G.botMem={};G.dayVotes={};G.voteChanges={};
+  G.voteHistory=[];G.claims={};G.seerReveal={};G.botMem={};G.dayVotes={};G.voteChanges={};G.prevDay=null;
+  BOT_FLAGS={};BOT_REACTED={};BOT_DAY_COUNT={};BOT_TOPICS={};cancelBotQueue(true);
   if(G.target!==G.players.length){/* giữ nguyên setup, chủ phòng tự chỉnh */}
   normalizeSeats();
   pushViews();
@@ -1430,15 +1431,29 @@ function proceedAfterDeaths(after){
      với nhau — người ngoài hai nhóm này không thấy, không nghe.
    - Máy (bot) chơi như người: có vai, có kiến thức đúng theo vai của
      mình (Sói con không biết đàn sói, dân không biết ai là sói...),
-     biết nói, biết nghe người nói rồi đáp lại, biết vote và chơi theo
-     chiến thuật: sói không bênh đồng đội lộ liễu, cắn người nói nhiều/
-     suy luận giỏi/nghi là Tiên tri và dồn phiếu ban ngày; dân theo dõi
-     ai vote ai, ai đổi phiếu, ai bênh ai, ai im lặng; Tiên tri soi đủ
-     hai đêm mới lộ mặt kể cả người soi ra dân; Phù thủy giữ bình cứu
+     biết vote và chơi theo chiến thuật: sói không bênh đồng đội lộ
+     liễu, cắn người suy luận giỏi/nghi là Tiên tri và dồn phiếu ban
+     ngày; dân theo dõi ai vote ai, ai đổi phiếu, ai bênh ai, ai im
+     lặng; Tiên tri soi đủ hai đêm mới lộ mặt; Phù thủy giữ bình cứu
      cho Tiên tri đã lộ mặt hoặc chính mình, cứu xong thì nói ra; Bảo
-     vệ đi theo Tiên tri đã lộ mặt. */
+     vệ đi theo Tiên tri đã lộ mặt.
+   - Máy nói ÍT và đúng lúc, mặc định là im lặng nghe: mỗi câu 1–2
+     câu ngắn, chỉ lên tiếng khi bị gọi tên/buộc tội (đáp ngay, ngắt
+     hàng đợi của máy khác), khi có thông tin thật (Tiên tri đủ hai
+     đêm lộ mặt, Phù thủy cứu xong), khi cả làng im lặng quá lâu cần
+     một người mở lời, hoặc gần hết giờ thảo luận mới chốt nghi phạm
+     kèm căn cứ kiểm chứng được (phiếu bầu, ai bênh ai, ai im lặng,
+     người chết đêm qua, kết quả soi của chính mình). Không có căn cứ
+     thì máy nói thẳng là chưa đủ căn cứ, không bịa lý do vu vơ. Máy
+     không đáp qua đáp lại với máy khác, không nói chồng người thật,
+     mỗi máy tối đa một lượt tự phát biểu mỗi ngày. */
 var BOT_NAMES=["Tuấn","Linh","Hùng","Mai","Đức","Thảo","Nam","Vy","Khoa","Trang","Phúc","Nhi","Long","Hạnh","Sơn","My","Khang","Trâm"];
 var BOT_FLAGS={},BOT_REACTED={},BOT_SPEAK_AT=0,BOT_DAY_COUNT={};
+/* Hàng đợi nói của máy: một máy nói một lúc, có khoảng lặng giữa các
+   lượt, câu chờ quá lâu hoặc người thật vừa lên tiếng thì câu chờ bị
+   bỏ. Câu đáp trực tiếp người thật (ưu tiên 2) ngắt toàn bộ hàng đợi
+   để đáp trong khoảng một giây. */
+var BOT_QUEUE=[],BOT_QUEUE_TIMER=null,BOT_TOPICS={};
 function isBot(p){return !!(p&&p.isBot);}
 function aliveBots(){return alivePlayers().filter(isBot);}
 function rnd(a){return a[Math.floor(Math.random()*a.length)];}
@@ -1465,12 +1480,10 @@ function addBot(){
          role:null,alive:true,ready:false,loverId:null,turned:false,elderLives:2,
          trait:{talk:.55+Math.random()*.45,bold:Math.random(),logic:.45+Math.random()*.55}};
   G.players.push(p);normalizeSeats();pushViews();
-  var bots=G.players.filter(isBot).length;
-  if(bots<=2)botSay(p,rnd([
-    "Chào cả nhà, mình là "+name+". Vào chơi Ma Sói với mọi người đây.",
-    "Alo alo, "+name+" có mặt. Hôm nay mình là dân hiền nhé, đừng vote mình sớm.",
-    "Chào mọi người, mình "+name+". Chơi vui vẻ, ai là sói thì tự giác khai đi nhé."
-  ]),700,"public");
+  /* Chỉ máy đầu tiên chào một câu ngắn ở sảnh, các máy sau im lặng
+     vào ghế — thêm cả bàn máy không thành một tràng chào hỏi. */
+  if(G.players.filter(isBot).length===1)
+    botSay(p,"Chào cả nhà, mình là "+name+".",700,"public",{topic:"lobby-hello"});
   return p;
 }
 function removeBot(id){
@@ -1484,11 +1497,6 @@ function fillBots(){
   var added=0;
   while(G.players.length<G.target&&G.players.length<18){
     if(!addBot())break;added++;
-  }
-  if(added){
-    var bots=G.players.filter(isBot);
-    if(bots.length)botSay(bots[bots.length-1],
-      "Đủ bàn rồi đó "+hostPlayer().name+" ơi, chia bài đi, mình nôn nóng quá.",1400,"public");
   }
   pushViews();
 }
@@ -1506,7 +1514,7 @@ function chatForView(me){
   ensureOnlineState();
   return G.chat.filter(function(m){return chatVisibleFor(m,me);}).slice(-60).map(function(m){
     return{id:m.id,pid:m.pid,seat:m.seat,name:m.name,isBot:!!m.isBot,ch:m.ch,
-           text:m.text,kind:m.kind||"say",ts:m.ts,system:!!m.system};
+           text:m.text,kind:m.kind||"say",ts:m.ts,system:!!m.system,pri:m.pri||0};
   });
 }
 function mentionedPlayers(text){
@@ -1538,14 +1546,14 @@ function detectClaim(p,text){
   }
   return role;
 }
-function addChat(pid,text,ch,kind){
+function addChat(pid,text,ch,kind,opts){
   ensureOnlineState();
   text=String(text||"").trim().slice(0,400);
   if(!text)return null;
   var p=pid?P(pid):null;
   var msg={id:uid(),pid:pid||null,seat:p?seatOf(p):0,name:p?p.name:"Quản trò",
            isBot:p?isBot(p):false,ch:ch||"public",text:text,kind:kind||"say",
-           ts:Date.now(),system:!p};
+           ts:Date.now(),system:!p,pri:(opts&&opts.pri)||0};
   G.chat.push(msg);
   if(G.chat.length>300)G.chat=G.chat.slice(-300);
   if(p&&msg.ch==="public"&&kind!=="gesture")detectClaim(p,text);
@@ -1569,6 +1577,7 @@ function canChat(p,ch,kind){
 }
 function handleChatAct(p,msg){
   ensureOnlineState();
+  if(G._micSpeaking)delete G._micSpeaking[p.id]; /* đã gửi câu = đã nói xong */
   var ch=msg.ch||"public",kind=msg.kind==="gesture"?"gesture":"say";
   if(msg.mid&&G.chat.some(function(m){return m.id===msg.mid;}))return;
   if(kind==="gesture"&&G.silencedToday!==p.id)return;
@@ -1582,10 +1591,15 @@ function handleChatAct(p,msg){
 }
 function handleVoiceNote(p,msg){
   ensureOnlineState();
+  if(G._micSpeaking)delete G._micSpeaking[p.id];
   var ch=msg.ch||"public";
   if(!canChat(p,ch,"say"))return;
   var transcript=String(msg.text||"").trim().slice(0,400);
-  var m=addChat(p.id,transcript||"(tin nhắn thoại)",ch,"voice");
+  /* Chữ nhận giọng đã được gửi trước để máy đáp ngay; bản ghi âm đến
+     sau chỉ gắn vào đúng bong bóng đó để nghe lại, không tạo câu mới
+     và không kích hoạt máy đáp lần hai. */
+  var existing=msg.mid?G.chat.find(function(x){return x.id===msg.mid&&x.pid===p.id;}):null;
+  var m=existing||addChat(p.id,transcript||"(tin nhắn thoại)",ch,"voice");
   var audio=String(msg.audio||"");
   if(audio&&audio.length<950000){
     var note={t:"voiceNote",id:m?m.id:uid(),seat:seatOf(p),name:p.name,
@@ -1600,10 +1614,16 @@ function handleVoiceNote(p,msg){
       playVoiceNote(note);
     if(m)UI.voiceNotes[m.id]={audio:audio,mime:note.mime};
   }
-  if(!transcript&&ch==="public"&&p.alive&&G.phase==="day"){
+  if(!transcript&&!existing&&ch==="public"&&p.alive&&G.phase==="day"&&G.daySub==="discuss"){
+    /* Không nhận được chữ thì chỉ một máy nhắc lại ngắn, và không
+       nhắc dồn dập nếu người chơi nói lại nhiều lần liên tiếp. */
     var bots=aliveBots();
-    if(bots.length)botSay(rnd(bots),
-      "Mình nghe chưa rõ lắm "+p.name+" ơi, bạn nói lại kèm số ghế của người bạn nghi giúp mình nhé.",1600,"public");
+    var lastAsk=BOT_FLAGS["voice-ask:"+G.night]||0;
+    if(bots.length&&Date.now()-lastAsk>30000){
+      BOT_FLAGS["voice-ask:"+G.night]=Date.now();
+      botSay(bots[0],p.name+" ơi, mình chưa nghe rõ — bạn nói lại kèm tên hoặc số ghế giúp mình nhé.",
+        500,"public",{pri:2,topic:"voice-ask"});
+    }
   }
 }
 
@@ -1611,6 +1631,7 @@ function handleVoiceNote(p,msg){
 function hostStartVote(){
   if(!G||G.phase!=="day"||G.daySub!=="discuss")return;
   ensureOnlineState();
+  cancelBotQueue(false); /* thảo luận xong: bỏ mọi câu máy đang chờ nói */
   G.daySub="vote";
   G.dayVotes={};G.voteChanges={};G._tallyInfo=null;
   G.timerRunning=false;
@@ -1639,6 +1660,11 @@ function closeVote(){
   ensureOnlineState();
   var info=tallyVotes();
   G._tallyInfo=info;
+  /* Chụp lại diễn biến hôm nay (ai nói bao nhiêu, ai nghi/bênh ai) để
+     ngày mai máy luận từ dữ kiện thật của hôm qua, không nhớ vu vơ. */
+  var counts={};
+  G.players.forEach(function(p){counts[p.id]=msgCountToday(p.id);});
+  G.prevDay={day:G.night,chatCounts:counts,accusations:accusations()};
   G.voteHistory.push({day:G.night,votes:Object.assign({},G.dayVotes),
                       changes:Object.assign({},G.voteChanges)});
   var top=info.tally[0],second=info.tally[1];
@@ -1688,11 +1714,14 @@ function msgCountToday(pid){
   }).length;
 }
 function accusations(){
-  /* Ai đang bị ai nghi, rút từ lời nói thật trong phòng. */
+  /* Ai đang bị ai nghi HÔM NAY, rút từ lời nói thật trong phòng.
+     Lời buộc tội của các ngày trước nằm trong G.prevDay (chụp lúc
+     chốt vote) — không để một câu nghi từ ngày đầu ám cả ván. */
   var out={};
   ensureOnlineState();
+  var start=G.dayStartedAt||0;
   G.chat.forEach(function(m){
-    if(m.ch!=="public"||m.system||m.kind==="gesture"||!m.pid)return;
+    if(m.ch!=="public"||m.system||m.kind==="gesture"||!m.pid||m.ts<start)return;
     var n=normText(m.text);
     /* Câu biện hộ ("X nghi mình nhưng mình không phải sói") và câu
        hỏi ("bạn nghi ai?") không phải lời buộc tội người được nhắc
@@ -1715,13 +1744,23 @@ function claimedSeers(){
     return G.claims[id].role==="seer"&&P(id)&&P(id).alive;
   });
 }
+function stableJitter(a,b){
+  var s=String(a)+":"+String(b)+":"+(G?G.night:0),h=0;
+  for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+  return (h%1000)/1000;
+}
 function suspicion(bot){
   /* Điểm nghi ngờ của riêng máy này về từng người còn sống, chỉ dùng
      kiến thức máy được phép biết theo vai của mình + diễn biến công
      khai (lời nói, phiếu vote, ai im lặng, ai bênh ai). */
   ensureOnlineState();
   var score={};
-  alivePlayers().forEach(function(p){if(p.id!==bot.id)score[p.id]=Math.random()*2.4;});
+  /* Điểm nền nhỏ nhưng ỔN ĐỊNH theo từng cặp máy–người trong ngày:
+     máy nghi ai lúc phát biểu thì lúc vote vẫn nghi người đó, không
+     đổi ý ngẫu nhiên giữa chừng như trước. */
+  alivePlayers().forEach(function(p){
+    if(p.id!==bot.id)score[p.id]=stableJitter(bot.id,p.id)*0.9;
+  });
   var acc=accusations();
   Object.keys(acc).forEach(function(id){
     if(score[id]==null)return;
@@ -1742,6 +1781,49 @@ function suspicion(bot){
     else if(elapsed>45000&&c===1)score[p.id]+=0.7;
     if(c>=3)score[p.id]-=0.6;
   });
+  /* Im lặng cả ngày hôm qua (số câu đã chụp lúc chốt vote) cũng là
+     dữ kiện, nhất là khi hôm nay vẫn chưa nói gì. */
+  if(G.prevDay&&G.prevDay.chatCounts){
+    alivePlayers().forEach(function(p){
+      if(score[p.id]==null)return;
+      if((G.prevDay.chatCounts[p.id]||0)===0&&msgCountToday(p.id)===0)score[p.id]+=1.4;
+    });
+  }
+  /* Nghi lan man nhiều người khác nhau trong một buổi là dấu hiệu
+     đánh lạc hướng; bênh người bị Tiên tri đã lộ mặt chỉ là sói thì
+     càng đáng ngờ. */
+  var accuseCount={};
+  Object.keys(acc).forEach(function(id){
+    acc[id].accuse.forEach(function(pid){accuseCount[pid]=(accuseCount[pid]||0)+1;});
+  });
+  Object.keys(accuseCount).forEach(function(pid){
+    if(score[pid]!=null&&accuseCount[pid]>=3)score[pid]+=1.3;
+  });
+  claimedSeers().forEach(function(sid){
+    var rev=G.seerReveal[sid]||{wolves:[]};
+    (rev.wolves||[]).forEach(function(id){
+      ((acc[id]||{}).defend||[]).forEach(function(pid){
+        if(score[pid]!=null)score[pid]+=2.2;
+      });
+    });
+    /* Buộc tội chính Tiên tri đã lộ mặt: hoặc sói, hoặc dân phá làng. */
+    ((acc[sid]||{}).accuse||[]).forEach(function(pid){
+      if(score[pid]!=null)score[pid]+=1.6;
+    });
+  });
+  /* Hai người cùng nhận là Tiên tri: ít nhất một người nói dối. */
+  if(claimedSeers().length>=2)
+    claimedSeers().forEach(function(sid){if(score[sid]!=null)score[sid]+=2.5;});
+  /* Người chết đêm qua hôm qua đã nghi ai thì người đó đáng để ý:
+     sói thường diệt người đang nghi đúng hướng. */
+  if(G.prevDay&&G.prevDay.accusations&&G.dawnInfo){
+    (G.dawnInfo.deaths||[]).forEach(function(d){
+      Object.keys(G.prevDay.accusations).forEach(function(id){
+        if(score[id]!=null&&
+           G.prevDay.accusations[id].accuse.indexOf(d.id)>=0)score[id]+=1.8;
+      });
+    });
+  }
   /* Lịch sử vote: đổi phiếu nhiều, vote vào Tiên tri đã lộ mặt,
      dồn phiếu theo đám đông phút cuối đều đáng ngờ. */
   G.voteHistory.forEach(function(h){
@@ -1792,294 +1874,609 @@ function topSuspect(bot,filterFn){
     return p.id!==bot.id&&score[p.id]>-50&&(!filterFn||filterFn(p));
   }).sort(function(a,b){return score[b.id]-score[a.id];});
   if(!cands.length)return null;
-  /* Máy không phải lúc nào cũng chọn đúng người nghi nhất: mỗi máy
-     có góc nhìn riêng, thỉnh thoảng chọn người nghi thứ hai/ba để
-     cả làng không dồn phiếu như một người. Nhưng đã có bằng chứng
-     chắc chắn (Tiên tri soi ra sói) thì luôn chọn đúng người đó. */
-  if(score[cands[0].id]>=50)return cands[0];
-  var roll=Math.random();
-  if(cands.length>2&&roll<.15&&score[cands[0].id]-score[cands[2].id]<2.5)return cands[2];
-  if(cands.length>1&&roll<.45&&score[cands[0].id]-score[cands[1].id]<2.5)return cands[1];
+  /* Mỗi máy đã có điểm nền riêng ổn định nên góc nhìn tự khác nhau;
+     chọn đúng người nghi nhất để lời nói và phiếu vote khớp nhau. */
   return cands[0];
 }
-function reasonFor(bot,target){
-  var acc=accusations()[target.id]||{accuse:[],defend:[]};
-  var reasons=[];
-  if(msgCountToday(target.id)===0&&Date.now()-(G.dayStartedAt||0)>40000)
-    reasons.push("từ sáng tới giờ "+target.name+" chưa nói câu nào, im lặng kiểu này rất đáng ngờ");
-  if(acc.defend.length&&acc.accuse.length>=2)
-    reasons.push("có người bênh "+target.name+" lộ quá, mình thấy mùi đồng đội cứu nhau");
+/* Căn cứ luận điểm của máy: CHỈ dữ kiện kiểm chứng được trong ván —
+   kết quả soi của chính máy (khi đã tới lúc lộ), lời chỉ mặt của Tiên
+   tri đã lộ mặt, phiếu bầu và số lần đổi phiếu hôm qua, ai bênh ai
+   hôm nay, ai im lặng, người chết đêm qua hôm qua đã nghi ai. Không
+   có dữ kiện nào thì trả null để máy im lặng hoặc nói thẳng là chưa
+   đủ căn cứ, tuyệt đối không bịa lý do cảm tính. Mỗi căn cứ kèm độ
+   mạnh để máy chọn luận điểm chắc nhất mà nói, nói một ý thôi. */
+function evidenceFor(bot,target){
+  ensureOnlineState();
+  var out=[];
+  function add(strength,text){out.push({strength:strength,text:text});}
+  if(bot.role==="seer"){
+    (G.seerLog[bot.id]||[]).forEach(function(s){
+      if(s.seat===seatOf(target)&&s.name===target.name&&s.isWolf)
+        add(100,"mình là Tiên tri, đêm "+s.night+" mình soi "+ref(target)+" ra SÓI");
+    });
+  }
+  claimedSeers().forEach(function(sid){
+    if(sid===bot.id)return;
+    var rev=G.seerReveal[sid]||{wolves:[],clears:[]};
+    var seer=P(sid);
+    if((rev.wolves||[]).indexOf(target.id)>=0)
+      add(60,"Tiên tri "+ref(seer)+" đã chỉ đích danh "+ref(target)+" là sói");
+    if((rev.clears||[]).indexOf(target.id)>=0)
+      add(-60,"Tiên tri "+ref(seer)+" đã soi "+ref(target)+" không phải sói");
+  });
+  var acc=accusations();
+  var mine=acc[target.id]||{accuse:[],defend:[]};
   var lastVote=G.voteHistory[G.voteHistory.length-1];
-  if(lastVote&&lastVote.changes&&lastVote.changes[target.id]>=2)
-    reasons.push("hôm qua "+target.name+" đổi phiếu tới "+lastVote.changes[target.id]+" lần, lúc thế này lúc thế kia");
-  if(lastVote&&lastVote.votes&&G.claims[lastVote.votes[target.id]]&&
-     G.claims[lastVote.votes[target.id]].role==="seer")
-    reasons.push("hôm qua "+target.name+" dám vote cả Tiên tri đã lộ mặt");
-  if(acc.accuse.length>=3)
-    reasons.push("không chỉ mình mình nghi "+target.name+" đâu, mấy người cùng thấy "+target.name+" có vấn đề");
-  if(!reasons.length)reasons.push(rnd([
-    "cách "+target.name+" nói chuyện mình thấy gượng, cứ né né câu hỏi chính",
-    target.name+" toàn hùa theo người khác chứ chưa tự suy luận được câu nào ra hồn",
-    "mình để ý "+target.name+" từ hôm qua rồi, phản ứng lúc có người chết rất lạ",
-    target.name+" bênh người này chê người kia mà chẳng có lý do gì rõ ràng"
-  ]));
-  return rnd(reasons);
+  if(lastVote&&lastVote.votes){
+    var votedFor=P(lastVote.votes[target.id]);
+    if(votedFor&&G.claims[votedFor.id]&&G.claims[votedFor.id].role==="seer"&&
+       G.claims[votedFor.id].day<=lastVote.day)
+      add(8,"hôm qua "+target.name+" vote "+ref(votedFor)+" dù "+votedFor.name+" đã nhận là Tiên tri");
+    if(lastVote.changes&&lastVote.changes[target.id]>=2)
+      add(5,"hôm qua "+target.name+" đổi phiếu tới "+lastVote.changes[target.id]+" lần trước khi chốt");
+    /* Dồn phiếu cùng một nhóm vào người bị treo hôm qua. */
+    var sameTarget=Object.keys(lastVote.votes).filter(function(pid){
+      return pid!==target.id&&lastVote.votes[pid]===lastVote.votes[target.id]&&
+             lastVote.votes[pid]!=="none";
+    });
+    if(votedFor&&sameTarget.length>=2)
+      add(3,"hôm qua "+target.name+" dồn phiếu cùng "+sameTarget.length+
+        " người khác treo "+ref(votedFor));
+  }
+  /* Người chết đêm qua hôm qua đã nghi chính người này. */
+  if(G.prevDay&&G.prevDay.accusations&&G.dawnInfo){
+    (G.dawnInfo.deaths||[]).forEach(function(d){
+      var pa=G.prevDay.accusations[target.id];
+      if(pa&&pa.accuse.indexOf(d.id)>=0)
+        add(7,"đêm qua "+ref(d)+" chết, mà hôm qua "+d.name+" là người nghi "+target.name);
+    });
+  }
+  /* Bênh người đang bị nhiều người nghi, hoặc bênh người bị Tiên tri chỉ. */
+  Object.keys(acc).forEach(function(id){
+    if(acc[id].defend.indexOf(target.id)<0)return;
+    var defended=P(id);if(!defended)return;
+    var seerPointed=claimedSeers().some(function(sid){
+      return ((G.seerReveal[sid]||{}).wolves||[]).indexOf(id)>=0;
+    });
+    if(seerPointed)
+      add(9,target.name+" bênh "+ref(defended)+" dù Tiên tri đã chỉ "+defended.name+" là sói");
+    else if(acc[id].accuse.length>=2)
+      add(4,target.name+" bênh "+ref(defended)+" trong khi "+acc[id].accuse.length+
+        " người đang nghi "+defended.name);
+  });
+  if(mine.defend.length&&mine.accuse.length>=2){
+    var defender=P(mine.defend[0]);
+    if(defender)add(4,ref(defender)+" bênh "+target.name+" khá lộ trong khi "+
+      mine.accuse.length+" người đang nghi "+target.name);
+  }
+  /* Buộc tội chính Tiên tri đã lộ mặt. */
+  claimedSeers().forEach(function(sid){
+    if(sid!==target.id&&((acc[sid]||{}).accuse||[]).indexOf(target.id)>=0){
+      var seer=P(sid);
+      add(6,target.name+" đang buộc tội "+ref(seer)+" dù "+seer.name+" đã nhận là Tiên tri");
+    }
+  });
+  /* Nghi lan man nhiều người trong một buổi. */
+  var accusedByTarget=Object.keys(acc).filter(function(id){
+    return acc[id].accuse.indexOf(target.id)>=0;
+  });
+  if(accusedByTarget.length>=3)
+    add(4,"sáng nay "+target.name+" đã nghi tới "+accusedByTarget.length+" người khác nhau");
+  /* Im lặng: hôm nay đã lâu chưa nói, hoặc cả hôm qua không nói. */
+  var elapsed=Date.now()-(G.dayStartedAt||Date.now());
+  if(msgCountToday(target.id)===0&&elapsed>60000)
+    add(4,"từ sáng tới giờ "+target.name+" chưa nói câu nào");
+  else if(G.prevDay&&G.prevDay.chatCounts&&(G.prevDay.chatCounts[target.id]||0)===0&&
+          msgCountToday(target.id)===0)
+    add(4,"cả hôm qua "+target.name+" không nói câu nào, sáng nay cũng chưa nói");
+  if(!out.length)return null;
+  out.sort(function(a,b){return Math.abs(b.strength)-Math.abs(a.strength);});
+  return out[0];
+}
+function reasonFor(bot,target){
+  var ev=evidenceFor(bot,target);
+  return ev?ev.text:null;
 }
 function ref(p){return "số "+seatOf(p)+" "+p.name;}
 
-/* ---------- Máy nói: xếp hàng nói lần lượt như người thật ---------- */
-function botSay(bot,text,delay,ch){
-  if(!bot||!text)return;
+/* ---------- Máy nói: ít, ngắn, đúng lúc, một máy một lúc ----------
+   Mặc định máy IM LẶNG nghe. Máy chỉ nói khi: bị gọi tên/buộc tội
+   (đáp ngay, ngắt hàng đợi của máy khác), có thông tin thật tới lúc
+   phải nói (Tiên tri lộ mặt, Phù thủy cứu xong), cả làng im lặng quá
+   lâu cần một người mở lời, hoặc gần vote mới chốt nghi phạm kèm căn
+   cứ. Mỗi câu tối đa hai câu ngắn, giữa hai lượt có khoảng lặng,
+   câu chờ bị bỏ nếu người thật vừa lên tiếng hoặc chờ quá lâu, và
+   máy không bao giờ đáp qua đáp lại với máy khác. */
+function shortBotText(text){
+  text=String(text||"").trim().replace(/\s+/g," ");
+  var parts=text.match(/[^.!?…]+[.!?…]+/g);
+  if(parts&&parts.length>2)text=parts.slice(0,2).join(" ").trim();
+  if(text.length>230)text=text.slice(0,227).trim()+"…";
+  return text;
+}
+function humanSpeaking(){
+  if(!G||!G._micSpeaking)return false;
   var now=Date.now();
-  var slot=Math.max(now+(delay||0),BOT_SPEAK_AT);
-  BOT_SPEAK_AT=slot+Math.min(9000,1400+text.length*85);
-  var night=G?G.night:0,phase=G?G.phase:"";
-  setTimeout(function(){
-    if(!G||C.mode!=="host")return;
-    if(G.night!==night)return;
-    if((ch||"public")==="public"&&(G.phase==="night"||G.phase==="dawn_wait"))return;
-    if(phase==="lobby"&&G.phase!=="lobby")return;
-    var p=P(bot.id);if(!p)return;
-    if((ch||"public")==="public"&&G.phase==="day"&&!p.alive)return;
-    if(G.silencedToday===p.id&&(ch||"public")==="public"&&G.phase==="day"){
-      addChat(p.id,chance(.5)?"gật đầu":"lắc đầu","public","gesture");
-      return;
-    }
-    addChat(p.id,text,ch||"public","say");
-  },Math.max(0,slot-now));
+  return Object.keys(G._micSpeaking).some(function(pid){
+    var p=P(pid);
+    return p&&!isBot(p)&&now-(G._micSpeaking[pid]||0)<35000;
+  });
 }
 function botDayCount(bot){
-  var k=G.night+":"+bot.id;
-  return BOT_DAY_COUNT[k]||0;
+  return BOT_DAY_COUNT[G.night+":"+bot.id]||0;
 }
-function botDaySpoke(bot){
-  var k=G.night+":"+bot.id;
-  BOT_DAY_COUNT[k]=(BOT_DAY_COUNT[k]||0)+1;
+function botQueuedCount(bot){
+  return BOT_QUEUE.filter(function(e){return e.botId===bot.id;}).length;
+}
+function botTurnsToday(bot){return botDayCount(bot)+botQueuedCount(bot);}
+function botProactiveToday(){
+  return (BOT_DAY_COUNT["pro:"+G.night]||0)+
+    BOT_QUEUE.filter(function(e){return e.pro;}).length;
+}
+function botMsgsToday(){
+  return chatToday("public").filter(function(m){return m.isBot&&m.kind!=="gesture";});
+}
+function humanMsgsToday(){
+  return chatToday("public").filter(function(m){
+    var p=P(m.pid);return p&&!isBot(p)&&m.kind!=="gesture";
+  });
+}
+function cancelBotQueue(all){
+  /* Bỏ câu máy đang chờ nói. all=false chỉ bỏ câu tự phát biểu
+     thường (ưu tiên 0) vì người thật vừa lên tiếng là tình huống đã
+     khác; câu đáp trực tiếp (ưu tiên 2) và câu thông tin thật như
+     Tiên tri lộ mặt, Phù thủy cứu xong (ưu tiên 1) được giữ lại,
+     chỉ lùi vài giây để người thật nói xong đã. */
+  if(all){BOT_QUEUE=[];BOT_SPEAK_AT=0;}
+  else{
+    var now=Date.now();
+    BOT_QUEUE=BOT_QUEUE.filter(function(e){return e.pri>=1;});
+    BOT_QUEUE.forEach(function(e){
+      if(e.pri===1){
+        e.readyAt=Math.max(e.readyAt,now+2500);
+        e.expiresAt=Math.max(e.expiresAt,now+15000);
+      }
+    });
+  }
+  pumpBotQueue();
+}
+function botSay(bot,text,delay,ch,opts){
+  if(!bot||!text||!G)return false;
+  opts=opts||{};
+  var pri=opts.pri||0,topic=opts.topic||null,now=Date.now();
+  var topicKey=topic?(G.night+":"+topic):null;
+  /* Cùng một luận điểm chỉ nói một lần trong ngày: máy khác đã nói
+     rồi thì máy này không lặp lại ý đó nữa. Câu đáp trực tiếp người
+     thật được miễn, vì người thật đang chờ câu trả lời. */
+  if(topicKey&&pri<2&&BOT_TOPICS[topicKey])return false;
+  if(pri>=2){
+    /* Người thật gọi tên/buộc tội: ngắt toàn bộ hàng đợi của máy
+       khác và coi như lượt nói đang dở đã xong, để đáp ngay trong
+       khoảng một giây thay vì chờ hết tràng của các máy trước. */
+    BOT_QUEUE=[];
+    BOT_SPEAK_AT=Math.min(BOT_SPEAK_AT,now);
+  }
+  if(topicKey)BOT_TOPICS[topicKey]=1;
+  BOT_QUEUE.push({
+    botId:bot.id,text:shortBotText(text),ch:ch||"public",pri:pri,
+    topic:topic,pro:!!opts.pro,queuedAt:now,
+    readyAt:now+(delay||0),
+    expiresAt:now+(opts.ttl||(pri>=2?9000:pri===1?22000:9000)),
+    night:G.night,phase:G.phase
+  });
+  BOT_QUEUE.sort(function(a,b){return b.pri-a.pri||a.queuedAt-b.queuedAt;});
+  pumpBotQueue();
+  return true;
+}
+function pumpBotQueue(){
+  if(BOT_QUEUE_TIMER){clearTimeout(BOT_QUEUE_TIMER);BOT_QUEUE_TIMER=null;}
+  if(!G||C.mode!=="host"||!BOT_QUEUE.length)return;
+  var now=Date.now();
+  BOT_QUEUE=BOT_QUEUE.filter(function(e){return e.expiresAt>now;});
+  if(!BOT_QUEUE.length)return;
+  var head=BOT_QUEUE[0];
+  if(humanSpeaking()&&G.phase==="day"){
+    /* Người thật đang nói thì máy chờ. Câu đáp trực tiếp chờ tối đa
+       khoảng hai giây (phòng khi trạng thái mic bị kẹt), câu có
+       thông tin thật được gia hạn để không mất lượt nói quan trọng. */
+    if(!(head.pri>=2&&now-head.queuedAt>2200)){
+      if(head.pri>=1)head.expiresAt=Math.max(head.expiresAt,now+5000);
+      BOT_QUEUE_TIMER=setTimeout(pumpBotQueue,600);
+      return;
+    }
+  }
+  var slot=Math.max(head.readyAt,BOT_SPEAK_AT);
+  if(slot>now){
+    BOT_QUEUE_TIMER=setTimeout(pumpBotQueue,slot-now);
+    return;
+  }
+  BOT_QUEUE.shift();
+  var p=P(head.botId);
+  var valid=p&&G.night===head.night&&
+    !(head.ch==="public"&&(G.phase==="night"||G.phase==="dawn_wait"))&&
+    !(head.phase==="lobby"&&G.phase!=="lobby")&&
+    !(head.ch==="public"&&G.phase==="day"&&!p.alive)&&
+    !(head.ch==="public"&&G.phase==="day"&&G.daySub!=="discuss"&&head.pri<1);
+  if(valid){
+    if(G.silencedToday===p.id&&head.ch==="public"&&G.phase==="day"){
+      addChat(p.id,chance(.5)?"gật đầu":"lắc đầu","public","gesture");
+    }else{
+      BOT_DAY_COUNT[G.night+":"+p.id]=(BOT_DAY_COUNT[G.night+":"+p.id]||0)+1;
+      if(head.pro)
+        BOT_DAY_COUNT["pro:"+G.night]=(BOT_DAY_COUNT["pro:"+G.night]||0)+1;
+      /* Ước lượng thời gian đọc câu này + khoảng lặng 1,3 giây rồi
+         máy tiếp theo mới được nói: không chồng tiếng, không dồn dập. */
+      BOT_SPEAK_AT=now+Math.min(7000,900+head.text.length*62)+1300;
+      addChat(p.id,head.text,head.ch,"say",{pri:head.pri});
+    }
+  }
+  pumpBotQueue();
+}
+function markSeerReveal(bot){
+  ensureOnlineState();
+  var mem=G.botMem[bot.id]||(G.botMem[bot.id]={});
+  mem.revealed=true;
+  mem.revealedCount=(G.seerLog[bot.id]||[]).length;
+  G.claims[bot.id]={role:"seer",day:G.night};
+  var wolves=[],clears=[];
+  (G.seerLog[bot.id]||[]).forEach(function(s){
+    var t=G.players.find(function(p){return p.seat===s.seat&&p.name===s.name;});
+    if(t)(s.isWolf?wolves:clears).push(t.id);
+  });
+  G.seerReveal[bot.id]={wolves:wolves,clears:clears};
 }
 function seerRevealText(bot){
   var log=G.seerLog[bot.id]||[];
-  if(!log.length)return null;
-  var wolves=log.filter(function(s){return s.isWolf;});
-  var clears=log.filter(function(s){return !s.isWolf;});
-  var parts=["Mình nói luôn cho rõ: mình là Tiên tri."];
-  log.forEach(function(s){
-    parts.push("Đêm "+s.night+" mình soi số "+s.seat+" "+s.name+", "+
-      (s.isWolf?"đó là SÓI, chắc chắn luôn.":"người này không phải sói, dân mình đừng vote nhầm."));
-  });
-  if(wolves.length)
-    parts.push("Hôm nay cả làng dồn phiếu treo số "+wolves[wolves.length-1].seat+" "+
-      wolves[wolves.length-1].name+" giúp mình. Bảo vệ nhớ bảo vệ mình đêm nay nhé.");
-  else
-    parts.push("Chưa soi ra sói nhưng mình lộ mặt để dân có điểm tựa. Bảo vệ bảo vệ mình đêm nay nhé.");
-  return parts.join(" ");
+  if(!log.length)
+    return "Mình là Tiên tri, đêm qua mình chưa soi được ai. Bảo vệ bảo vệ mình đêm nay nhé.";
+  var results=log.map(function(s){
+    return "đêm "+s.night+" soi số "+s.seat+" "+s.name+(s.isWolf?" là SÓI":" không phải sói");
+  }).join(", ");
+  var wolf=log.filter(function(s){return s.isWolf;}).pop();
+  return "Mình là Tiên tri: "+results+". "+
+    (wolf?"Hôm nay dồn phiếu số "+wolf.seat+" "+wolf.name+", Bảo vệ bảo vệ mình đêm nay nhé."
+         :"Chưa soi ra sói, Bảo vệ bảo vệ mình đêm nay để mình soi tiếp nhé.");
 }
-function botOpening(bot){
-  if(!bot.alive||G.phase!=="day"||G.daySub!=="discuss")return;
-  if(botDayCount(bot)>=5)return;
-  botDaySpoke(bot);
+/* Máy có thông tin thật tới lúc phải nói: Tiên tri đủ hai đêm (hoặc
+   bị nghi nặng) mới lộ mặt, Tiên tri đã lộ mặt chỉ báo kết quả MỚI,
+   Phù thủy cứu xong mới báo. Ngoài ra máy im lặng. */
+function botInfoOpening(bot,allowJester){
+  if(!bot.alive||G.phase!=="day"||G.daySub!=="discuss")return false;
+  if(G.silencedToday===bot.id)return false;
   ensureOnlineState();
   var mem=G.botMem[bot.id]||(G.botMem[bot.id]={});
-  /* Tiên tri: soi đủ hai đêm mới lộ mặt, trừ khi đã soi ra sói và
-     làng sắp vote nhầm, hoặc chính mình bị nghi nặng. */
   if(bot.role==="seer"&&!mem.revealed){
     var log=G.seerLog[bot.id]||[];
     var accMe=(accusations()[bot.id]||{accuse:[]}).accuse.length;
     var foundWolf=log.some(function(s){return s.isWolf;});
-    if(log.length>=2||(foundWolf&&G.night>=2)||accMe>=3||(foundWolf&&accMe>=2)){
-      mem.revealed=true;
-      botSay(bot,seerRevealText(bot),400,"public");
-      return;
+    if(log.length>=2||accMe>=3||(foundWolf&&accMe>=2)){
+      markSeerReveal(bot);
+      return botSay(bot,seerRevealText(bot),0,"public",
+        {pri:1,pro:true,topic:"seer-reveal:"+bot.id});
     }
+    return false;
   }
-  if(bot.role==="seer"&&mem.revealed&&chance(.7)){
+  if(bot.role==="seer"&&mem.revealed){
     var log2=G.seerLog[bot.id]||[];
-    var knownWolf=log2.filter(function(x){return x.isWolf;})[0];
-    botSay(bot,knownWolf
-      ?"Mình nhắc lại: mình là Tiên tri, số "+knownWolf.seat+" "+knownWolf.name+" là sói mình đã soi ra. Hôm nay dồn phiếu đúng người đó nhé."
-      :"Mình là Tiên tri đã lộ mặt hôm trước, đêm qua mình soi thêm một người nữa, lát mình nói rõ kết quả cho làng.",400,"public");
-    return;
+    if(log2.length>(mem.revealedCount||0)){
+      var latest=log2[log2.length-1];
+      markSeerReveal(bot);
+      return botSay(bot,"Mình là Tiên tri, báo kết quả mới: đêm "+latest.night+
+        " mình soi số "+latest.seat+" "+latest.name+
+        (latest.isWolf?" là SÓI — hôm nay dồn phiếu người này nhé."
+                      :" không phải sói, đừng vote nhầm người này."),
+        0,"public",{pri:1,pro:true,topic:"seer-update:"+bot.id+":"+latest.night});
+    }
+    return false;
   }
-  /* Phù thủy cứu xong thì nói ra để làng có thông tin. */
   if(bot.role==="witch"&&mem.savedName&&!mem.announcedSave){
     mem.announcedSave=true;
-    botSay(bot,"Mình là Phù thủy, nói luôn cho làng yên tâm: đêm qua sói cắn "+mem.savedName+
-      ", mình đã dùng bình cứu cứu người đó rồi. Ai còn nghi "+mem.savedName+" là sói thì bỏ ý đó đi nhé.",400,"public");
-    return;
+    G.claims[bot.id]={role:"witch",day:G.night};
+    return botSay(bot,"Mình là Phù thủy: đêm qua sói cắn "+mem.savedName+
+      ", mình đã dùng bình cứu cứu người đó rồi.",0,"public",
+      {pri:1,pro:true,topic:"witch-save:"+bot.id});
   }
-  if(bot.role==="jester"&&!bot.loverId){
-    botSay(bot,rnd([
-      "Mình nói thật, mình chán cái làng này lắm rồi, ai muốn vote mình thì vote đi, mình chẳng thèm biện hộ đâu.",
-      "Đêm qua mình ngủ ngon lắm, sói cắn ai mình cũng kệ. Mà này, sao mọi người cứ nhìn mình thế?",
-      "Mình nghi tất cả mọi người, kể cả chính mình. Vote ai cũng được, nhanh lên cho xong."
-    ]),400,"public");
-    return;
+  if(allowJester&&bot.role==="jester"&&!bot.loverId&&chance(.6)){
+    return botSay(bot,"Mình chán làng này rồi, ai muốn vote mình thì cứ vote, mình không biện hộ đâu.",
+      0,"public",{pri:0,pro:true,topic:"jester:"+bot.id});
   }
-  var acc=accusations();
-  var myAccusers=(acc[bot.id]||{accuse:[]}).accuse
-    .map(P).filter(function(p){return p&&p.alive;});
-  if(myAccusers.length&&chance(.75)){
-    botSay(bot,botDefense(bot,myAccusers[0]),400,"public");
-    return;
-  }
-  var target=topSuspect(bot);
-  var silent=alivePlayers().filter(function(p){
-    return p.id!==bot.id&&msgCountToday(p.id)===0;
+  return false;
+}
+/* Người đáng nghi nhất KÈM căn cứ kiểm chứng được, xét trên mọi
+   người còn sống chứ không chỉ người điểm nghi cao nhất. */
+function bestEvidenceTarget(bot,filterFn){
+  var score=suspicion(bot),best=null;
+  alivePlayers().forEach(function(p){
+    if(p.id===bot.id||score[p.id]<=-50)return;
+    if(filterFn&&!filterFn(p))return;
+    var ev=evidenceFor(bot,p);
+    if(!ev||ev.strength<=0)return;
+    /* Điểm nghi bị chặn trần khi so luận điểm: Tiên tri biết chắc
+       không có nghĩa câu nào cũng phải là Tiên tri nói. */
+    var value=ev.strength+Math.min(10,score[p.id]||0);
+    if(!best||value>best.value)best={target:p,ev:ev,score:score[p.id]||0,value:value};
   });
-  var roll=Math.random();
-  var targetScore=target?(suspicion(bot)[target.id]||0):0;
-  if(target&&roll<.55&&targetScore>1.6){
-    botSay(bot,rnd([
-      "Mình nghi "+ref(target)+" nhất. Lý do là "+reasonFor(bot,target)+".",
-      "Theo mình hôm nay nên treo "+ref(target)+". Vì "+reasonFor(bot,target)+". Mọi người thấy sao?",
-      "Mình nói thẳng nhé, "+ref(target)+" rất đáng ngờ: "+reasonFor(bot,target)+"."
-    ]),400,"public");
-  }else if(silent.length&&roll<.75){
-    var s=rnd(silent);
-    botSay(bot,ref(s)+" ơi, từ sáng giờ bạn chưa nói câu nào. Bạn nghi ai nhất, nói cho làng nghe đi?",400,"public");
-  }else if(target){
-    botSay(bot,rnd([
-      "Mình chưa chắc chắn lắm nhưng đang để mắt tới "+ref(target)+". "+ref(target)+" giải thích giúp mình hôm qua bạn vote theo lý do gì?",
-      "Mình là dân thường thôi, chưa có thông tin gì đặc biệt. Tạm thời mình nghi "+ref(target)+" nhất.",
-      "Ai có thông tin gì thì nói ra đi, mình đang phân vân giữa mấy người, nghiêng về "+ref(target)+" hơn."
-    ]),400,"public");
-  }else{
-    botSay(bot,"Mình chưa nghi rõ ai cả, mọi người cứ nói đi, mình nghe rồi quyết định.",400,"public");
-  }
+  return best;
 }
-function botDefense(bot,accuser){
-  var lines=[
-    accuser.name+" nghi mình thì mình chịu, nhưng mình là dân thật. Vote mình là làng mất một phiếu dân, sói nó mừng lắm đấy.",
-    "Mình hiểu sao "+accuser.name+" nghi mình, nhưng thử nghĩ xem: nếu mình là sói, mình đã chẳng nói nhiều thế này để bị chú ý.",
-    accuser.name+" ơi, bạn nghi mình dựa vào đâu? Nói rõ lý do đi, mình trả lời từng ý một.",
-    "Mình không phải sói. Hôm nay mà treo mình thì mai làng thiếu người, lúc đó đừng trách mình không cảnh báo."
-  ];
-  if(bot.role==="seer"){
-    var log=G.seerLog[bot.id]||[];
-    if(log.length&&!G.botMem[bot.id].revealed){
-      G.botMem[bot.id].revealed=true;
-      return seerRevealText(bot)+" Nên đừng vote mình, vote đúng người mình chỉ kìa.";
+function botSpeakerFor(cands){
+  /* Chọn máy ít nói nhất trong ngày để một máy không chiếm diễn đàn. */
+  var pool=cands.filter(function(b){
+    return b.alive&&G.silencedToday!==b.id&&botTurnsToday(b)<2;
+  }).sort(function(a,b){return botTurnsToday(a)-botTurnsToday(b);});
+  return pool[0]||null;
+}
+/* Cả làng im lặng quá lâu: đúng MỘT máy mở lời, nêu luận điểm có căn
+   cứ nếu có; chưa có căn cứ thì nói thẳng và mời người có thông tin
+   thật lên tiếng, không nghi vu vơ ai. */
+function botLeader(){
+  if(G.phase!=="day"||G.daySub!=="discuss"||humanSpeaking())return;
+  if(botProactiveToday()>=1)return;
+  var best=null,speaker=null;
+  aliveBots().forEach(function(b){
+    if(b.role==="jester"||G.silencedToday===b.id||botTurnsToday(b)>=2)return;
+    if(b.role==="seer"&&!(G.botMem[b.id]||{}).revealed)return;
+    var cand=bestEvidenceTarget(b,isPack(b)?function(p){return !isPack(p);}:null);
+    if(cand&&cand.ev.strength>=4&&(!best||cand.value>best.value)){
+      best=cand;speaker=b;
     }
+  });
+  if(best&&speaker){
+    botSay(speaker,"Mình mở lời nhé: mình nghi "+ref(best.target)+" vì "+
+      best.ev.text+". "+best.target.name+" giải thích điểm này giúp làng được không?",
+      0,"public",{pri:0,pro:true,topic:"accuse:"+best.target.id});
+    return;
   }
-  if(isPack(bot)&&chance(.4)){
-    var t=topSuspect(bot,function(p){return !isPack(p);});
-    if(t)return rnd(lines)+" Mình thấy "+ref(t)+" mới đáng nghi hơn nhiều, vì "+reasonFor(bot,t)+".";
-  }
-  return rnd(lines);
+  if(botMsgsToday().length)return;
+  var talker=botSpeakerFor(aliveBots().filter(function(b){return b.role!=="jester";}));
+  if(!talker)return;
+  var deaths=G.dawnInfo?(G.dawnInfo.deaths||[]):[];
+  botSay(talker,deaths.length
+    ?"Đêm qua "+deaths.map(function(d){return ref(d);}).join(", ")+
+      " đã chết. Mình chưa đủ căn cứ nghi ai, ai có thông tin thật thì nói trước nhé."
+    :"Đêm qua không ai chết. Mình chưa đủ căn cứ nghi ai, ai có thông tin thật thì nói trước nhé.",
+    0,"public",{pri:0,pro:true,topic:"leader-open"});
 }
-function botReply(bot,trigger,counted){
-  if(!bot.alive||G.phase!=="day")return;
-  if(!counted){
-    if(botDayCount(bot)>=6)return;
-    botDaySpoke(bot);
+/* Im lặng kéo dài mà người thật vẫn chưa nói: một máy hỏi đích danh
+   một người thật đang im lặng, một câu thôi. */
+function botSilencePrompt(){
+  if(G.phase!=="day"||G.daySub!=="discuss"||humanSpeaking())return;
+  if(humanMsgsToday().length||botProactiveToday()>=2)return;
+  var silentHuman=alivePlayers().filter(function(p){
+    return !isBot(p)&&msgCountToday(p.id)===0&&G.silencedToday!==p.id;
+  })[0];
+  if(!silentHuman)return;
+  var talker=botSpeakerFor(aliveBots().filter(function(b){return b.role!=="jester";}));
+  if(!talker)return;
+  botSay(talker,ref(silentHuman)+" ơi, bạn chưa nói gì — bạn nghi ai nhất?",
+    0,"public",{pri:0,pro:true,topic:"ask-silent:"+silentHuman.id});
+}
+/* Gần hết giờ thảo luận mới chốt: một máy, một nghi phạm, một căn cứ.
+   Đã nêu luận điểm đó rồi thì không nhắc lại; không có căn cứ thì
+   không chốt bừa. */
+function botClosing(){
+  if(G.phase!=="day"||G.daySub!=="discuss"||humanSpeaking())return;
+  var best=null,speaker=null;
+  aliveBots().forEach(function(b){
+    if(b.role==="jester"||G.silencedToday===b.id||botTurnsToday(b)>=3)return;
+    if(b.role==="seer"&&!(G.botMem[b.id]||{}).revealed)return;
+    var cand=bestEvidenceTarget(b,isPack(b)?function(p){return !isPack(p);}:null);
+    if(!cand||cand.ev.strength<4)return;
+    if(BOT_TOPICS[G.night+":accuse:"+cand.target.id]&&cand.ev.strength<9)return;
+    /* Máy đã nói nhiều hôm nay bị trừ điểm chọn: câu chốt để máy khác
+       nói, tránh một máy lặp lại cùng luận điểm cả buổi. */
+    cand.value-=botTurnsToday(b)*30;
+    if(!best||cand.value>best.value){best=cand;speaker=b;}
+  });
+  if(!best||!speaker)return;
+  botSay(speaker,"Sắp vote rồi, mình chốt "+ref(best.target)+" vì "+best.ev.text+".",
+    0,"public",{pri:1,pro:true,topic:"close:"+best.target.id});
+}
+function botDefense(bot,accuser,repeat){
+  ensureOnlineState();
+  var mem=G.botMem[bot.id]||(G.botMem[bot.id]={});
+  if(bot.role==="jester"&&!bot.loverId)
+    return "Ừ, "+accuser.name+" cứ vote mình đi, mình không biện hộ đâu.";
+  if(bot.role==="seer"&&(G.seerLog[bot.id]||[]).length&&!mem.revealed){
+    markSeerReveal(bot);
+    return seerRevealText(bot);
   }
+  if(bot.role==="witch"&&mem.announcedSave)
+    return "Mình là Phù thủy đã cứu "+mem.savedName+
+      " đêm qua, "+accuser.name+" vote mình là làng mất Phù thủy đấy.";
+  if(repeat)
+    return "Mình vừa trả lời rồi: mình không phải sói. "+accuser.name+
+      " buộc tội mình dựa vào phiếu hay câu nào, chỉ rõ giúp mình?";
+  /* Biện hộ bằng dữ kiện: người mình đang nghi kèm căn cứ, hoặc
+     phiếu bầu hôm qua của chính mình. */
+  var cand=bestEvidenceTarget(bot,isPack(bot)?function(p){return !isPack(p);}:null);
+  if(cand&&cand.ev.strength>=4)
+    return "Mình là dân, "+accuser.name+" nghi mình thì nghe căn cứ của mình đã: mình nghi "+
+      ref(cand.target)+" vì "+cand.ev.text+".";
+  var lastVote=G.voteHistory[G.voteHistory.length-1];
+  if(lastVote&&lastVote.votes&&lastVote.votes[bot.id]&&lastVote.votes[bot.id]!=="none"){
+    var voted=P(lastVote.votes[bot.id]);
+    if(voted)return "Mình là dân. Hôm qua mình vote "+ref(voted)+
+      " công khai, "+accuser.name+" thấy phiếu đó sai ở đâu thì nói rõ nhé.";
+  }
+  return "Mình là dân, "+accuser.name+
+    " buộc tội mình dựa vào phiếu hay câu nào? Chỉ rõ điểm đó, mình trả lời ngay.";
+}
+function botSuspectAnswer(bot){
+  var cand=bestEvidenceTarget(bot,isPack(bot)?function(p){return !isPack(p);}:null);
+  if(cand&&cand.ev.strength>=4)
+    return "Mình nghi "+ref(cand.target)+" nhất vì "+cand.ev.text+".";
+  var target=topSuspect(bot,isPack(bot)?function(p){return !isPack(p);}:null);
+  if(target){
+    var ev=evidenceFor(bot,target);
+    if(ev&&ev.strength>0)
+      return "Mình đang để mắt tới "+ref(target)+" vì "+ev.text+
+        ", nhưng chưa đủ chắc để chốt.";
+  }
+  return "Mình chưa đủ căn cứ nghi ai — chưa có phiếu bầu hay lời bênh nào rõ ràng để kết luận.";
+}
+function botReply(bot,trigger){
+  if(!bot.alive||G.phase!=="day")return;
   var text=trigger.text,n=normText(text);
   var speaker=P(trigger.pid);
   var mentions=mentionedPlayers(text);
   var accusesMe=mentions.some(function(p){return p.id===bot.id;})&&
-    (/nghi (minh|ban|so|anh|chi|em)/.test(n)||/la soi|vote (so|ban|minh)|treo (so|ban|minh)/.test(n));
+    (/nghi (minh|ban|so|anh|chi|em)/.test(n)||/la soi|soi day|vote (so|ban|minh)|treo (so|ban|minh)|co phai soi/.test(n));
+  function say(line){botSay(bot,line,350,"public",{pri:2});}
   if(accusesMe&&speaker){
-    botSay(bot,botDefense(bot,speaker),900,"public");
+    var defKey="defended:"+G.night+":"+bot.id+":"+speaker.id;
+    var repeat=!!BOT_FLAGS[defKey];
+    BOT_FLAGS[defKey]=1;
+    say(botDefense(bot,speaker,repeat));
     return;
   }
-  if(/vai gi|la ai|chuc nang gi|dan hay soi/.test(n)&&mentions.some(function(p){return p.id===bot.id;})){
+  if(/vai gi|la ai|chuc nang gi|dan hay soi|vai cua ban/.test(n)&&
+     mentions.some(function(p){return p.id===bot.id;})){
     ensureOnlineState();
     var mem=G.botMem[bot.id]||(G.botMem[bot.id]={});
     if(bot.role==="seer"&&(G.seerLog[bot.id]||[]).length>=2&&!mem.revealed){
-      mem.revealed=true;botSay(bot,seerRevealText(bot),900,"public");return;
+      markSeerReveal(bot);say(seerRevealText(bot));return;
     }
     if(bot.role==="witch"&&mem.announcedSave){
-      botSay(bot,"Mình nói rồi mà, mình là Phù thủy, bình cứu mình đã dùng để cứu người đêm trước.",900,"public");return;
+      say("Mình là Phù thủy, bình cứu mình đã dùng để cứu "+mem.savedName+" đêm qua.");
+      return;
     }
     if(!mem.fakeClaim)
-      mem.fakeClaim=isPack(bot)&&chance(.25)?rnd(["guard","witch"]):"villager";
+      mem.fakeClaim=isPack(bot)&&chance(.2)?rnd(["guard","witch"]):"villager";
     var claimName={villager:"dân thường",guard:"Bảo vệ",witch:"Phù thủy"}[mem.fakeClaim]||"dân thường";
-    botSay(bot,"Mình là "+claimName+" thôi, nói thật đấy. Giờ bạn cho mình biết bạn nghi ai nhất đi?",900,"public");
+    say("Mình là "+claimName+". "+botSuspectAnswer(bot));
     return;
   }
-  if(/nghi ai|theo ban|y kien|vote ai|treo ai/.test(n)){
-    var t=topSuspect(bot);
-    if(t)botSay(bot,"Theo mình thì "+ref(t)+" đáng nghi nhất, vì "+reasonFor(bot,t)+
-      ". Mình định vote "+t.name+" hôm nay.",900,"public");
+  if(/sao.*vote|vi sao.*vote|tai sao.*vote|vote.*hom qua|hom qua.*vote/.test(n)&&
+     mentions.some(function(p){return p.id===bot.id;})){
+    var lastVote=G.voteHistory[G.voteHistory.length-1];
+    if(lastVote&&lastVote.votes&&lastVote.votes[bot.id]){
+      if(lastVote.votes[bot.id]==="none"){
+        say("Hôm qua mình bỏ phiếu trắng vì lúc đó chưa đủ căn cứ nghi ai.");
+        return;
+      }
+      var voted=P(lastVote.votes[bot.id]);
+      if(voted){
+        var ev=evidenceFor(bot,voted);
+        say("Hôm qua mình vote "+ref(voted)+
+          (ev&&ev.strength>0?" vì "+ev.text+".":" theo diễn biến lúc đó, giờ mình vẫn đang theo dõi tiếp."));
+        return;
+      }
+    }
+    say("Hôm qua mình chưa bỏ phiếu cho ai cả.");
     return;
   }
-  if(/chao|alo|hello|hi /.test(n)){
-    botSay(bot,rnd([
-      "Chào "+(speaker?speaker.name:"bạn")+", vào việc luôn đi, bạn nghi ai nhất hôm nay?",
-      "Alo, mình nghe đây. Đêm qua ai chết làm mình lo quá, làng mình phải đoàn kết nhé."
-    ]),900,"public");
+  if(/nghi ai|theo ban|y kien|vote ai|treo ai|ai la soi|nghi nguoi nao/.test(n)){
+    say(botSuspectAnswer(bot));
     return;
   }
-  /* Người vừa nghi một người khác: máy đồng tình, phản đối hoặc
-     bổ sung quan sát của mình — như người thật đang trao đổi. */
+  if(/chao|alo|hello/.test(n)){
+    say("Chào "+(speaker?speaker.name:"bạn")+". Bạn nghi ai nhất hôm nay?");
+    return;
+  }
+  /* Người thật nghi một người khác: chỉ bổ sung khi máy có dữ kiện
+     mới về người đó, không hùa theo cho có tiếng nói. */
   var accused=mentions.filter(function(p){return p.id!==bot.id&&p.alive;})[0];
   if(accused&&/nghi|la soi|vote|treo/.test(n)){
-    var score=suspicion(bot)[accused.id]||0;
-    if(score<=-50){
-      botSay(bot,"Khoan đã, mình không nghĩ "+ref(accused)+" là sói đâu. Treo nhầm người này là làng thiệt nặng đấy.",900,"public");
-    }else if(score>3){
-      botSay(bot,"Mình đồng ý với "+(speaker?speaker.name:"bạn")+", "+ref(accused)+
-        " đáng nghi thật. Thêm nữa là "+reasonFor(bot,accused)+".",900,"public");
+    var ev2=evidenceFor(bot,accused);
+    if(ev2&&ev2.strength<=-6){
+      say("Khoan, "+ev2.text+" — treo "+accused.name+" là treo nhầm đấy.");
+    }else if(ev2&&ev2.strength>=4){
+      say("Mình đồng ý nghi "+ref(accused)+" vì "+ev2.text+".");
     }else{
-      var mine=topSuspect(bot);
-      botSay(bot,"Mình chưa chắc về "+ref(accused)+" lắm."+
-        (mine&&mine.id!==accused.id?" Mình đang nghi "+ref(mine)+" hơn, vì "+reasonFor(bot,mine)+".":""),
-        900,"public");
+      say("Mình chưa đủ căn cứ về "+ref(accused)+". "+botSuspectAnswer(bot));
     }
     return;
   }
-  if(chance(.5)){
-    var t2=topSuspect(bot);
-    botSay(bot,rnd([
-      "Ừ, mình cũng đang nghĩ vậy. Mà mọi người để ý ai im lặng từ sáng giờ chưa?",
-      t2?("Mình bổ sung thêm: "+ref(t2)+" cũng đáng ngờ, "+reasonFor(bot,t2)+"."):"Mình nghe tiếp đây, ai có thông tin thì nói nhé.",
-      "Hợp lý đấy. Nhưng mình muốn nghe thêm người bị nghi giải thích đã rồi mới chốt phiếu."
-    ]),900,"public");
-  }
+  say("Mình nghe đây. Bạn muốn hỏi mình nghi ai, hay hỏi vai của mình?");
 }
+/* Máy nghe người thật nói. Người thật là trung tâm: gọi tên máy nào
+   thì máy đó đáp ngay; hỏi cả làng thì một máy trả lời; còn lại máy
+   im lặng nghe, không tự chen vào và không đáp lẫn nhau. */
 function botReactTo(msg){
   if(C.mode!=="host"||!G)return;
   if(msg.ch!=="public"||G.phase!=="day"||G.daySub!=="discuss")return;
   if(BOT_REACTED[msg.id])return;
   BOT_REACTED[msg.id]=1;
   var speaker=P(msg.pid);
-  var mentions=mentionedPlayers(msg.text);
-  var mentionedBots=mentions.filter(function(p){
-    return isBot(p)&&p.alive&&p.id!==msg.pid;
-  });
-  /* Trần tổng số câu máy nói trong một ngày và mỗi máy chỉ biện hộ
-     một lần trước cùng một người buộc tội: tránh vòng lặp máy đáp
-     máy không dứt như người thật cũng không ai nói thế. */
-  var totalKey="total:"+G.night;
-  if((BOT_DAY_COUNT[totalKey]||0)>=26)return;
+  if(!speaker||isBot(speaker))return; /* máy không đáp máy: hết vòng lặp liên thiên */
+  cancelBotQueue(false); /* bỏ mọi câu máy đang chờ nói dở dang */
   var n=normText(msg.text);
-  var isDefense=/khong phai soi|minh la dan|nghi minh/.test(n);
-  var responders=[];
-  mentionedBots.slice(0,2).forEach(function(b){
-    if(isDefense&&isBot(speaker))return;
-    if(botDayCount(b)>=6)return;
-    var defendKey="def:"+G.night+":"+b.id+":"+(speaker?speaker.id:"");
-    if(/nghi|la soi|vote|treo/.test(n)&&BOT_FLAGS[defendKey])return;
-    BOT_FLAGS[defendKey]=1;
-    responders.push(b);
+  var mentions=mentionedPlayers(msg.text).slice().sort(function(a,b){
+    return n.indexOf(normText(a.name))-n.indexOf(normText(b.name));
   });
-  if(!responders.length&&speaker&&!isBot(speaker)){
-    /* Người thật vừa nói mà không gọi tên máy nào: một máy đáp lại
-       để cuộc trò chuyện không bị cụt. */
-    var bots=aliveBots().filter(function(b){return botDayCount(b)<6;});
-    if(bots.length&&chance(.85))responders.push(rnd(bots));
-  }else if(!responders.length&&speaker&&isBot(speaker)&&!isDefense&&chance(.3)){
-    var others=aliveBots().filter(function(b){
-      return b.id!==speaker.id&&botDayCount(b)<4;
-    });
-    if(others.length)responders.push(rnd(others));
+  var mentionedBots=mentions.filter(function(p){
+    return isBot(p)&&p.alive&&p.id!==msg.pid&&G.silencedToday!==p.id;
+  });
+  var addressed=mentionedBots.length&&
+    (/nghi|la soi|soi day|vote|treo|co phai soi|vai gi|la ai|dan hay soi/.test(n)||
+     /\?/.test(msg.text)||
+     /\boi\b|giai thich|tra loi|noi di|ke di|the nao|vi sao|tai sao/.test(n));
+  if(addressed){
+    var bot=mentionedBots[0];
+    var directKey="direct:"+G.night+":"+bot.id;
+    if((BOT_DAY_COUNT[directKey]||0)>=6)return;
+    BOT_DAY_COUNT[directKey]=(BOT_DAY_COUNT[directKey]||0)+1;
+    botReply(bot,msg);
+    return;
   }
-  responders.forEach(function(b,i){
-    botDaySpoke(b);
-    BOT_DAY_COUNT[totalKey]=(BOT_DAY_COUNT[totalKey]||0)+1;
-    setTimeout(function(){
-      if(G&&G.phase==="day"&&G.daySub==="discuss"&&b.alive)botReply(b,msg,true);
-    },600+i*900+Math.random()*900);
-  });
+  /* Người thật nhận là Tiên tri trong khi máy mới là Tiên tri thật:
+     phải lên tiếng ngay, đây là thông tin thật và đúng thời điểm. */
+  if(G.claims[speaker.id]&&G.claims[speaker.id].role==="seer"){
+    var realSeer=aliveBots().filter(function(b){
+      return b.role==="seer"&&G.silencedToday!==b.id;
+    })[0];
+    if(realSeer&&!(G.botMem[realSeer.id]||{}).revealed){
+      markSeerReveal(realSeer);
+      botSay(realSeer,speaker.name+" nhận là Tiên tri là sai — "+
+        seerRevealText(realSeer),350,"public",{pri:2});
+      return;
+    }
+  }
+  if(/nghi ai|theo (moi nguoi|ca lang|cac ban)|y kien|vote ai|treo ai|ai la soi|moi nguoi (nghi|thay) sao/.test(n)){
+    var lastGeneral=BOT_FLAGS["general:"+G.night]||0;
+    if(Date.now()-lastGeneral<12000)return;
+    BOT_FLAGS["general:"+G.night]=Date.now();
+    var answerer=null,bestValue=-1;
+    aliveBots().forEach(function(b){
+      if(b.role==="jester"||G.silencedToday===b.id||botTurnsToday(b)>=3)return;
+      if(b.role==="seer"&&!(G.botMem[b.id]||{}).revealed)return;
+      var cand=bestEvidenceTarget(b,isPack(b)?function(p){return !isPack(p);}:null);
+      var value=(cand?cand.value:0)-botTurnsToday(b)*45;
+      if(value>bestValue){bestValue=value;answerer=b;}
+    });
+    if(answerer)botSay(answerer,botSuspectAnswer(answerer),450,"public",{pri:2});
+    return;
+  }
+  /* Người thật buộc tội một người khác: một máy chỉ chen vào khi có
+     dữ kiện mạnh chưa ai nêu về người bị buộc tội. */
+  var accused=mentions.filter(function(p){return p.alive&&p.id!==msg.pid;})[0];
+  if(accused&&/nghi|la soi|vote|treo/.test(n)&&
+     !BOT_TOPICS[G.night+":accuse:"+accused.id]){
+    var helper=null,helperEv=null;
+    aliveBots().forEach(function(b){
+      if(b.id===accused.id||b.role==="jester"||G.silencedToday===b.id)return;
+      if(botTurnsToday(b)>=2)return;
+      if(b.role==="seer"&&!(G.botMem[b.id]||{}).revealed)return;
+      var ev=evidenceFor(b,accused);
+      if(ev&&Math.abs(ev.strength)>=6&&
+         (!helperEv||Math.abs(ev.strength)>Math.abs(helperEv.strength))){
+        helper=b;helperEv=ev;
+      }
+    });
+    if(helper){
+      botSay(helper,helperEv.strength<0
+        ?"Khoan đã: "+helperEv.text+", đừng treo "+accused.name+" vội."
+        :"Mình bổ sung một dữ kiện: "+helperEv.text+".",
+        700,"public",{pri:1,pro:true,topic:"accuse:"+accused.id});
+    }
+    return;
+  }
+  if(/chao|alo|hello/.test(n)&&!botMsgsToday().length){
+    var greeter=botSpeakerFor(aliveBots());
+    if(greeter)botSay(greeter,"Chào "+speaker.name+". Bạn nghi ai nhất hôm nay?",
+      450,"public",{pri:1,pro:true,topic:"greet:"+G.night});
+  }
+  /* Còn lại: máy im lặng nghe. */
 }
 
 /* ---------- Máy hành động ban đêm theo chiến thuật ---------- */
@@ -2114,9 +2511,21 @@ function botNightAct(bot){
        !P(nd._botWolfTarget)||!P(nd._botWolfTarget).alive){
       var t=wolfBiteTarget(bot);
       nd._botWolfTarget=t?t.id:null;
-      if(t&&packAlive().some(isBot))
-        botSay(bot,"Đêm nay cắn "+ref(t)+" nhé, người này nói nhiều mà suy luận cũng giỏi, để sống là nguy cho đàn mình.",
-               300,"wolf");
+      if(t&&packAlive().some(isBot)){
+        /* Một câu ngắn trong khung đàn sói, lý do là dữ kiện thật:
+           đã nhận Tiên tri, đã nghi đúng đồng đội, hoặc nói nhiều nhất. */
+        var accW=accusations();
+        var why=G.claims[t.id]&&G.claims[t.id].role==="seer"
+          ?t.name+" đã nhận là Tiên tri"
+          :packAlive().some(function(w){
+             return accW[w.id]&&accW[w.id].accuse.indexOf(t.id)>=0;})
+            ?"hôm nay "+t.name+" đã nghi đúng người của đàn mình"
+            :msgCountToday(t.id)>=2
+              ?"hôm nay "+t.name+" nói và suy luận nhiều nhất làng"
+              :"để làng mất một phiếu dân";
+        botSay(bot,"Cắn "+ref(t)+" nhé — "+why+".",300,"wolf",
+          {topic:"wolf-bite:"+G.night});
+      }
     }
     var silence=null;
     if(bot.role==="silencer"&&!td.silence){
@@ -2258,31 +2667,26 @@ function scheduleBots(){
       });
     });
   }
-  if(G.phase==="dawn"){
-    var deaths=G.dawnInfo?G.dawnInfo.deaths:[];
-    aliveBots().slice(0,3).forEach(function(b,i){
-      if(!chance(.8))return;
-      once("dawn:"+G.night+":"+b.id,1200+i*2600,function(){
-        if(G.phase!=="dawn"&&!(G.phase==="day"&&G.daySub==="discuss"))return;
-        if(!b.alive)return;
-        botSay(b,deaths.length?rnd([
-          "Trời ơi, "+deaths.map(function(d){return "số "+d.seat+" "+d.name;}).join(", ")+" chết rồi. Sói ra tay ác quá, hôm nay làng phải tìm cho ra sói.",
-          "Sáng ra đã có người chết. Mình nghĩ sói đang diệt người nói giỏi, mọi người cẩn thận nhé.",
-          "Thương "+deaths[0].name+" quá. Hôm nay ai im lặng là mình nghi người đó đầu tiên."
-        ]):rnd([
-          "Đêm qua không ai chết, may quá. Chắc Bảo vệ hoặc Phù thủy đã ra tay rồi.",
-          "Không ai chết cả, làng mình còn nguyên. Hôm nay tranh thủ tìm sói đi mọi người."
-        ]),300,"public");
-      });
-    });
-  }
+  /* Bình minh máy không cảm thán: quản trò đã công bố người chết.
+     Vào thảo luận, chỉ máy có thông tin thật (Tiên tri lộ mặt, Phù
+     thủy cứu xong) mới nói, sau vài giây để người thật nói trước
+     nếu muốn. Mở lời khi làng im lặng và chốt gần vote do vòng kiểm
+     tra thời gian ở cuối file gọi đúng thời điểm. */
   if(G.phase==="day"&&G.daySub==="discuss"){
-    var bots=shuffle(aliveBots().slice());
-    bots.forEach(function(b,i){
-      once("open:"+G.night+":"+b.id,1800+i*5200+Math.random()*1800,function(){
-        botOpening(b);
+    var infoBots=aliveBots().filter(function(b){
+      return b.role==="seer"||b.role==="witch";
+    });
+    infoBots.forEach(function(b,i){
+      once("info:"+G.night+":"+b.id,3500+i*1500,function(){
+        if(G.phase==="day"&&G.daySub==="discuss")botInfoOpening(b,false);
       });
     });
+    if(!infoBots.length){
+      var jester=aliveBots().filter(function(b){return b.role==="jester";})[0];
+      if(jester)once("info:"+G.night+":"+jester.id,6000,function(){
+        if(G.phase==="day"&&G.daySub==="discuss")botInfoOpening(jester,true);
+      });
+    }
     /* Người bị câm lặng là máy: chỉ gật/lắc trong lúc làng thảo luận. */
     var silenced=P(G.silencedToday);
     if(silenced&&isBot(silenced)&&silenced.alive){
@@ -2293,16 +2697,29 @@ function scheduleBots(){
     }
   }
   if(G.phase==="day"&&G.daySub==="vote"){
+    /* Vote thì bỏ phiếu lặng lẽ. Ngoại lệ duy nhất: chủ phòng bắt đầu
+       vote sớm nên chưa kịp chốt gần cuối giờ thảo luận, và có căn cứ
+       mạnh — một máy chốt một câu duy nhất. */
+    once("vote-close:"+G.night,900,function(){
+      if(G.phase!=="day"||G.daySub!=="vote")return;
+      var best=null,speaker=null;
+      aliveBots().forEach(function(b){
+        if(b.role==="jester"||G.silencedToday===b.id||botTurnsToday(b)>=3)return;
+        if(b.role==="seer"&&!(G.botMem[b.id]||{}).revealed)return;
+        var cand=bestEvidenceTarget(b,isPack(b)?function(p){return !isPack(p);}:null);
+        if(cand&&cand.ev.strength>=6&&(!best||cand.value>best.value)){
+          best=cand;speaker=b;
+        }
+      });
+      if(best&&speaker&&!BOT_TOPICS[G.night+":close:"+best.target.id])
+        botSay(speaker,"Mình chốt vote "+ref(best.target)+" vì "+best.ev.text+".",
+          0,"public",{pri:1,pro:true,topic:"close:"+best.target.id});
+    });
     aliveBots().forEach(function(b,i){
       if(G.dayVotes[b.id])return;
       once("vote:"+G.night+":"+b.id,1800+i*1700+Math.random()*2600,function(){
         if(G.phase!=="day"||G.daySub!=="vote"||!b.alive||G.dayVotes[b.id])return;
-        var choice=botVoteChoice(b);
-        if(choice!=="none"&&chance(.45)){
-          var t=P(choice);
-          if(t)botSay(b,"Mình vote "+ref(t)+". "+reasonFor(b,t)+", mình chốt phiếu này.",200,"public");
-        }
-        handleAction(b.id,{a:"dayVote",target:choice});
+        handleAction(b.id,{a:"dayVote",target:botVoteChoice(b)});
       });
     });
   }
@@ -2317,18 +2734,13 @@ function scheduleBots(){
     }
   }
   if(G.phase==="gameover"){
-    G.players.filter(isBot).slice(0,3).forEach(function(b,i){
-      once("gg:"+b.id+":"+(G.winner?G.winner.type:""),1500+i*2800,function(){
-        if(G.phase!=="gameover")return;
-        var won=myResult(b)==="win";
-        botSay(b,won?rnd([
-          "Thắng rồi! Ván này mình chơi hay không mọi người?",
-          "Haha, phe mình thắng. Chơi ván nữa không cả nhà?"
-        ]):rnd([
-          "Thua rồi, tiếc quá. Ván sau mình phục thù nhé.",
-          "Ôi trời, hóa ra sói ở ngay cạnh mình mà không biết. Ván nữa đi mọi người."
-        ]),300,"public");
-      });
+    var gg=G.players.filter(isBot)[0];
+    if(gg)once("gg:"+gg.id+":"+(G.winner?G.winner.type:""),1800,function(){
+      if(G.phase!=="gameover")return;
+      botSay(gg,myResult(gg)==="win"
+        ?"Thắng rồi! Chơi ván nữa không cả nhà?"
+        :"Thua rồi, tiếc quá. Ván sau mình phục thù nhé.",0,"public",
+        {topic:"gg"});
     });
   }
 }
@@ -2420,6 +2832,14 @@ function handleAction(pid,msg){
   if(a==="ready"&&G.phase==="reveal"){p.ready=!!msg.ready;pushViews();return;}
   if(a==="chat"){handleChatAct(p,msg);return;}
   if(a==="voiceNote"){handleVoiceNote(p,msg);return;}
+  if(a==="micState"){
+    /* Người thật đang cầm mic nói: máy im lặng chờ, bỏ câu tự phát
+       biểu đang xếp hàng để không nói chồng lên người thật. */
+    if(!G._micSpeaking)G._micSpeaking={};
+    if(msg.on){G._micSpeaking[pid]=Date.now();cancelBotQueue(false);}
+    else delete G._micSpeaking[pid];
+    return;
+  }
   if(a==="dayVote"&&G.phase==="day"&&G.daySub==="vote"&&p.alive){
     var vt=msg.target;
     if(vt!=="none"){var vp=P(vt);if(!vp||!vp.alive)return;}
@@ -3487,7 +3907,7 @@ function chatHtml(v){
     '<button class="btn voicebtn'+(UI.voiceOn?" on":"")+'" data-act="voiceToggle">'+
     icon("volume","currentColor",17)+(UI.voiceOn?"Đang nghe máy nói":"Bật tiếng máy nói")+"</button></div>";
   if(ch==="public"&&v.phase==="day"&&v.me.alive&&!v.me.silencedToday)
-    h+='<p class="muted small" style="margin:0 0 8px;line-height:1.55">Nói chuyện như người với người: bấm nút mic ở dưới rồi nói, gọi tên hoặc số ghế của máy là máy nghe và đáp lại bằng tiếng. Chữ ở đây chỉ là phụ đề của lời nói.</p>';
+    h+='<p class="muted small" style="margin:0 0 8px;line-height:1.55">Bấm mic rồi nói, ngừng một nhịp là câu tự gửi. Gọi tên hoặc số ghế của máy nào thì máy đó đáp ngay; hỏi cả làng thì một máy trả lời. Máy chỉ nói khi có thông tin hoặc gần giờ vote, còn lại im lặng nghe.</p>';
   h+='<div class="chatlog" id="chatLog">';
   if(!msgs.length)
     h+='<p class="muted small center" style="margin:8px 0">Chưa ai nói gì. '+
@@ -3517,7 +3937,7 @@ function chatHtml(v){
     h+='<button class="btn primary" data-act="micToggle" style="min-height:64px;font-size:18px;margin-top:11px'+
       (UI.micOn?';background:linear-gradient(180deg,#ff8a7a,#e5534b);color:#fff':"")+'">'+
       icon("mic","currentColor",26)+
-      (UI.micOn?"Đang nghe bạn nói… bấm lần nữa để gửi":"Bấm vào đây rồi nói chuyện")+"</button>";
+      (UI.micOn?"Đang nghe… nói xong ngừng một nhịp là tự gửi":"Bấm vào đây rồi nói chuyện")+"</button>";
     if(UI.showTextInput){
       h+='<div class="chatrow">'+
         '<input type="text" id="chatInput" maxlength="400" autocomplete="off" placeholder="Gõ chữ thay cho nói" value="'+esc(UI.chatText||"")+'">'+
@@ -3528,24 +3948,40 @@ function chatHtml(v){
   }
   return h+"</div>";
 }
-function sendChatText(text,kind){
+function sendChatText(text,kind,mid){
   var v=C.view;if(!v)return;
   var ch=chatChannelFor(v);if(!ch)return;
-  var obj={t:"act",a:"chat",ch:ch,kind:kind||"say",text:text,mid:uid()};
+  var obj={t:"act",a:"chat",ch:ch,kind:kind||"say",text:text,mid:mid||uid()};
   if(C.mode==="host"){handleAction(C.myId,obj);maybeEndNight();}
   else if(C.transport&&C.hostKey)sendGuestRaw(obj);
   else toast("Mất kết nối phòng — chờ nối lại rồi nói tiếp nhé.");
 }
-function sendVoiceNote(audio,mime,transcript){
+function sendVoiceNote(audio,mime,transcript,mid){
   var v=C.view;if(!v)return;
   var ch=chatChannelFor(v);if(!ch)return;
-  var obj={t:"act",a:"voiceNote",ch:ch,audio:audio,mime:mime,text:transcript||""};
+  var obj={t:"act",a:"voiceNote",ch:ch,audio:audio,mime:mime,
+           text:transcript||"",mid:mid||null};
   if(C.mode==="host")handleAction(C.myId,obj);
   else if(C.transport&&C.hostKey)sendGuestRaw(obj);
 }
+function sendMicState(on){
+  var obj={t:"act",a:"micState",on:!!on};
+  if(C.mode==="host"&&G)handleAction(C.myId,obj);
+  else if(C.transport&&C.hostKey)sendGuestRaw(obj);
+}
 var _ttsQueue=[],_ttsSpeaking=false;
-function speakText(text,seat,isSystem){
+function speakText(text,seat,isSystem,pri){
   if(!UI.voiceOn||!("speechSynthesis" in window))return;
+  if(pri>=2){
+    /* Câu máy đáp trực tiếp người vừa gọi tên: ngắt ngay tiếng máy
+       đang đọc dở và bỏ hàng đợi cũ, đọc câu trả lời luôn. */
+    try{window.speechSynthesis.cancel();}catch(e){}
+    _ttsQueue=[];_ttsSpeaking=false;
+  }else if(_ttsQueue.length>=2){
+    /* Đọc không kịp thì bỏ câu cũ nhất, không để tiếng máy dồn thành
+       một tràng dài phía sau diễn biến thật. */
+    _ttsQueue.shift();
+  }
   _ttsQueue.push({text:text,seat:seat||1,system:!!isSystem});
   pumpTts();
 }
@@ -3574,7 +4010,10 @@ function speakNewMessages(v){
     if(!UI.voiceOn)return;
     if(m.pid===v.me.id)return;
     if(m.kind==="gesture")return;
-    if(m.isBot||m.system)speakText(m.text,m.seat,m.system);
+    /* Thông báo quản trò dài chỉ hiện chữ, không đọc thành một đoạn
+       dài chen vào cuộc thảo luận. */
+    if(m.system&&m.text.length>90)return;
+    if(m.isBot||m.system)speakText(m.text,m.seat,m.system,m.pri||0);
   });
 }
 function playVoiceNote(note){
@@ -3596,8 +4035,14 @@ function micToggle(){
     toast("Trình duyệt này không hỗ trợ mic — bạn gõ chữ ở ô bên cạnh, máy vẫn đọc và đáp lại bằng tiếng.");
     return;
   }
-  _mic={rec:null,recorder:null,chunks:[],transcript:"",stream:null,stopping:false};
+  _mic={rec:null,recorder:null,chunks:[],transcript:"",stream:null,stopping:false,
+        silenceTimer:null};
   UI.micOn=true;render();
+  /* Người thật bắt đầu nói: ngắt tiếng máy đang đọc trên máy này và
+     báo chủ phòng để các máy im lặng chờ, không nói chồng. */
+  if("speechSynthesis" in window)try{window.speechSynthesis.cancel();}catch(e){}
+  _ttsQueue=[];_ttsSpeaking=false;
+  sendMicState(true);
   if(SR){
     try{
       var rec=new SR();
@@ -3613,6 +4058,13 @@ function micToggle(){
           UI.chatText=(_mic.transcript+" "+interim).trim();
           var input=$("chatInput");
           if(input)input.value=UI.chatText;
+          /* Nhận giọng xử lý ngay: ngừng nói khoảng một giây rưỡi là
+             tự gửi câu đi, không phải bấm dừng rồi chờ xử lý bản ghi
+             âm nữa — máy được gọi tên đáp ngay sau đó. */
+          if(_mic.silenceTimer)clearTimeout(_mic.silenceTimer);
+          if(UI.chatText)_mic.silenceTimer=setTimeout(function(){
+            if(_mic)stopMic();
+          },1500);
         }
       };
       rec.onerror=function(){};
@@ -3641,7 +4093,7 @@ function micToggle(){
       }catch(e){}
     }).catch(function(){
       if(_mic&&!_mic.rec){
-        _mic=null;UI.micOn=false;render();
+        _mic=null;UI.micOn=false;sendMicState(false);render();
         toast("Chưa được cấp quyền mic — bạn gõ chữ thay thế, máy vẫn đáp lại bằng tiếng.");
       }
     });
@@ -3651,15 +4103,22 @@ function micToggle(){
 function stopMic(){
   if(!_mic)return;
   var mic=_mic;_mic=null;mic.stopping=true;
+  if(mic.silenceTimer)clearTimeout(mic.silenceTimer);
   UI.micOn=false;
+  sendMicState(false);
   if(mic.rec){try{mic.rec.stop();}catch(e){}}
   var transcript=(mic.transcript||UI.chatText||"").trim();
   UI.chatText="";
+  /* Gửi chữ nhận giọng NGAY để máy đáp trong khoảng một giây; bản
+     ghi âm xử lý xong chỉ gắn vào cùng bong bóng để nghe lại. */
+  var mid=uid();
+  if(transcript)sendChatText(transcript,"say",mid);
   function finish(audio){
     if(mic.stream)mic.stream.getTracks().forEach(function(t){t.stop();});
-    if(audio)sendVoiceNote(audio,mic.mime||"audio/webm",transcript);
-    else if(transcript)sendChatText(transcript,"say");
-    else toast("Chưa nghe rõ câu nào — bấm mic nói lại, hoặc gõ chữ giúp mình nhé.");
+    if(audio)sendVoiceNote(audio,mic.mime||"audio/webm",
+      transcript?"":transcript,transcript?mid:null);
+    else if(!transcript)
+      toast("Chưa nghe rõ câu nào — bấm mic nói lại, hoặc gõ chữ giúp mình nhé.");
     render();
   }
   if(mic.recorder&&mic.recorder.state!=="inactive"){
@@ -4172,7 +4631,7 @@ function infoHtml(){
   '<button class="iconbtn" data-act="infoClose" aria-label="Đóng">'+icon("x","currentColor",20)+"</button></div>"+
   '<button class="btn" data-act="gallery" style="margin:12px 0 6px">'+icon("cards","#ffd98a",22)+"Xem thư viện 12 lá bài</button>"+
   "<h3>Chơi online với bạn bè và máy</h3>"+
-  "<p>Tạo phòng rồi gửi mã hoặc QR cho bạn bè vào chơi. Thiếu người thì chủ phòng bấm <b>Thêm máy</b> hoặc <b>Thêm máy cho đủ bàn</b> — máy nhận vai như người thật, hành động ban đêm, nói chuyện bằng giọng nói, suy luận theo diễn biến (ai vote ai, ai bênh ai, ai im lặng) và vote ban ngày. Ban ngày cả làng thảo luận bằng giọng nói ngay trong phòng: bấm nút mic để nói, gọi tên hoặc số ghế của máy là máy nghe và đáp lại; nhớ bấm <b>Bật tiếng máy nói</b> để nghe máy nói. Vote treo cổ bỏ phiếu ngay trong app, đủ phiếu hoặc hết giờ tự chốt và công bố bảng phiếu; hòa phiếu cao nhất thì không ai bị treo. Đàn sói có khung trao đổi riêng ban đêm, người đã chết trao đổi riêng với nhau.</p>"+
+  "<p>Tạo phòng rồi gửi mã hoặc QR cho bạn bè vào chơi. Thiếu người thì chủ phòng bấm <b>Thêm máy</b> hoặc <b>Thêm máy cho đủ bàn</b> — máy nhận vai như người thật, hành động ban đêm, nói chuyện bằng giọng nói, suy luận theo diễn biến (ai vote ai, ai bênh ai, ai im lặng) và vote ban ngày. Ban ngày cả làng thảo luận bằng giọng nói ngay trong phòng: bấm nút mic để nói, nói xong ngừng một nhịp là câu tự gửi; gọi tên hoặc số ghế của máy nào thì máy đó đáp ngay, hỏi cả làng thì một máy trả lời. Máy nói ít và ngắn, chỉ lên tiếng khi bị gọi tên, có thông tin thật (Tiên tri lộ mặt, Phù thủy cứu xong) hoặc gần giờ vote mới chốt nghi phạm kèm căn cứ từ phiếu bầu, lời bênh và sự im lặng; nhớ bấm <b>Bật tiếng máy nói</b> để nghe máy nói. Vote treo cổ bỏ phiếu ngay trong app, đủ phiếu hoặc hết giờ tự chốt và công bố bảng phiếu; hòa phiếu cao nhất thì không ai bị treo. Đàn sói có khung trao đổi riêng ban đêm, người đã chết trao đổi riêng với nhau.</p>"+
   "<h3>Chức năng từng lá bài</h3><ul>"+roles+"</ul>"+
   '<button class="btn primary" data-act="infoClose" style="margin-top:16px">Đóng</button>'+
   "</div></div>";
@@ -4653,6 +5112,29 @@ setInterval(function(){
   if(C.mode==="host"&&G&&G.phase==="day"){
     if(G.daySub==="discuss"&&G.timerRunning&&Date.now()>=G.timerEndsAt)hostStartVote();
     if(G.daySub==="vote"&&G.voteEndsAt&&Date.now()>=G.voteEndsAt)closeVote();
+    /* Nhịp nói của máy theo thời gian thảo luận: im lặng khoảng 18
+       giây mới có một máy mở lời, im lặng kéo dài thì hỏi một người
+       thật đang im, còn khoảng 45 giây mới chốt nghi phạm. Người
+       thật đang nói chuyện đều thì máy cứ im lặng nghe. */
+    if(G.daySub==="discuss"&&G.timerRunning&&!humanSpeaking()){
+      var nowMs=Date.now();
+      var elapsedMs=nowMs-(G.dayStartedAt||nowMs);
+      var leftMs=G.timerEndsAt-nowMs;
+      var lastMsg=chatToday("public").filter(function(m){return m.kind!=="gesture";}).pop();
+      var silenceMs=nowMs-(lastMsg?lastMsg.ts:(G.dayStartedAt||nowMs));
+      if(leftMs>5000&&leftMs<=45000&&!BOT_FLAGS["closing:"+G.night]){
+        BOT_FLAGS["closing:"+G.night]=1;
+        botClosing();
+      }else if(elapsedMs>15000&&silenceMs>18000&&leftMs>60000){
+        if(!BOT_FLAGS["leader:"+G.night]){
+          BOT_FLAGS["leader:"+G.night]=1;
+          botLeader();
+        }else if(elapsedMs>80000&&!BOT_FLAGS["silence-prompt:"+G.night]){
+          BOT_FLAGS["silence-prompt:"+G.night]=1;
+          botSilencePrompt();
+        }
+      }
+    }
   }
 },500);
 
@@ -4666,6 +5148,10 @@ window.__masoi={
   actAs:function(pid,msg){msg.t="act";var b=G._pushCount||0;handleAction(pid,msg);maybeEndNight();if((G._pushCount||0)===b)pushViews();},
   state:function(){return G;},
   viewFor:function(pid){return buildView(pid);},
+  bots:{queue:function(){return BOT_QUEUE.map(function(e){
+          return{botId:e.botId,pri:e.pri,topic:e.topic,text:e.text};});},
+        counts:function(){return Object.assign({},BOT_DAY_COUNT);},
+        topics:function(){return Object.assign({},BOT_TOPICS);}},
   host:{startGame:startGame,startNight:startNight,maybeEndNight:maybeEndNight,
         announceDawn:hostAnnounceDawn,dawnContinue:hostDawnContinue,
         startVote:hostStartVote,closeVote:closeVote,addBot:addBot,fillBots:fillBots,
