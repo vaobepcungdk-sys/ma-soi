@@ -3987,7 +3987,7 @@ var VOICE_ICE_SERVERS=[
 ];
 var VOICE_PREFS_KEY="masoi-voice-prefs";
 function loadVoicePrefs(){
-  var def={masterVol:100,botVol:95,sttEnabled:true,autoBargeIn:true,ttsMode:"edge"};
+  var def={masterVol:100,botVol:95,sttEnabled:true,autoBargeIn:true,ttsMode:"vieneu"};
   try{
     var s=JSON.parse(localStorage.getItem(VOICE_PREFS_KEY)||"null");
     if(s&&typeof s==="object"){
@@ -3995,9 +3995,9 @@ function loadVoicePrefs(){
       if(typeof s.botVol==="number")def.botVol=Math.max(0,Math.min(100,Math.round(s.botVol)));
       if(typeof s.sttEnabled==="boolean")def.sttEnabled=s.sttEnabled;
       if(typeof s.autoBargeIn==="boolean")def.autoBargeIn=s.autoBargeIn;
-      /* Chuyển mặc định từ "auto"/"device" sang "edge" (Microsoft Edge HoaiMy/NamMinh miễn phí) */
-      if(s.ttsMode==="edge"||s.ttsMode==="gcloud"||s.ttsMode==="gemini"||s.ttsMode==="openai")def.ttsMode=s.ttsMode;
-      else if(s.ttsMode==="auto"||s.ttsMode==="device")def.ttsMode="edge";
+      /* Mặc định giọng máy: VieNeu (8 giọng Việt riêng). Bản cũ "edge"/"auto" tự chuyển sang VieNeu. */
+      if(s.ttsMode==="vieneu"||s.ttsMode==="gcloud"||s.ttsMode==="gemini"||s.ttsMode==="openai")def.ttsMode=s.ttsMode;
+      else def.ttsMode="vieneu";
     }
   }catch(e){}
   return def;
@@ -4721,9 +4721,18 @@ function cleanTextForTts(text){
   return s.slice(0,240);
 }
 function splitTtsChunks(cleanText){
-  /* Ưu tiên tuyệt đối 1 lần gọi TTS duy nhất cho cả câu ngắn (<= 210 ký tự) để không làm tăng lượt gọi gây quá tải quota */
   var s=String(cleanText||"").trim();
   if(!s)return[];
+  /* VieNeu: tách theo câu ngắn để câu đầu phát sớm, câu sau tạo song song lúc đang phát */
+  if(typeof V!=="undefined"&&V.ttsMode==="vieneu"&&s.length>95){
+    var ps=(s.match(/[^.!?]+[.!?]*/g)||[]).map(function(x){return x.trim();}).filter(Boolean);
+    if(ps.length>1){
+      var out=[],cur="";
+      ps.forEach(function(x){ if(cur&&(cur.length+x.length)>120){out.push(cur);cur=x;}else cur=cur?(cur+" "+x):x; });
+      if(cur)out.push(cur);
+      if(out.length>1)return out;
+    }
+  }
   if(s.length<=210)return[s];
   var parts=(s.match(/[^.!?]+[.!?]*/g)||[]).map(function(x){return x.trim();}).filter(Boolean);
   if(parts.length<=1)return[s];
@@ -4866,7 +4875,7 @@ function ttsCacheSet(key,val){
 }
 function isCloudTtsMode(mode){
   var m=mode||V.ttsMode;
-  return m==="gcloud"||m==="gemini"||m==="openai";
+  return m==="vieneu"||m==="gcloud"||m==="gemini"||m==="openai";
 }
 function detectEdgeVoicesInfo(){
   var vi=BV.viVoices.length?BV.viVoices:refreshVietnameseVoices();
@@ -4887,7 +4896,7 @@ function notifyHostTtsFallback(errOrReason){
   var shortWhy=typeof errOrReason==="string"&&errOrReason.length<55&&!/http|quota|exceeded|generativelanguage|texttospeech|googleapis/i.test(errOrReason)
     ?errOrReason
     :shortApiErrorReason(errOrReason);
-  var srcName=(V.ttsMode==="gemini")?"Gemini TTS (phụ)":(V.ttsMode==="openai"?"OpenAI TTS (phụ)":(V.ttsMode==="gcloud"?"Google Cloud TTS (phụ)":"Giọng trình duyệt"));
+  var srcName=(V.ttsMode==="vieneu")?"Giọng VieNeu":(V.ttsMode==="gemini")?"Gemini TTS (phụ)":(V.ttsMode==="openai"?"OpenAI TTS (phụ)":(V.ttsMode==="gcloud"?"Google Cloud TTS (phụ)":"Giọng trình duyệt"));
   var msg=srcName+" "+shortWhy+" — đã chuyển "+fallbackVoiceLabel()+" để ván tiếp tục.";
   if(G)G.ttsNotice=msg;
   if(Date.now()-TTS_STATE.lastWarnAt>12000){
@@ -5230,12 +5239,75 @@ function synthOpenAiTtsBase64(spokenText,profile,cfgOverride){
   TTS_INFLIGHT[cacheKey]=pr;
   return pr;
 }
+
+/* ---------- Giọng máy chính: VieNeu-TTS (8 giọng Việt riêng, máy chủ của Orion qua kênh Supabase) ---------- */
+var VIENEU_VOICE_BY_PROFILE={v_minh:"Minh",v_linh:"Linh",v_khanh:"Khánh",v_thao:"Thảo",v_duc:"Đức",v_trang:"Trang",v_hung:"Hùng",v_vy:"Vy",v_nam:"Nam",v_huyen:"Huyền",v_tung:"Tùng",v_phuong:"Phương",v_quan:"Quân",v_nhi:"Nhi",v_long:"Long",v_mai:"Mai",v_phuc:"Phúc"};
+var VIENEU={client:null,ch:null,ready:null,pending:{}};
+function vieneuEnsureChannel(){
+  if(VIENEU.ready)return VIENEU.ready;
+  VIENEU.ready=new Promise(function(resolve){
+    ensureSupabase(function(ok){
+      if(!ok){VIENEU.ready=null;resolve(null);return;}
+      try{
+        VIENEU.client=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{realtime:{params:{eventsPerSecond:50}}});
+        VIENEU.ch=VIENEU.client.channel("vieneu-tts-v1",{config:{broadcast:{self:false}}});
+      }catch(e){VIENEU.ready=null;resolve(null);return;}
+      VIENEU.ch.on("broadcast",{event:"tts_res"},function(msg){
+        var d=msg&&msg.payload; if(!d||!d.id)return;
+        var pend=VIENEU.pending[d.id]; if(!pend)return;
+        if(d.error){delete VIENEU.pending[d.id];clearTimeout(pend.timer);pend.reject(new Error("máy chủ giọng lỗi"));return;}
+        pend.parts[d.i]=d.data; pend.voice=d.voice||pend.voice;
+        if(Object.keys(pend.parts).length>=d.n){
+          delete VIENEU.pending[d.id];clearTimeout(pend.timer);
+          var all=""; for(var i=0;i<d.n;i++)all+=pend.parts[i]||"";
+          pend.resolve({b64:all,voice:pend.voice});
+        }
+      });
+      var done=false;
+      var timer=setTimeout(function(){if(!done){done=true;VIENEU.ready=null;resolve(null);}},8000);
+      VIENEU.ch.subscribe(function(status){
+        if(status==="SUBSCRIBED"&&!done){done=true;clearTimeout(timer);resolve(VIENEU.ch);}
+        else if((status==="CHANNEL_ERROR"||status==="TIMED_OUT")&&!done){done=true;clearTimeout(timer);VIENEU.ready=null;resolve(null);}
+      });
+    });
+  });
+  return VIENEU.ready;
+}
+function synthVieneuTtsAudio(spokenText,profile){
+  var botName=VIENEU_VOICE_BY_PROFILE[profile.id]||(profile.gender==="female"?"Linh":"Minh");
+  var cacheKey="vieneu:"+profile.id+":"+foldVN(spokenText);
+  var hit=ttsCacheGet(cacheKey); if(hit)return Promise.resolve(hit);
+  if(TTS_INFLIGHT[cacheKey])return TTS_INFLIGHT[cacheKey];
+  var pr=vieneuEnsureChannel().then(function(ch){
+    if(!ch)throw new Error("không nối được máy chủ giọng");
+    return new Promise(function(resolve,reject){
+      var id=uid()+uid();
+      var timer=setTimeout(function(){delete VIENEU.pending[id];var e=new Error("máy chủ giọng quá lâu");e.status=408;reject(e);},35000);
+      VIENEU.pending[id]={parts:{},voice:null,timer:timer,resolve:resolve,reject:reject};
+      try{ch.send({type:"broadcast",event:"tts_req",payload:{id:id,text:spokenText.slice(0,240),voice:botName}});}
+      catch(e){delete VIENEU.pending[id];clearTimeout(timer);reject(e);}
+    });
+  }).then(function(res){
+    var bytes=unb64(res.b64);
+    var hostUrl=makeAudioBlobUrl(bytes,"audio/wav");
+    var obj={hostUrl:hostUrl,hostB64:hostUrl?null:res.b64,guestB64:null,_guestReady:false,
+      _pcm:bytes.length>44?bytes.subarray(44):null,_srcRate:48000,
+      mime:"audio/wav",engine:"vieneu-tts",model:"VieNeu · "+(res.voice||botName),
+      durMs:Math.round(Math.max(0,bytes.length-44)/96)};
+    ttsCacheSet(cacheKey,obj);
+    if(G&&G.ttsNotice&&/VieNeu/i.test(G.ttsNotice))G.ttsNotice=null;
+    return obj;
+  }).then(function(r){delete TTS_INFLIGHT[cacheKey];return r;},function(e){delete TTS_INFLIGHT[cacheKey];throw e;});
+  TTS_INFLIGHT[cacheKey]=pr;
+  return pr;
+}
 function synthAiVoiceChunk(spokenText,profile,emotion,cfgOverride){
   var cfg=cfgOverride||loadApiSettings();
   var hasGc=!!(cfg.gcloudTtsKey||"").trim();
   var hasGem=!!(cfg.geminiKey||"").trim();
   var hasOai=!!(cfg.openaiKey||"").trim();
-  /* Mặc định: 8 giọng Microsoft Edge (HoaiMy/NamMinh) hoặc giọng tiếng Việt trình duyệt — miễn phí 100%, không cần thẻ/khóa API */
+  /* Mặc định: VieNeu 8 giọng Việt riêng; lỗi thì tự rơi về giọng trình duyệt */
+  if(V.ttsMode==="vieneu")return synthVieneuTtsAudio(spokenText,profile);
   if(!isCloudTtsMode(V.ttsMode))return Promise.resolve(null);
   /* Các lựa chọn phụ chỉ chạy khi Chủ phòng chủ động bật */
   if(V.ttsMode==="gcloud"){
@@ -6124,10 +6196,11 @@ function voiceBarHtml(v){
         ?("Miễn phí · Microsoft Edge ("+(eInfo.hasHoaiMy?"HoaiMy":"NamMinh")+" — 8 biến thể)")
         :"Miễn phí · Giọng tiếng Việt trình duyệt (mở bằng Edge có HoaiMy/NamMinh)");
     var ttsStatusLine=v.me.isHost
-      ?(!isCloudTtsMode(V.ttsMode)?primaryEdgeDesc
+      ?(V.ttsMode==="vieneu"?"Miễn phí · VieNeu — 8 giọng Việt riêng cho 8 máy"
+        :(!isCloudTtsMode(V.ttsMode)?primaryEdgeDesc
         :(V.ttsMode==="gcloud"?(hasGc?"Giọng phụ: Google Cloud TTS":"Chưa có khóa Google Cloud — dùng "+fallbackVoiceLabel())
         :(V.ttsMode==="gemini"?(hasGem?("Giọng phụ: Gemini TTS ("+esc(cfgApi.geminiTtsModel||"gemini-3.8-flash-lite-tts")+")"):"Chưa có khóa Gemini — dùng "+fallbackVoiceLabel())
-        :(hasOai?"Giọng phụ: OpenAI TTS":"Chưa có khóa OpenAI — dùng "+fallbackVoiceLabel()))))
+        :(hasOai?"Giọng phụ: OpenAI TTS":"Chưa có khóa OpenAI — dùng "+fallbackVoiceLabel())))))
       :("Phát 8 giọng riêng trên máy này ("+fallbackVoiceLabel()+")");
     h+='<div class="vb-drawer">'+
        '<div class="vsec-title">Âm lượng chung & Giọng máy miễn phí</div>'+
@@ -6142,7 +6215,8 @@ function voiceBarHtml(v){
        '<div class="vtoggle-row"><span><b>Giọng nói máy</b><br><span class="muted small">'+esc(ttsStatusLine)+'</span></span>'+
        '<button type="button" class="btn small vbtn" data-act="testBotVoice">Thử giọng</button></div>'+
        (v.me.isHost?'<div class="vchan-switch" style="margin-top:0;flex-wrap:wrap">'+
-         '<button type="button" class="btn'+(!isCloudTtsMode(V.ttsMode)?" active":"")+'" data-act="setTtsMode" data-arg="edge">Edge / Trình duyệt (Chính)</button>'+
+         '<button type="button" class="btn'+(V.ttsMode==="vieneu"?" active":"")+'" data-act="setTtsMode" data-arg="vieneu">VieNeu 8 giọng (Chính)</button>'+
+         '<button type="button" class="btn'+(!isCloudTtsMode(V.ttsMode)?" active":"")+'" data-act="setTtsMode" data-arg="edge">Edge / Trình duyệt (Dự phòng)</button>'+
          (hasGc?'<button type="button" class="btn'+(V.ttsMode==="gcloud"?" active":"")+'" data-act="setTtsMode" data-arg="gcloud">Google Cloud (Phụ)</button>':"")+
          (hasGem?'<button type="button" class="btn'+(V.ttsMode==="gemini"?" active":"")+'" data-act="setTtsMode" data-arg="gemini">Gemini TTS (Phụ)</button>':"")+
          (hasOai?'<button type="button" class="btn'+(V.ttsMode==="openai"?" active":"")+'" data-act="setTtsMode" data-arg="openai">OpenAI (Phụ)</button>':"")+
@@ -7164,7 +7238,7 @@ function renderLobby(v){
        '</div>'+
        (bCnt>0&&!keyOk
          ?'<div class="llmwarn">Chưa nhập khóa API suy luận ('+(cfgApi.provider==="gemini"?"Google Gemini":"OpenAI")+'). Hãy bấm <b>Cài đặt API</b> (biểu tượng chìa khóa góc trên) để máy có bộ não LLM. <i>(Giọng nói tiếng Việt đã miễn phí sẵn, không cần thẻ hay khóa riêng).</i> <button class="btn small primary" data-act="apiOpen" style="margin-top:8px">Mở Cài đặt API</button></div>'
-         :(bCnt>0?'<p class="small" style="color:#8fe3bb;margin:10px 0 0;font-weight:700">✓ Bộ não: '+(cfgApi.provider==="gemini"?("Google Gemini ("+esc(cfgApi.geminiModel)+")"):("OpenAI ("+esc(cfgApi.openaiModel)+")"))+' · Giọng chính: '+(!isCloudTtsMode(V.ttsMode)?("Miễn phí — "+esc(fallbackVoiceLabel())):(V.ttsMode==="gcloud"?"Google Cloud (Phụ)":V.ttsMode==="gemini"?"Gemini TTS (Phụ)":"OpenAI (Phụ)"))+'.</p>':""))+
+         :(bCnt>0?'<p class="small" style="color:#8fe3bb;margin:10px 0 0;font-weight:700">✓ Bộ não: '+(cfgApi.provider==="gemini"?("Google Gemini ("+esc(cfgApi.geminiModel)+")"):("OpenAI ("+esc(cfgApi.openaiModel)+")"))+' · Giọng chính: '+(V.ttsMode==="vieneu"?"VieNeu — 8 giọng Việt riêng":(!isCloudTtsMode(V.ttsMode)?("Miễn phí — "+esc(fallbackVoiceLabel())):(V.ttsMode==="gcloud"?"Google Cloud (Phụ)":V.ttsMode==="gemini"?"Gemini TTS (Phụ)":"OpenAI (Phụ)")))+'.</p>':""))+
        (v.host.ttsNotice?'<div class="llmnotice" style="margin-top:8px"><b>Thông báo giọng AI:</b> '+esc(v.host.ttsNotice)+'</div>':"")+
        (bCnt>0?lobbyBotVoicesHtml(v):"")+
        '</div>';
@@ -8351,14 +8425,14 @@ document.addEventListener("click",function(e){
     }
     case "testBotVoice":testBotVoiceSample();break;
     case "setTtsMode":{
-      if(arg==="edge"||arg==="auto"||arg==="gcloud"||arg==="gemini"||arg==="device"||arg==="openai"){
+      if(arg==="vieneu"||arg==="edge"||arg==="auto"||arg==="gcloud"||arg==="gemini"||arg==="device"||arg==="openai"){
         V.ttsMode=(arg==="auto"||arg==="device")?"edge":arg;
         TTS_STATE.gcloudCooldownUntil=0;
         TTS_STATE.geminiCooldownUntil=0;
         if(G)G.ttsNotice=null;
         saveVoicePrefs();
         render();
-        toast("Đã chọn giọng máy: "+(V.ttsMode==="gcloud"?"Google Cloud TTS (Phụ)":V.ttsMode==="gemini"?"Gemini TTS (Phụ)":V.ttsMode==="openai"?"OpenAI TTS (Phụ)":fallbackVoiceLabel())+".");
+        toast("Đã chọn giọng máy: "+(V.ttsMode==="vieneu"?"VieNeu 8 giọng Việt":V.ttsMode==="gcloud"?"Google Cloud TTS (Phụ)":V.ttsMode==="gemini"?"Gemini TTS (Phụ)":V.ttsMode==="openai"?"OpenAI TTS (Phụ)":fallbackVoiceLabel())+".");
       }
       break;
     }
