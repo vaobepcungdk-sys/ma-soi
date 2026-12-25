@@ -102,6 +102,7 @@ button,input{font-family:inherit}
 .tbtn .ico{font-size:20px;line-height:1}
 .tbtn .lbl{font-size:8.5px;letter-spacing:.2px;margin-top:2px;opacity:.92;white-space:normal;text-align:center;line-height:1.05;max-width:92%}
 .tbtn-jump{background:rgba(14,165,233,.42);border-color:#7dd3fc}
+.tbtn-jump.on-cd{opacity:.6}
 .tbtn-dash{background:rgba(99,102,241,.45);border-color:#a5b4fc}
 .tbtn-dash.on-cd{opacity:.65}
 .tbtn-punch{background:rgba(239,68,68,.55);border-color:#fca5a5}
@@ -216,14 +217,14 @@ button,input{font-family:inherit}
     </div>
     <div class="pad-right">
       <button class="tbtn tbtn-dash" id="btnDash" data-act="dash"><svg class="cd-svg" viewBox="0 0 60 60"><circle id="dashCdRing" cx="30" cy="30" r="27" fill="none" stroke="#a5b4fc" stroke-width="4" stroke-dasharray="170" stroke-dashoffset="170"/></svg><span class="ico">💨</span><span class="lbl">LƯỚT</span><span class="cd-txt" id="dashCdTxt" style="display:none"></span></button>
-      <button class="tbtn tbtn-burst" id="btnBurst" data-act="burst"><span class="ico">💥</span><span class="lbl">BÙNG NỔ</span></button>
+      <button class="tbtn tbtn-burst" id="btnBurst" data-act="burst"><svg class="cd-svg" viewBox="0 0 60 60"><circle id="burstCdRing" cx="30" cy="30" r="27" fill="none" stroke="#e9d5ff" stroke-width="4" stroke-dasharray="170" stroke-dashoffset="170"/></svg><span class="ico">💥</span><span class="lbl">BÙNG NỔ</span><span class="cd-txt" id="burstCdTxt" style="display:none"></span></button>
       <button class="tbtn tbtn-sec" id="btnSec" data-act="sec">
         <svg class="cd-svg" viewBox="0 0 60 60"><circle id="secCdRing" cx="30" cy="30" r="27" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="170" stroke-dashoffset="170"/></svg>
         <span class="ico">⚡</span><span class="lbl" id="lblSec">PHỤ</span>
         <span class="cd-txt" id="secCdTxt" style="display:none"></span>
       </button>
       <button class="tbtn tbtn-ult" id="btnUlt" data-act="ult"><span class="ico">🔥</span><span class="lbl" id="lblUlt">CHÍNH</span></button>
-      <button class="tbtn tbtn-jump" id="btnJump" data-act="jump"><span class="ico">⬆</span><span class="lbl">NHẢY</span></button>
+      <button class="tbtn tbtn-jump" id="btnJump" data-act="jump"><svg class="cd-svg" viewBox="0 0 60 60"><circle id="jumpCdRing" cx="30" cy="30" r="27" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-dasharray="170" stroke-dashoffset="170"/></svg><span class="ico">⬆</span><span class="lbl">NHẢY</span><span class="cd-txt" id="jumpCdTxt" style="display:none"></span></button>
       <button class="tbtn tbtn-punch" data-act="punch"><span class="ico">👊</span><span class="lbl">ĐẤM</span></button>
       <button class="tbtn tbtn-kick" data-act="kick"><span class="ico">🦵</span><span class="lbl">ĐÁ</span></button>
     </div>
@@ -439,6 +440,7 @@ const SFX = {
       case 'block': this.tone('square', 680, 420, 0.09, 0.22); break;
       case 'pblock': this.tone('triangle', 1200, 1800, 0.14, 0.32); this.tone('sine', 880, 1320, 0.16, 0.24, 0.03); break;
       case 'jump': this.tone('sine', 220, 480, 0.12, 0.18); break;
+      case 'djump': this.noise(0.16, 1800, 1.6, 0.26); this.tone('sine', 360, 860, 0.16, 0.22); this.tone('triangle', 720, 1180, 0.12, 0.16, 0.04); break;
       case 'break': this.noise(0.24, 550, 0.7, 0.42, 'lowpass'); this.tone('square', 190, 55, 0.18, 0.28); break;
       case 'bounce': this.tone('triangle', 320, 140, 0.16, 0.34); this.tone('sine', 950, 620, 0.14, 0.22); break;
       case 'pickup': this.tone('sine', 520, 820, 0.1, 0.22); break;
@@ -1128,7 +1130,8 @@ function makeFighter(idx, charId) {
     exhaustT: 0,
     secCd: 0,
     dashCd: 0, dashT: 0, dashDir: 1,
-    burstAvail: true,
+    djCd: 0, djUsed: false, djAir: false, djComboUsed: false, // nhảy đôi: tốn 10 mana, hồi 3 giây, combo trên không riêng
+    burstAvail: true, burstCd: 0, // Bùng nổ tốn 40 mana, hồi 20 giây
     burstT: 0,
     ringOuts: 0,
     state: 'idle', // idle,walk,jump,block,atk,sec,ult,hurt,knockdown,ko
@@ -1224,6 +1227,7 @@ function runEventLocal(ev) {
   else if (ev.k === 'spark') spawnParticles(ev.a.x, ev.a.y, ev.a.col, ev.a.n || 10, ev.a.spd || 240);
   else if (ev.k === 'banner') showBanner(ev.a.t, ev.a.s, ev.a.c, ev.a.d || 1.2);
   else if (ev.k === 'cutin') G.cutin = { type: ev.a.type, facing: ev.a.facing || 1, name: ev.a.name || '', ult: ev.a.ult || '', t: 0.85, maxT: 0.85 };
+  else if (ev.k === 'djump') { for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; G.particles.push({ x: ev.a.x + Math.cos(a) * 30, y: ev.a.y + Math.sin(a) * 7, vx: Math.cos(a) * 285, vy: Math.sin(a) * 52 + 55, sz: 4 + Math.random() * 4, col: i % 2 ? '#bae6fd' : '#ffffff', t: 0.34, maxT: 0.34 }); } }
   else if (ev.k === 'crack') { G.cracks.push({ x: ev.a.x, t: 2.6, seed: Math.random() * 1000 }); if (G.cracks.length > 5) G.cracks.shift(); }
 }
 
@@ -1396,8 +1400,15 @@ function hitPropsAround(x, y, rad, dmg, dir) {
 }
 
 function triggerSecondarySkill(f, opp, dir) {
-  f.dirVariant = dir || null;
+  const djSec = !!(f.djAir && !f.djComboUsed && f.y < (f.floorY || GROUND_Y) - 12);
+  if (djSec) dir = 'up'; // phụ trên không dùng bản mạnh hơn
+  f.dirVariant = djSec ? 'dj' : (dir || null);
   if (f.secCd > 0 || f.stunT > 0 || f.freezeT > 0) return;
+  if (djSec) {
+    f.djComboUsed = true;
+    emitEvent('pop', { x: f.x, y: f.y - 225, txt: 'PHỤ TRÊN KHÔNG!', col: '#7dd3fc' });
+    emitEvent('djump', { x: f.x, y: f.y - 60 });
+  }
   f.secCd = f.cfg.secCd;
   f.state = 'sec'; f.stateT = 0; f.atkDur = 0.44; f.secDur = 0.44;
   f.vx = f.facing * 60;
@@ -1464,6 +1475,8 @@ function triggerSecondarySkill(f, opp, dir) {
       emitEvent('spark', { x: f.x + f.facing * 40, y: f.y - 95, col: '#34d399', n: 10, spd: 220 });
       break;
   }
+  if (djSec && f.charId === 'duy_tri') { f.vy = 680; f.injectT = 0.42; f.dashT = 0.42; } // tiêm trên không bổ xuống chích
+  if (djSec && f.charId === 'quang_thap') f.vy = Math.max(f.vy, 260);
 }
 
 function triggerUltimateSkill(f, opp, dir) {
@@ -1538,16 +1551,16 @@ function triggerUltimateSkill(f, opp, dir) {
 }
 
 function triggerBurst(f) {
-  if (!f.burstAvail || f.burstT > 0 || f.state === 'ko') return;
-  f.burstAvail = false;
+  if (f.burstCd > 0 || f.burstT > 0 || f.state === 'ko' || f.energy < 40) return;
+  f.energy = Math.max(0, f.energy - 40);
+  f.burstCd = 20.0;
   f.burstT = 6.0;
   f.exhaustT = 0;
   f.stunT = 0; f.freezeT = 0;
-  gainEnergy(f, 25);
   G.shake = 12; G.hitStop = 0.08;
   emitEvent('sfx', 'burst');
   emitEvent('spark', { x: f.x, y: f.y - 90, col: '#fde047', n: 26, spd: 360 });
-  emitEvent('pop', { x: f.x, y: f.y - 175, txt: 'BÙNG NỔ! XUYÊN ĐỠ!', col: '#fde047' });
+  emitEvent('pop', { x: f.x, y: f.y - 175, txt: 'BÙNG NỔ! -40', col: '#fde047' });
   // Push close opponent back slightly
   const opp = G.fighters[1 - f.idx];
   if (Math.abs(opp.x - f.x) < 160) {
@@ -1576,8 +1589,18 @@ function triggerMeleeAttack(f, kind, dir) {
   }
 
   // Chuỗi combo theo nút bấm: PPP đòn kết riêng, PPK hất tung, KKP quét ngã
-  const airborne = f.y < GROUND_Y - 2;
-  if (f.dashT > 0 && kind === 'punch') {
+  const airborne = f.y < (f.floorY || GROUND_Y) - 12;
+  if (f.djAir && airborne && !f.djComboUsed && kind === 'punch') {
+    f.djComboUsed = true; f.comboSeq = ''; f.atkName = 'djPunch'; f.atkDur = 0.38;
+    f.vx = f.facing * 370; f.vy = 580;
+    emitEvent('pop', { x: f.x, y: f.y - 200, txt: 'ĐẤM BỔ XUỐNG!', col: '#7dd3fc' });
+    emitEvent('djump', { x: f.x, y: f.y - 30 });
+  } else if (f.djAir && airborne && !f.djComboUsed && kind === 'kick') {
+    f.djComboUsed = true; f.comboSeq = ''; f.atkName = 'djKick'; f.atkDur = 0.44;
+    f.vx = f.facing * 440; f.vy = Math.min(f.vy, -60);
+    emitEvent('pop', { x: f.x, y: f.y - 200, txt: 'ĐÁ XOAY TRÊN KHÔNG!', col: '#7dd3fc' });
+    emitEvent('djump', { x: f.x, y: f.y - 80 });
+  } else if (f.dashT > 0 && kind === 'punch') {
     f.comboSeq = ''; f.atkName = 'dashPunch'; f.atkDur = 0.34; f.vx = f.dashDir * 640; f.facing = f.dashDir;
   } else if (airborne && kind === 'kick') {
     f.comboSeq = ''; f.atkName = 'airKick'; f.atkDur = 0.36; f.vx = f.facing * 400; f.vy = Math.max(f.vy, 150); // đá bay lao chéo xuống
@@ -1651,6 +1674,24 @@ function computeCPUInput(dt) {
     }
   }
 
+  // Nhảy đôi CPU: né đạn trên không hoặc với lên bục cao chỗ người chơi đứng
+  const cpuAir = cpu.y < (cpu.floorY || GROUND_Y) - 12;
+  if (cpuAir && !cpu.djUsed && cpu.djCd <= 0 && cpu.energy >= 15 && cpu.vy > -140 && cpu.stunT <= 0 && cpu.freezeT <= 0) {
+    const danger = G.projs.some(pr => pr.owner === 0 && Math.abs(pr.x - cpu.x) < 210 && Math.sign(pr.vx || 1) === Math.sign(cpu.x - pr.x));
+    const needHigh = p1.y < cpu.y - 65 && dist < 360;
+    if ((danger || needHigh) && Math.random() < 0.10) { edge.jump = 1; inp.jump = 1; return { inp, edge }; }
+  }
+
+  // Combo sau nhảy đôi của CPU khi ở gần trên không
+  if (cpu.djAir && !cpu.djComboUsed && dist < 300 && cpu.stunT <= 0 && Math.random() < 0.07) {
+    const r = Math.random();
+    if (r < 0.4) edge.punch = 1;
+    else if (r < 0.75) edge.kick = 1;
+    else if (cpu.secCd <= 0) edge.sec = 1;
+    else edge.kick = 1;
+    return { inp, edge };
+  }
+
   // Reactive block against close melee attack
   if (p1.state === 'atk' && dist < 130 && Math.random() < 0.16) {
     G.cpu.blockT = 0.32;
@@ -1661,7 +1702,7 @@ function computeCPUInput(dt) {
   }
 
   // Activate Burst when HP < 55% or opponent < 35%
-  if (cpu.burstAvail && (cpu.hp < (cpu.cfg.maxHp||100) * 0.55 || p1.hp < (p1.cfg.maxHp||100) * 0.35) && dist < 340 && Math.random() < 0.04) {
+  if (cpu.burstCd <= 0 && cpu.energy >= 40 && (cpu.hp < (cpu.cfg.maxHp||100) * 0.55 || p1.hp < (p1.cfg.maxHp||100) * 0.35) && dist < 340 && Math.random() < 0.04) {
     edge.burst = 1;
   }
 
@@ -1857,6 +1898,7 @@ function updateFighter(f, opp, inp, edge, dt) {
     if (f.comboShowT <= 0) f.comboCount = 0;
   }
   if (f.burstT > 0) f.burstT = Math.max(0, f.burstT - dt);
+  if (f.burstCd > 0) f.burstCd = Math.max(0, f.burstCd - dt);
   if (f.parryT > 0) f.parryT = Math.max(0, f.parryT - dt);
   if (f.dmgBuffT > 0) f.dmgBuffT = Math.max(0, f.dmgBuffT - dt);
   if (f.transformT > 0) {
@@ -1865,6 +1907,7 @@ function updateFighter(f, opp, inp, edge, dt) {
     if (f.transformT <= 0) emitEvent('pop', { x: f.x, y: f.y - 210, txt: f.charId === 'chien_lo' ? 'CẤT MŨ CỐI' : 'HẾT BIẾN HÌNH', col: '#cbd5e1' });
   }
   if (f.dashCd > 0) f.dashCd = Math.max(0, f.dashCd - dt);
+  if (f.djCd > 0) f.djCd = Math.max(0, f.djCd - dt);
   if (f.dashT > 0) f.dashT = Math.max(0, f.dashT - dt);
   if (f.exhaustT > 0) {
     f.exhaustT = Math.max(0, f.exhaustT - dt);
@@ -1996,6 +2039,19 @@ function updateFighter(f, opp, inp, edge, dt) {
 
   // Movement & State machine
   const isGrounded = f.y >= (f.floorY || GROUND_Y) - 1;
+  if (isGrounded) { f.djUsed = false; f.djAir = false; f.djComboUsed = false; }
+  // Nhảy đôi: đang trên không bấm Nhảy lần nữa (nút/joystick lên/phím), tốn 10 mana, hồi 3 giây
+  if (edge.jump && !isGrounded && !immobilized && f.state !== 'knockdown' && f.state !== 'hurt' && f.state !== 'ult') {
+    if (!f.djUsed && f.djCd <= 0 && f.energy >= 10 && f.exhaustT <= 0) {
+      f.energy = Math.max(0, f.energy - 10);
+      f.djCd = 3.0; f.djUsed = true; f.djAir = true; f.djComboUsed = false;
+      f.vy = -620;
+      if (f.state !== 'atk' && f.state !== 'sec') { f.state = 'jump'; f.stateT = 0; }
+      emitEvent('sfx', 'djump');
+      emitEvent('djump', { x: f.x, y: f.y - 4 });
+      emitEvent('pop', { x: f.x, y: f.y - 185, txt: 'NHẢY ĐÔI! -10', col: '#7dd3fc' });
+    }
+  }
   let moveDir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
   if (f.reverseT > 0) moveDir = -moveDir; // Quang Thap's reverse bug!
 
@@ -2014,17 +2070,17 @@ function updateFighter(f, opp, inp, edge, dt) {
     // Active hitbox frame for melee attacks
     if (f.state === 'atk' && !f.atkHitDone && f.stateT >= f.atkDur * 0.32) {
       f.atkHitDone = true;
-      const reach = (f.atkName.startsWith('kick') || ['launcher','sweep','airKick','highKick','sweepKick'].includes(f.atkName) ? 112 : f.atkName === 'dashPunch' ? 112 : 98) * f.cfg.reach * (f.transformT > 0 ? 1.48 : 1);
+      const reach = (f.atkName.startsWith('kick') || ['launcher','sweep','airKick','highKick','sweepKick','djPunch','djKick'].includes(f.atkName) ? 112 : f.atkName === 'dashPunch' ? 112 : 98) * f.cfg.reach * (f.transformT > 0 ? 1.48 : 1);
       const hitX = f.x + f.facing * (reach * 0.6);
       const hitY = f.y - 88;
       hitPropsAround(hitX, hitY, 68, 12, f.facing);
       const inX = Math.sign(opp.x - f.x) === f.facing || Math.abs(opp.x - f.x) < 42;
       if (inX && Math.abs(opp.x - f.x) <= reach && Math.abs(opp.y - f.y) < 95) {
         const fin = { finisherP:1, launcher:1, sweep:1 }[f.atkName];
-        const dmgMap = { punch1:5, punch2:5, kick1:6, kick2:6, finisherP:8, launcher:8, sweep:8, dashPunch:7, airKick:7, uppercut:7, highKick:8, lowPunch:6, sweepKick:7 };
+        const dmgMap = { punch1:5, punch2:5, kick1:6, kick2:6, finisherP:8, launcher:8, sweep:8, dashPunch:7, airKick:7, uppercut:7, highKick:8, lowPunch:6, sweepKick:7, djPunch:9, djKick:9 };
         const dmg = Math.round((dmgMap[f.atkName] || 5) * (f.cfg.atkMul || 1));
-        const kbX = f.atkName === 'launcher' || f.atkName === 'uppercut' ? 300 : f.atkName === 'sweep' || f.atkName === 'sweepKick' ? 380 : f.atkName === 'highKick' ? 420 : fin ? 460 : f.atkName === 'dashPunch' ? 340 : 170;
-        const kbY = f.atkName === 'launcher' || f.atkName === 'uppercut' ? 560 : f.atkName === 'highKick' ? 300 : f.atkName === 'airKick' ? 300 : fin ? 260 : 0;
+        const kbX = f.atkName === 'launcher' || f.atkName === 'uppercut' ? 300 : f.atkName === 'sweep' || f.atkName === 'sweepKick' || f.atkName === 'djPunch' ? 380 : f.atkName === 'highKick' ? 420 : f.atkName === 'djKick' ? 470 : fin ? 460 : f.atkName === 'dashPunch' ? 340 : 170;
+        const kbY = f.atkName === 'launcher' || f.atkName === 'uppercut' ? 560 : f.atkName === 'highKick' ? 300 : f.atkName === 'airKick' || f.atkName === 'djKick' ? 340 : fin ? 260 : 0;
         const fx = f.atkName === 'finisherP' ? ({
           thay_toan:{ stun:0.4, sparkCol:'#fde047', sfx:'ruler', txt:'GÕ THƯỚC!' },
           quy_long:{ slow:1.2, sparkCol:'#eab308', sfx:'bark', txt:'MÓC BÉC GIÊ!' },
@@ -2033,7 +2089,7 @@ function updateFighter(f, opp, inp, edge, dt) {
           cuong_duc:{ chili:0.8, sparkCol:'#f97316', sfx:'kimchi', txt:'ĐẤM KIM CHI!' },
           duy_tri:{ stun:0.4, sparkCol:'#34d399', sfx:'pill', txt:'ĐẤM KIM TIÊM!' }
         }[f.charId] || {}) : {};
-        const hitOk = applyHit(f, opp, dmg, f.facing * kbX, kbY, { heavy: !!fin || f.atkName === 'highKick' || f.atkName === 'uppercut', knockdown: ['sweep','sweepKick','finisherP'].includes(f.atkName), slow: f.atkName === 'lowPunch' ? 0.8 : 0, sfx: fin ? 'heavy' : 'hit', ...fx });
+        const hitOk = applyHit(f, opp, dmg, f.facing * kbX, kbY, { heavy: !!fin || ['highKick','uppercut','djPunch','djKick'].includes(f.atkName), knockdown: ['sweep','sweepKick','finisherP','djPunch'].includes(f.atkName), slow: f.atkName === 'lowPunch' ? 0.8 : 0, sfx: fin ? 'heavy' : 'hit', ...fx });
         if (hitOk && fx.txt) emitEvent('pop', { x: opp.x, y: opp.y - 185, txt: fx.txt, col: fx.sparkCol });
       }
     }
@@ -2338,10 +2394,10 @@ function sendAuthoritativeState(force=false) {
     fs: G.fighters.map(f => ({
       x: Math.round(f.x), y: Math.round(f.y), vx: Math.round(f.vx), vy: Math.round(f.vy),
       fc: f.facing, hp: Math.round(f.hp), en: Math.round(f.energy), ex: Math.round(f.exhaustT * 10) / 10,
-      cd: Math.round(f.secCd * 10) / 10, dc: Math.round(f.dashCd * 10) / 10, dT: Math.round(f.dashT * 100) / 100,
-      ba: f.burstAvail ? 1 : 0, bt: Math.round(f.burstT * 10) / 10, tf: Math.round((f.transformT || 0) * 10) / 10, py: Math.round((f.parryT || 0) * 10) / 10, bf: Math.round((f.dmgBuffT || 0) * 10) / 10,
+      cd: Math.round(f.secCd * 10) / 10, dc: Math.round(f.dashCd * 10) / 10, jc: Math.round((f.djCd || 0) * 10) / 10, dT: Math.round(f.dashT * 100) / 100,
+      ba: Math.round((f.burstCd || 0) * 10) / 10, da: f.djAir ? 1 : 0, bt: Math.round(f.burstT * 10) / 10, tf: Math.round((f.transformT || 0) * 10) / 10, py: Math.round((f.parryT || 0) * 10) / 10, bf: Math.round((f.dmgBuffT || 0) * 10) / 10,
       ro: f.ringOuts, st: f.state, sT: Math.round(f.stateT * 100) / 100, ad: Math.round(f.atkDur * 100) / 100,
-      an: f.atkName, cc: f.comboCount, cs: Math.round(f.comboShowT * 10) / 10,
+      an: f.atkName, dv: f.dirVariant || null, cc: f.comboCount, cs: Math.round(f.comboShowT * 10) / 10,
       hf: Math.round(f.hitFlashT * 100) / 100,
       db: [f.stunT>0?1:0, f.slowT>0?1:0, f.bleedT>0?1:0, f.freezeT>0?1:0, f.reverseT>0?1:0, f.chiliT>0?1:0, Math.round((f.burnT||0)*10)/10],
       hi: null
@@ -2376,8 +2432,8 @@ function applyAuthoritativeSnapshot(s) {
     f.tx = d.x; f.ty = d.y; f.vx = d.vx; f.vy = d.vy;
     if (Math.hypot(f.x - d.x, f.y - d.y) > 180) { f.x = d.x; f.y = d.y; }
     f.facing = d.fc; f.hp = d.hp; f.energy = d.en; f.exhaustT = d.ex;
-    f.secCd = d.cd; f.dashCd = d.dc || 0; f.dashT = d.dT || 0; f.burstAvail = !!d.ba; f.burstT = d.bt; f.ringOuts = d.ro;
-    f.state = d.st; f.stateT = d.sT; if (d.ad) f.atkDur = d.ad; f.atkName = d.an; f.comboCount = d.cc; f.comboShowT = d.cs; f.transformT = d.tf || 0; f.parryT = d.py || 0; f.dmgBuffT = d.bf || 0;
+    f.secCd = d.cd; f.dashCd = d.dc || 0; f.djCd = d.jc || 0; f.dashT = d.dT || 0; f.burstCd = d.ba || 0; f.djAir = !!d.da; f.burstT = d.bt; f.ringOuts = d.ro;
+    f.state = d.st; f.stateT = d.sT; if (d.ad) f.atkDur = d.ad; f.atkName = d.an; f.dirVariant = d.dv || null; f.comboCount = d.cc; f.comboShowT = d.cs; f.transformT = d.tf || 0; f.parryT = d.py || 0; f.dmgBuffT = d.bf || 0;
     f.hitFlashT = d.hf;
     [f.stunT, f.slowT, f.bleedT, f.freezeT, f.reverseT, f.chiliT, f.burnT] = d.db; f.burnT = f.burnT || 0;
     f.heldItem = null;
@@ -2481,6 +2537,23 @@ function updateTouchControlsUI() {
     dashTxt.style.display = 'none';
   }
 
+  // Double-jump cooldown ring on Jump button
+  const btnJump = document.getElementById('btnJump');
+  const jumpRing = document.getElementById('jumpCdRing');
+  const jumpTxt = document.getElementById('jumpCdTxt');
+  if (btnJump && jumpRing && jumpTxt) {
+    if (f.djCd > 0) {
+      btnJump.classList.add('on-cd');
+      jumpRing.setAttribute('stroke-dashoffset', String(170 * (1 - f.djCd / 3.0)));
+      jumpTxt.style.display = 'flex';
+      jumpTxt.textContent = f.djCd.toFixed(1);
+    } else {
+      btnJump.classList.remove('on-cd');
+      jumpRing.setAttribute('stroke-dashoffset', '170');
+      jumpTxt.style.display = 'none';
+    }
+  }
+
   // Primary Ultimate button glow only when 100% full
   const btnUlt = document.getElementById('btnUlt');
   const ultReady = f.energy >= 99.5;
@@ -2495,8 +2568,21 @@ function updateTouchControlsUI() {
 
   // Burst button
   const btnBurst = document.getElementById('btnBurst');
-  if (f.burstAvail) btnBurst.classList.remove('used');
-  else btnBurst.classList.add('used');
+  const burstRing = document.getElementById('burstCdRing');
+  const burstTxt = document.getElementById('burstCdTxt');
+  if (btnBurst && burstRing && burstTxt) {
+    if (f.burstCd > 0) {
+      btnBurst.classList.add('used');
+      burstRing.setAttribute('stroke-dashoffset', String(170 * (1 - f.burstCd / 20.0)));
+      burstTxt.style.display = 'flex';
+      burstTxt.textContent = Math.ceil(f.burstCd);
+    } else {
+      burstRing.setAttribute('stroke-dashoffset', '170');
+      burstTxt.style.display = 'none';
+      if (f.energy >= 40) btnBurst.classList.remove('used');
+      else btnBurst.classList.add('used');
+    }
+  }
 
 }
 
@@ -2720,7 +2806,7 @@ function drawItemGraphic(type) {
 }
 
 // ==================== 2.5D SPRITE ANIMATION ENGINE (60FPS CACHED ATLAS) ====================
-function drawAtlasFrame(charId, frameKey, x, y, facing, scale, alpha) {
+function drawAtlasFrame(charId, frameKey, x, y, facing, scale, alpha, pose) {
   const sp = ASSETS.sprites[charId];
   const img = IMG.atlas[charId];
   if (!sp || !img || !img.complete || !img.naturalWidth) return false;
@@ -2729,8 +2815,10 @@ function drawAtlasFrame(charId, frameKey, x, y, facing, scale, alpha) {
   const sx = meta[0], sy = meta[1], sw = meta[2], sh = meta[3], ax = meta[4], ay = meta[5];
   ctx.save();
   if (alpha !== undefined && alpha < 1) ctx.globalAlpha = alpha;
-  ctx.translate(x, y);
-  ctx.scale(facing * scale, scale);
+  const ps = pose || {};
+  ctx.translate(x + (ps.dx || 0) * facing, y + (ps.dy || 0));
+  if (ps.rot) ctx.rotate(ps.rot * facing);
+  ctx.scale(facing * scale * (ps.sx || 1), scale * (ps.sy || 1));
   ctx.drawImage(img, sx, sy, sw, sh, -ax, -ay, sw, sh);
   ctx.restore();
   return true;
@@ -2760,21 +2848,31 @@ function selectFighterFrameKey(f) {
   }
   if (f.state === 'ult') {
     const has8 = !!(sp && sp.f.ult_4);
+    const prog = Math.min(0.999, f.stateT / Math.max(0.2, f.atkDur || f.ultDur || 0.78));
+    if (has8 && f.dirVariant === 'up') return 'ult_' + (4 + Math.floor(prog * 4));
+    if (has8 && f.dirVariant === 'down') return 'ult_' + (3 - Math.floor(prog * 4));
     const total = has8 ? 8 : 4;
-    const idx = Math.min(total - 1, Math.floor((f.stateT / Math.max(0.2, f.atkDur || f.ultDur || 0.78)) * total));
-    return 'ult_' + idx;
+    return 'ult_' + Math.min(total - 1, Math.floor(prog * total));
   }
   if (f.state === 'sec') {
     const has8 = !!(sp && sp.f.sec_4);
+    const prog = Math.min(0.999, f.stateT / Math.max(0.18, f.atkDur || f.secDur || 0.44));
+    if (has8 && (f.dirVariant === 'up' || f.dirVariant === 'dj')) return 'sec_' + (4 + Math.floor(prog * 4));
+    if (has8 && f.dirVariant === 'down') return 'sec_' + (3 - Math.floor(prog * 4));
     const total = has8 ? 8 : 4;
-    const idx = Math.min(total - 1, Math.floor((f.stateT / Math.max(0.18, f.atkDur || f.secDur || 0.44)) * total));
-    return 'sec_' + idx;
+    return 'sec_' + Math.min(total - 1, Math.floor(prog * total));
   }
   if (f.state === 'atk') {
     const idx = attackFrameIndex(f.stateT, f.atkDur || 0.28);
     if (f.atkName === 'finisherP') return (sp && sp.f.sec_4) ? 'sec_' + (4 + idx) : 'punch_' + idx;
     if (f.atkName === 'dashPunch') return idx < 2 ? 'dash_' + (idx + 1) : 'punch_' + idx;
-    if (['kick1','kick2','launcher','sweep','airKick','highKick','sweepKick'].includes(f.atkName)) return 'kick_' + idx;
+    if (f.atkName === 'sweepKick' || f.atkName === 'sweep') return 'kick_' + (3 - idx);
+    if (f.atkName === 'highKick') return 'kick_' + [0, 2, 3, 3][idx];
+    if (f.atkName === 'uppercut') return 'punch_' + [0, 1, 3, 3][idx];
+    if (f.atkName === 'lowPunch') return 'punch_' + [0, 0, 2, 3][idx];
+    if (f.atkName === 'djPunch') return 'punch_' + [1, 2, 3, 3][idx];
+    if (f.atkName === 'djKick') return 'kick_' + (3 - idx);
+    if (['kick1','kick2','launcher','airKick'].includes(f.atkName)) return 'kick_' + idx;
     if (f.atkName === 'punch2') {
       // Vary second combo punch slightly for snappy 1-2 feel
       const map2 = [1, 2, 2, 3];
@@ -2804,6 +2902,114 @@ function selectFighterFrameKey(f) {
   // Idle smooth breathing ping-pong loop: 0,1,2,3,2,1
   const seq = [0, 1, 2, 3, 2, 1];
   return 'idle_' + seq[Math.floor(f.animT * 6.0) % 6];
+}
+
+// Tư thế riêng từng combo hướng, biến tấu theo từng nhân vật
+function comboPose(f) {
+  let kind = null;
+  if (f.state === 'atk') kind = f.atkName;
+  else if (f.state === 'sec') kind = 'sec_' + (f.dirVariant || 'mid');
+  else if (f.state === 'ult') kind = 'ult_' + (f.dirVariant || 'mid');
+  if (!kind) return null;
+  const p = Math.max(0, Math.min(1, f.stateT / Math.max(0.05, f.atkDur || 0.4)));
+  const env = Math.sin(p * Math.PI);
+  const pose = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, kind, p, env };
+  const P = {
+    uppercut:  { dy: -48, rot: -0.32, sy: 0.12, sx: -0.05, dx: 14 },
+    highKick:  { dy: -34, rot: 0.36, sx: 0.09, dx: 18 },
+    lowPunch:  { dy: 27, rot: 0.24, sy: -0.19, sx: 0.06, dx: 20 },
+    sweepKick: { dy: 36, rot: -0.58, sy: -0.23, sx: 0.10, dx: 16 },
+    launcher:  { dy: -42, rot: -0.22, sy: 0.08, dx: 16 },
+    sweep:     { dy: 34, rot: -0.52, sy: -0.21, sx: 0.10, dx: 18 },
+    finisherP: { dy: -12, rot: 0.20, sx: 0.16, sy: -0.05, dx: 28 },
+    dashPunch: { dy: -6, rot: 0.32, sx: 0.12, dx: 32 },
+    airKick:   { dy: 10, rot: 0.46, sx: 0.08, dx: 22 },
+    punch1:    { rot: 0.12, dx: 13 }, punch2: { rot: 0.19, dx: 19, dy: -5 },
+    kick1:     { rot: 0.21, dx: 15, dy: -8 }, kick2: { rot: 0.29, dx: 20, dy: -15 },
+    sec_up:    { dy: -54, rot: -0.37, sy: 0.09, dx: 20 },
+    sec_down:  { dy: 31, rot: 0.27, sy: -0.21, sx: 0.08, dx: 14 },
+    sec_mid:   { dy: -10, rot: 0.16, sx: 0.07, dx: 20 },
+    ult_up:    { dy: -60, rot: -0.22, sx: 0.17, sy: 0.17, dx: 12 },
+    ult_down:  { dy: 26, rot: 0.20, sx: 0.15, sy: -0.15, dx: 10 },
+    ult_mid:   { dy: -22, rot: -0.10, sx: 0.11, sy: 0.11, dx: 12 },
+    djPunch:   { dy: 34, rot: 0.68, sx: 0.12, sy: -0.06, dx: 26 },
+    djKick:    { dy: -18, rot: -0.85, sx: 0.10, dx: 24 },
+    sec_dj:    { dy: -44, rot: -0.48, sx: 0.13, sy: 0.10, dx: 24 }
+  }[kind] || {};
+  pose.dx = (P.dx || 0) * env; pose.dy = (P.dy || 0) * env; pose.rot = (P.rot || 0) * env;
+  pose.sx = 1 + (P.sx || 0) * env; pose.sy = 1 + (P.sy || 0) * env;
+  // Chất riêng từng người
+  if (f.charId === 'thay_toan') { pose.rot *= 0.72; pose.dy *= 0.85; }
+  else if (f.charId === 'quy_long') { pose.dy -= Math.abs(Math.sin(p * Math.PI * 2)) * 15 * env; pose.rot *= 1.12; }
+  else if (f.charId === 'quang_thap') { pose.rot *= 1.28; if (p > 0.28 && p < 0.66) pose.dx += Math.sin(f.animT * 95) * 4.5; }
+  else if (f.charId === 'chien_lo') { pose.rot *= 1.32; if (['sec_up','sec_down','sweepKick','uppercut','djKick'].includes(kind)) pose.sx *= (0.38 + Math.abs(Math.cos(p * Math.PI * 2)) * 0.62); }
+  else if (f.charId === 'cuong_duc') { pose.dy *= 0.68; pose.sx *= 1 + 0.07 * env; pose.sy *= 1 - 0.06 * env; }
+  else if (f.charId === 'duy_tri') { pose.dx += 24 * env; pose.rot *= 0.9; pose.dy *= 0.92; }
+  return pose;
+}
+
+// Đồ nghề riêng từng người vung theo combo: thước, dấu chân chó, phím/code, mũ cối, hũ kim chi, kim tiêm
+function drawComboProp(f, pose) {
+  if (!pose || pose.p < 0.14 || pose.p > 0.92) return;
+  if (f.charId === 'chien_lo' && f.transformT > 0) return; // đã có mũ cối cầm tay riêng
+  if (f.charId === 'quang_thap' && f.state === 'sec') return; // đã có bàn phím bổ riêng
+  const sc = f.cfg.scale, env = pose.env, p = pose.p;
+  const low = ['lowPunch','sweepKick','sweep','sec_down','ult_down','djPunch'].includes(pose.kind);
+  const high = ['uppercut','highKick','sec_up','ult_up','launcher','djKick','sec_dj'].includes(pose.kind);
+  const hx = f.x + f.facing * (58 + 52 * env) * sc;
+  const hy = f.y - (low ? 48 : high ? 168 : 122) * sc + (high ? -26 * env : low ? 10 * env : 0);
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.scale(f.facing * sc, sc);
+  ctx.rotate(-1.15 + p * 2.3);
+  ctx.lineCap = 'round';
+  if (f.charId === 'thay_toan') {
+    ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+    roundRect(ctx, -8, -58, 16, 76, 3, true, true);
+    ctx.strokeStyle = '#fff7ed'; ctx.lineWidth = 2;
+    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-6, -48 + i * 13); ctx.lineTo(2, -48 + i * 13); ctx.stroke(); }
+  } else if (f.charId === 'quy_long') {
+    ctx.fillStyle = '#1f2937';
+    ctx.beginPath(); ctx.ellipse(0, 6, 17, 13, 0, 0, Math.PI * 2); ctx.fill();
+    [[-19,-12],[-7,-20],[7,-20],[19,-12]].forEach(([ox,oy]) => { ctx.beginPath(); ctx.ellipse(ox, oy, 7, 9, 0, 0, Math.PI * 2); ctx.fill(); });
+    ctx.strokeStyle = '#eab308'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 30, -0.4, 1.5); ctx.stroke();
+  } else if (f.charId === 'quang_thap') {
+    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3;
+    roundRect(ctx, -34, -15, 68, 30, 5, true, true);
+    ctx.fillStyle = '#e2e8f0';
+    for (let kx = 0; kx < 4; kx++) for (let ky = 0; ky < 2; ky++) ctx.fillRect(-28 + kx * 15, -9 + ky * 13, 11, 9);
+    ctx.fillStyle = '#22c55e'; ctx.font = '900 17px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('</>', 0, -24);
+  } else if (f.charId === 'chien_lo') {
+    ctx.fillStyle = '#3f6212';
+    ctx.beginPath(); ctx.ellipse(0, 8, 38, 9, 0, 0, Math.PI * 2); ctx.fill();
+    const g = ctx.createLinearGradient(0, -30, 0, 8);
+    g.addColorStop(0, '#65a30d'); g.addColorStop(1, '#365314');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(0, 8, 26, 30, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('★', 0, -8);
+  } else if (f.charId === 'cuong_duc') {
+    ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 3;
+    roundRect(ctx, -21, -24, 42, 50, 9, true, true);
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath(); ctx.ellipse(0, -24, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-12, -6); ctx.quadraticCurveTo(0, 8, 12, -8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-13, 10); ctx.quadraticCurveTo(1, 20, 13, 8); ctx.stroke();
+  } else if (f.charId === 'duy_tri') {
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(6, 30); ctx.lineTo(26, 58); ctx.stroke();
+    ctx.fillStyle = '#ecfdf5'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+    roundRect(ctx, -13, -34, 26, 62, 6, true, true);
+    ctx.fillStyle = '#34d399'; ctx.fillRect(-9, -2, 18, 26);
+    ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-16, -42); ctx.lineTo(16, -42); ctx.stroke();
+    ctx.fillStyle = '#ef4444'; ctx.font = '900 18px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('+', 0, -14);
+  }
+  ctx.restore();
 }
 
 function drawFighter(f) {
@@ -2879,15 +3085,19 @@ function drawFighter(f) {
     drawFacing = cosS >= 0 ? f.facing : -f.facing;
     drawScaleX = spriteScale * (0.35 + Math.abs(cosS) * 0.65);
   }
-  drawAtlasFrame(f.charId, frameKey, f.x, f.y, drawFacing, drawScaleX, drawAlpha);
+  const cPose = comboPose(f);
+  if (cPose && f.charId === 'chien_lo' && f.state === 'sec') cPose.sx *= (0.35 + Math.abs(Math.cos(Math.min(1, f.stateT / 0.52) * Math.PI * 4)) * 0.65);
+  drawAtlasFrame(f.charId, frameKey, f.x, f.y, drawFacing, drawScaleX, drawAlpha, cPose);
 
   // Snappy additive hit-flash overlay (fast 60fps, zero offscreen filter allocation)
   if (f.hitFlashT > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    drawAtlasFrame(f.charId, frameKey, f.x, f.y, drawFacing, drawScaleX, Math.min(0.65, f.hitFlashT * 4.5));
+    drawAtlasFrame(f.charId, frameKey, f.x, f.y, drawFacing, drawScaleX, Math.min(0.65, f.hitFlashT * 4.5), cPose);
     ctx.restore();
   }
+
+  drawComboProp(f, cPose);
 
   // Mũ cối xanh CẦM TRÊN TAY vung đánh khi Chiến Lố biến hình (không đội đầu)
   if (f.charId === 'chien_lo' && f.transformT > 0) {
@@ -2919,19 +3129,25 @@ function drawFighter(f) {
     ctx.translate(f.x, f.y);
     ctx.scale(f.facing * sc, sc);
     const spring = f.transformT > 0;
-    ctx.strokeStyle = spring ? (f.charId === 'chien_lo' ? 'rgba(163,230,53,0.95)' : 'rgba(249,168,212,0.95)') : (f.burstT > 0 ? 'rgba(254,240,138,0.92)' : 'rgba(255,255,255,0.82)');
+    const charCol = { thay_toan:'rgba(245,158,11,0.95)', quy_long:'rgba(234,179,8,0.95)', quang_thap:'rgba(34,197,94,0.95)', chien_lo:'rgba(163,230,53,0.95)', cuong_duc:'rgba(249,115,22,0.95)', duy_tri:'rgba(52,211,153,0.95)' }[f.charId] || 'rgba(255,255,255,0.85)';
+    ctx.strokeStyle = spring ? (f.charId === 'chien_lo' ? 'rgba(163,230,53,0.95)' : 'rgba(249,168,212,0.95)') : (f.burstT > 0 ? 'rgba(254,240,138,0.92)' : charCol);
     ctx.lineWidth = (['kick2','launcher','sweep','finisherP'].includes(f.atkName) ? 9 : 6) * (spring ? 1.5 : 1);
     ctx.lineCap = 'round';
     const swooshR = spring ? 1.48 : 1; // tầm vung tay/chân rộng hơn khi biến hình
-    const isKickArc = f.atkName.startsWith('kick') || ['launcher','sweep','airKick'].includes(f.atkName);
+    const isKickArc = f.atkName.startsWith('kick') || ['launcher','sweep','airKick','highKick','sweepKick','djKick'].includes(f.atkName);
+    const arcSpec = {
+      uppercut: [34, -128, 66, 0.85, -1.25], highKick: [30, -118, 80, -1.35, 0.25],
+      lowPunch: [34, -58, 58, -0.25, 0.95], sweepKick: [26, -34, 84, -0.15, 1.35],
+      launcher: [30, -105, 74, 0.7, -1.1], sweep: [26, -38, 82, -0.1, 1.3],
+      finisherP: [36, -122, 72, -1.15, 0.85], airKick: [32, -92, 76, -1.2, 0.5],
+      djPunch: [36, -96, 78, -1.5, 0.35], djKick: [28, -104, 88, 1.3, -1.5]
+    }[f.atkName] || (isKickArc ? [28, -82, 68, -0.75, 0.85] : [30, -124, 58, -0.95, 0.65]);
     ctx.beginPath();
-    if (isKickArc) ctx.arc(28, -82, 68 * swooshR, -0.75, 0.85);
-    else ctx.arc(30, -124, 58 * swooshR, -0.95, 0.65);
+    ctx.arc(arcSpec[0], arcSpec[1], arcSpec[2] * swooshR, arcSpec[3], arcSpec[4], arcSpec[4] < arcSpec[3]);
     ctx.stroke();
     ctx.globalAlpha = 0.55; ctx.strokeStyle = '#ffffff'; ctx.lineWidth *= 0.42;
     ctx.beginPath();
-    if (isKickArc) ctx.arc(28, -82, 76 * swooshR, -0.62, 0.72);
-    else ctx.arc(30, -124, 66 * swooshR, -0.82, 0.52);
+    ctx.arc(arcSpec[0], arcSpec[1], (arcSpec[2] + 9) * swooshR, arcSpec[3] + 0.13, arcSpec[4] - 0.13, arcSpec[4] < arcSpec[3]);
     ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.restore();
