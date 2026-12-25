@@ -84,7 +84,16 @@ button,input{font-family:inherit}
 .joystick::after{top:50%;left:8px;right:8px;height:1px}
 .joy-knob{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0f2fe,#38bdf8 55%,#0369a1);border:2px solid #fff;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 4px 12px rgba(0,0,0,.55);pointer-events:none;z-index:1}
 .pad-left .tbtn{width:62px;height:62px}
-.pad-right{pointer-events:auto;display:grid;grid-template-columns:58px 64px 64px;grid-template-rows:58px 62px;gap:8px;align-items:center;justify-items:center}
+.pad-right{pointer-events:auto;position:relative;width:262px;height:216px}
+.pad-right .tbtn{position:absolute}
+.pad-right .tbtn-punch{width:88px;height:88px;right:2px;bottom:2px}
+.pad-right .tbtn-punch .ico{font-size:30px}
+.pad-right .tbtn-kick{width:64px;height:64px;right:98px;bottom:8px}
+.pad-right .tbtn-block{width:58px;height:58px;right:168px;bottom:30px}
+.pad-right .tbtn-sec{width:64px;height:64px;right:102px;bottom:84px}
+.pad-right .tbtn-ult{width:74px;height:74px;right:24px;bottom:100px}
+.pad-right .tbtn-burst{width:50px;height:50px;right:184px;bottom:98px}
+.pad-right .tbtn-item{width:48px;height:48px;right:108px;bottom:158px}
 .tbtn{width:100%;height:100%;border-radius:50%;touch-action:none;border:2px solid rgba(255,255,255,.35);background:rgba(15,23,42,.52);color:#fff;font-weight:900;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;backdrop-filter:blur(2px);box-shadow:0 3px 10px rgba(0,0,0,.45);transition:transform .06s,background .08s}
 .tbtn.pressed{transform:scale(.91);background:rgba(56,189,248,.62);border-color:#fff}
 .tbtn .ico{font-size:20px;line-height:1}
@@ -201,9 +210,9 @@ button,input{font-family:inherit}
   <div class="touch-layer" id="touchLayer">
     <div class="pad-left">
       <div class="joystick" id="joystick"><div class="joy-knob" id="joyKnob"></div></div>
-      <button class="tbtn tbtn-block" data-act="block"><span class="ico">🛡</span><span class="lbl">ĐỠ</span></button>
     </div>
     <div class="pad-right">
+      <button class="tbtn tbtn-block" data-act="block"><span class="ico">🛡</span><span class="lbl">ĐỠ</span></button>
       <button class="tbtn tbtn-burst" id="btnBurst" data-act="burst"><span class="ico">💥</span><span class="lbl">BÙNG NỔ</span></button>
       <button class="tbtn tbtn-sec" id="btnSec" data-act="sec">
         <svg class="cd-svg" viewBox="0 0 60 60"><circle id="secCdRing" cx="30" cy="30" r="27" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="170" stroke-dashoffset="170"/></svg>
