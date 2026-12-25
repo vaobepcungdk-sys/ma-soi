@@ -13,11 +13,11 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{width:100%;height:100%;overflow:hidden;background:#090d16;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:none}
+html,body{width:100%;height:100%;height:100lvh;overflow:hidden;position:fixed;inset:0;background:#090d16;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:none}
 button,input{font-family:inherit}
 
 /* Screens */
-.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10}
+.screen{position:fixed;top:0;left:0;width:100vw;width:100lvw;height:100vh;height:100lvh;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10}
 .screen.active{display:flex}
 
 /* Menu Screen */
@@ -105,7 +105,7 @@ button,input{font-family:inherit}
 
 /* Game Screen */
 #screenGame{background:#000;overflow:hidden}
-#gameCanvas{width:100vw;width:100dvw;height:100vh;height:100dvh;display:block;background:#0a0f1c}
+#gameCanvas{position:absolute;top:0;left:0;width:100vw;width:100lvw;height:100vh;height:100lvh;display:block;background:#0a0f1c;flex:none}
 .hud-mini{position:fixed;top:calc(64px + env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:25;display:flex;gap:5px;align-items:center}
 .hud-btn{background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.45);color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:800;cursor:pointer}
 .net-badge{background:rgba(15,23,42,.82);border:1px solid #38bdf8;color:#7dd3fc;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800;display:none}
@@ -115,7 +115,7 @@ button,input{font-family:inherit}
 .net-dot.err{background:#ef4444}
 
 /* Touch Controls */
-.touch-layer{position:fixed;inset:0;pointer-events:none;z-index:20;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.touch-layer{position:fixed;top:0;left:0;width:100vw;width:100lvw;height:100vh;height:100lvh;pointer-events:none;z-index:20;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 .pad-left{pointer-events:auto;display:flex;align-items:flex-end;gap:10px}
 .joystick{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(15,23,42,.35) 0 38%,rgba(15,23,42,.62) 39% 100%);border:2px solid rgba(255,255,255,.45);position:relative;touch-action:none;backdrop-filter:blur(2px);box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .joystick::before,.joystick::after{content:'';position:absolute;background:rgba(255,255,255,.18)}
@@ -154,7 +154,7 @@ button,input{font-family:inherit}
 @keyframes pulseUlt{from{transform:scale(1)}to{transform:scale(1.06)}}
 
 /* Modals & Overlays */
-.modal{position:fixed;inset:0;background:rgba(2,6,23,.82);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.modal{position:fixed;top:0;left:0;width:100vw;width:100lvw;height:100vh;height:100lvh;background:rgba(2,6,23,.82);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.open{display:flex}
 .modal-box{background:#0f172a;border:2px solid #475569;border-radius:16px;padding:16px 20px;max-width:440px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.75);max-height:96dvh;overflow-y:auto}
 .modal-box h3{font-size:19px;font-weight:900;color:#fde047;margin-bottom:8px}
@@ -167,7 +167,7 @@ button,input{font-family:inherit}
 .toast.show{opacity:1}
 
 /* Portrait Warning */
-#rotateOverlay{position:fixed;inset:0;background:#090d16;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#rotateOverlay{position:fixed;top:0;left:0;width:100vw;width:100lvw;height:100vh;height:100lvh;background:#090d16;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
 #rotateOverlay .rot-ico{font-size:52px;animation:rotAnim 1.6s infinite ease-in-out}
 @keyframes rotAnim{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (max-width:740px){
@@ -697,7 +697,9 @@ let PLATFORMS = [];
 let LEFT_OOB = 46, RIGHT_OOB = 1154;
 let FLAG_X = 112, BOARD_X = 1088;
 function fitCanvas(){
-  const vw = window.innerWidth || 1200, vh = window.innerHeight || 675;
+  let vw = window.innerWidth || 1200, vh = window.innerHeight || 675;
+  try{const probe=document.createElement('div');probe.style.cssText='position:fixed;top:0;left:0;width:100lvw;height:100lvh;visibility:hidden;pointer-events:none';document.body.appendChild(probe);const r=probe.getBoundingClientRect();probe.remove();if(r.width>vw)vw=r.width;if(r.height>vh)vh=r.height;}catch(e){}
+  const cvEl=document.getElementById('gameCanvas');if(cvEl&&cvEl.clientWidth>0&&cvEl.clientHeight>0){vw=Math.max(vw,cvEl.clientWidth);vh=Math.max(vh,cvEl.clientHeight);}
   const aspect = vw / vh;
   if (aspect > 1200/675) { W = 1200; H = Math.max(470, Math.round(1200/aspect)); }
   else { H = 675; W = Math.max(900, Math.round(675*aspect)); }
@@ -714,6 +716,7 @@ function fitCanvas(){
 }
 fitCanvas();
 window.addEventListener('resize', fitCanvas);
+if(window.visualViewport)window.visualViewport.addEventListener('resize', fitCanvas);
 window.addEventListener('orientationchange', () => setTimeout(fitCanvas, 120));
 
 const APP = {
@@ -736,6 +739,7 @@ const APP = {
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  if(id==='screenGame')requestAnimationFrame(()=>{fitCanvas();setTimeout(fitCanvas,80);});
 }
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -2929,9 +2933,9 @@ const ctx = canvas.getContext('2d');
 function drawSchoolyard() {
   // 1. Full 2.5D Illustrated Ba Vi High School Courtyard (map-san-truong-2-5d.webp)
   if (IMG.bg.complete && IMG.bg.naturalWidth) {
-    ctx.drawImage(IMG.bg, 0, 0, W, H);
+    ctx.drawImage(IMG.bg, -160, -160, W + 320, H + 320);
   } else {
-    ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(-160, -160, W + 320, H + 320);
   }
 
   // Subtle sunlit depth vignette so 2.5D fighters & HUD pop cleanly
@@ -2948,7 +2952,7 @@ function drawSchoolyard() {
     const tilt = i === 0 ? -24 : 24;
     ctx.beginPath();
     ctx.moveTo(lx, GROUND_Y - 30);
-    ctx.lineTo(lx + tilt, H);
+    ctx.lineTo(lx + tilt, H + 160);
     ctx.strokeStyle = 'rgba(239,68,68,0.82)';
     ctx.lineWidth = 6;
     ctx.stroke();
@@ -3951,6 +3955,8 @@ function drawPlayerHUD(f, idx, x, y, w, h) {
 
 function renderFrame() {
   ctx.clearRect(0, 0, W, H);
+  if (IMG.bg.complete && IMG.bg.naturalWidth) ctx.drawImage(IMG.bg, -160, -160, W + 320, H + 320);
+  else { ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 0, W, H); }
   ctx.save();
   // Camera zoom & screen shake
   const sx = G.shake > 0 ? (Math.random() - 0.5) * G.shake * 1.6 : 0;
