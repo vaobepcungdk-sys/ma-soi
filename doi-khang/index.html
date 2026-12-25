@@ -89,7 +89,7 @@ button,input{font-family:inherit}
 .pad-right .tbtn-punch{width:88px;height:88px;right:2px;bottom:2px}
 .pad-right .tbtn-punch .ico{font-size:30px}
 .pad-right .tbtn-kick{width:64px;height:64px;right:98px;bottom:8px}
-.pad-right .tbtn-block{width:58px;height:58px;right:168px;bottom:30px}
+.pad-right .tbtn-dash{width:58px;height:58px;right:168px;bottom:30px}
 .pad-right .tbtn-sec{width:64px;height:64px;right:102px;bottom:84px}
 .pad-right .tbtn-ult{width:74px;height:74px;right:24px;bottom:100px}
 .pad-right .tbtn-burst{width:50px;height:50px;right:184px;bottom:98px}
@@ -99,7 +99,8 @@ button,input{font-family:inherit}
 .tbtn .ico{font-size:20px;line-height:1}
 .tbtn .lbl{font-size:8.5px;letter-spacing:.2px;margin-top:2px;opacity:.92;white-space:normal;text-align:center;line-height:1.05;max-width:92%}
 .tbtn-jump{background:rgba(14,165,233,.42);border-color:#7dd3fc}
-.tbtn-block{background:rgba(99,102,241,.45);border-color:#a5b4fc}
+.tbtn-dash{background:rgba(99,102,241,.45);border-color:#a5b4fc}
+.tbtn-dash.on-cd{opacity:.65}
 .tbtn-punch{background:rgba(239,68,68,.55);border-color:#fca5a5}
 .tbtn-kick{background:rgba(249,115,22,.55);border-color:#fdba74}
 .tbtn-sec{background:rgba(14,116,144,.6);border-color:#67e8f9}
@@ -212,7 +213,7 @@ button,input{font-family:inherit}
       <div class="joystick" id="joystick"><div class="joy-knob" id="joyKnob"></div></div>
     </div>
     <div class="pad-right">
-      <button class="tbtn tbtn-block" data-act="block"><span class="ico">🛡</span><span class="lbl">ĐỠ</span></button>
+      <button class="tbtn tbtn-dash" id="btnDash" data-act="dash"><svg class="cd-svg" viewBox="0 0 60 60"><circle id="dashCdRing" cx="30" cy="30" r="27" fill="none" stroke="#a5b4fc" stroke-width="4" stroke-dasharray="170" stroke-dashoffset="170"/></svg><span class="ico">💨</span><span class="lbl">LƯỚT</span><span class="cd-txt" id="dashCdTxt" style="display:none"></span></button>
       <button class="tbtn tbtn-burst" id="btnBurst" data-act="burst"><span class="ico">💥</span><span class="lbl">BÙNG NỔ</span></button>
       <button class="tbtn tbtn-sec" id="btnSec" data-act="sec">
         <svg class="cd-svg" viewBox="0 0 60 60"><circle id="secCdRing" cx="30" cy="30" r="27" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="170" stroke-dashoffset="170"/></svg>
@@ -249,6 +250,7 @@ button,input{font-family:inherit}
       <div><b>A / D</b> hoặc <b>← / →</b>: Di chuyển</div>
       <div><b>W / ↑ / Space</b>: Nhảy</div>
       <div><b>S / ↓</b>: Đỡ đòn</div>
+      <div><b>Shift / F</b>: Lướt</div>
       <div><b>J / Z</b>: Đấm (nối combo)</div>
       <div><b>K / X</b>: Đá (nối combo)</div>
       <div><b>L / C</b>: Kỹ năng Phụ</div>
@@ -988,11 +990,11 @@ function backToSelect() {
 }
 
 // ==================== INPUT HANDLING (TOUCH + KEYBOARD) ====================
-const localInp = { left:0, right:0, jump:0, block:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0 };
-const localEdge = { jump:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0 };
-const remoteInp = { left:0, right:0, jump:0, block:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0 };
-const remoteEdge = { jump:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0 };
-const prevRemote = { jump:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0 };
+const localInp = { left:0, right:0, jump:0, block:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0, dash:0 };
+const localEdge = { jump:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0, dash:0 };
+const remoteInp = { left:0, right:0, jump:0, block:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0, dash:0 };
+const remoteEdge = { jump:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0, dash:0 };
+const prevRemote = { jump:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0, dash:0 };
 
 function setActionState(act, isDown) {
   const prev = localInp[act];
@@ -1038,13 +1040,13 @@ document.querySelectorAll('.tbtn[data-act]').forEach(btn => {
   btn.addEventListener('pointercancel', endFn);
 });
 
-// Round joystick (Liên Quân style): drag left/right to move, up to jump
+// Round joystick (Liên Quân style): drag left/right to move, up to jump, down to block
 (function(){
   const joy=document.getElementById('joystick'), knob=document.getElementById('joyKnob');
   if(!joy) return;
-  let pid=null; const st={left:0,right:0,jump:0};
+  let pid=null; const st={left:0,right:0,jump:0,block:0};
   function apply(nx,ny){
-    const want={left:nx<-0.35?1:0,right:nx>0.35?1:0,jump:ny<-0.55?1:0};
+    const want={left:nx<-0.35?1:0,right:nx>0.35?1:0,jump:ny<-0.55?1:0,block:ny>0.55?1:0};
     for(const k in want) if(want[k]!==st[k]){st[k]=want[k];setActionState(k,!!want[k]);}
   }
   function move(e){
@@ -1070,7 +1072,8 @@ const KEY_MAP = {
   KeyL:'sec', KeyC:'sec',
   KeyI:'ult', KeyV:'ult',
   KeyO:'burst', KeyB:'burst',
-  KeyU:'item', KeyE:'item'
+  KeyU:'item', KeyE:'item',
+  ShiftLeft:'dash', ShiftRight:'dash', KeyF:'dash'
 };
 window.addEventListener('keydown', (e) => {
   if (!APP.inGame) return;
@@ -1137,6 +1140,7 @@ function makeFighter(idx, charId) {
     energy: 30,
     exhaustT: 0,
     secCd: 0,
+    dashCd: 0, dashT: 0, dashDir: 1,
     burstAvail: true,
     burstT: 0,
     ringOuts: 0,
@@ -1585,8 +1589,8 @@ function triggerRoundEnd(winIdx, title, sub) {
 function computeCPUInput(dt) {
   const cpu = G.fighters[1];
   const p1 = G.fighters[0];
-  const inp = { left:0, right:0, jump:0, block:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0 };
-  const edge = { jump:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0 };
+  const inp = { left:0, right:0, jump:0, block:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0, dash:0 };
+  const edge = { jump:0, punch:0, kick:0, sec:0, ult:0, burst:0, item:0, dash:0 };
   if (G.phase !== 'fight' || !cpu || !p1) return { inp, edge };
 
   const dx = p1.x - cpu.x;
@@ -1599,7 +1603,8 @@ function computeCPUInput(dt) {
   // Dodge incoming projectile by jumping or blocking
   for (const pr of G.projs) {
     if (pr.owner === 0 && Math.abs(pr.x - cpu.x) < 175 && Math.sign(pr.vx || 1) === Math.sign(cpu.x - pr.x)) {
-      if (cpu.y >= GROUND_Y - 2 && pr.type !== 'vf3' && Math.random() < 0.25) { edge.jump = 1; inp.jump = 1; }
+      if (cpu.dashCd <= 0 && Math.random() < 0.18) { edge.dash = 1; inp.dash = 1; if (cpu.x < p1.x) inp.left = 1; else inp.right = 1; return { inp, edge }; }
+      else if (cpu.y >= GROUND_Y - 2 && pr.type !== 'vf3' && Math.random() < 0.25) { edge.jump = 1; inp.jump = 1; }
       else { G.cpu.blockT = 0.35; }
     }
   }
@@ -1668,6 +1673,7 @@ function computeCPUInput(dt) {
     if (dist < 240 && dist > 130 && cpu.y >= GROUND_Y - 2 && Math.random() < 0.015) {
       edge.jump = 1; inp.jump = 1;
     }
+    if (dist > 300 && dist < 560 && cpu.dashCd <= 0 && Math.random() < 0.012) { edge.dash = 1; inp.dash = 1; }
   }
   return { inp, edge };
 }
@@ -1801,6 +1807,8 @@ function updateFighter(f, opp, inp, edge, dt) {
     if (f.comboShowT <= 0) f.comboCount = 0;
   }
   if (f.burstT > 0) f.burstT = Math.max(0, f.burstT - dt);
+  if (f.dashCd > 0) f.dashCd = Math.max(0, f.dashCd - dt);
+  if (f.dashT > 0) f.dashT = Math.max(0, f.dashT - dt);
   if (f.exhaustT > 0) {
     f.exhaustT = Math.max(0, f.exhaustT - dt);
     if (f.exhaustT <= 0) f.energy = 25;
@@ -1833,6 +1841,17 @@ function updateFighter(f, opp, inp, edge, dt) {
 
   const immobilized = (f.stunT > 0 || f.freezeT > 0);
   if (edge.burst) triggerBurst(f);
+  // Dash (Lướt): quick burst in held direction or facing, 1.2s cooldown
+  if (edge.dash && f.dashCd <= 0 && !immobilized && f.state !== 'knockdown' && f.state !== 'hurt' && f.state !== 'ult') {
+    let dd = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+    if (f.reverseT > 0) dd = -dd;
+    f.dashDir = dd !== 0 ? dd : f.facing;
+    f.dashT = 0.18; f.dashCd = 1.2;
+    f.invulnT = Math.max(f.invulnT, 0.18);
+    if (f.state === 'block' || f.state === 'idle' || f.state === 'walk') f.state = 'walk';
+    emitEvent('sfx', 'jump');
+    emitEvent('spark', { x: f.x, y: f.y - 40, col: '#a5b4fc', n: 8, spd: 160 });
+  }
 
   if (!immobilized && f.state !== 'knockdown' && f.state !== 'hurt') {
     if (edge.ult && f.energy >= 99.5) triggerUltimateSkill(f, opp);
@@ -1876,7 +1895,10 @@ function updateFighter(f, opp, inp, edge, dt) {
     }
     if (f.stateT >= f.atkDur) f.state = isGrounded ? 'idle' : 'jump';
   } else if (!immobilized) {
-    if (inp.block && isGrounded) {
+    if (f.dashT > 0) {
+      f.vx = f.dashDir * 840;
+      if (isGrounded) f.state = 'walk';
+    } else if (inp.block && isGrounded) {
       if (f.state !== 'block') { f.state = 'block'; f.stateT = 0; }
       f.vx *= Math.pow(0.01, dt);
     } else {
@@ -2213,6 +2235,21 @@ function updateTouchControlsUI() {
     btnSec.classList.remove('on-cd');
     ring.setAttribute('stroke-dashoffset', '170');
     cdTxt.style.display = 'none';
+  }
+
+  // Dash cooldown ring
+  const btnDash = document.getElementById('btnDash');
+  const dashRing = document.getElementById('dashCdRing');
+  const dashTxt = document.getElementById('dashCdTxt');
+  if (btnDash && f.dashCd > 0) {
+    btnDash.classList.add('on-cd');
+    dashRing.setAttribute('stroke-dashoffset', String(170 * (1 - f.dashCd / 1.2)));
+    dashTxt.style.display = 'flex';
+    dashTxt.textContent = f.dashCd.toFixed(1);
+  } else if (btnDash) {
+    btnDash.classList.remove('on-cd');
+    dashRing.setAttribute('stroke-dashoffset', '170');
+    dashTxt.style.display = 'none';
   }
 
   // Primary Ultimate button glow only when 100% full
