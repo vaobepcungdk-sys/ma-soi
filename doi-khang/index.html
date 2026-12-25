@@ -364,10 +364,10 @@ const CHARS = [
   },
   {
     id: 'chien_lo', name: 'Chiến Lố', heightLabel: '1m69', role: 'Đài Loan',
-    scale: 0.95, speed: 336, reach: 1.01, atkMul: 0.90, maxHp: 100, rangeLabel: 'KẾT HỢP — máu 100 trung bình, lá phong ném xa, rút mũ cối biến hình tầm rộng dame to',
+    scale: 0.95, speed: 336, reach: 1.01, atkMul: 0.90, maxHp: 100, rangeLabel: 'KẾT HỢP — máu 100 trung bình, phụ xoay vòng quét quanh người, chính rút mũ cối cầm tay tầm rộng dame to',
     colors: { coat: '#7f1d1d', shirt: '#f8fafc', tie: '#1f2937', pants: '#111827', accent: '#ef4444', shoe: '#991b1b' },
-    secName: 'Lá phong người yêu cũ', secShort: 'LÁ PHONG', secCd: 6.5, secDmg: 9,
-    secDesc: '[Tầm xa] Ném lá phong đỏ xoay như phi tiêu bay khắp sân, gây chảy máu theo thời gian.',
+    secName: 'Xoay vòng quét sân', secShort: 'XOAY VÒNG', secCd: 5.5, secDmg: 8,
+    secDesc: '[Quanh người] Xoay một vòng quét dame cả hai phía; đang cầm mũ cối thì vòng to hơn, dame cao hơn.',
     ultName: 'Rút mũ cối', ultShort: 'MŨ CỐI', ultDmg: 0,
     ultDesc: '[Biến hình 8 giây] Rút mũ cối xanh cầm tay vung đánh, tầm đấm đá rộng hơn + dame tăng, hết giờ cất mũ.'
   },
@@ -1421,11 +1421,23 @@ function triggerSecondarySkill(f, opp) {
       hitPropsAround(f.x + f.facing * 80, f.y - 80, 75, 14, f.facing);
       break;
     }
-    case 'chien_lo':
-      // Spinning red maple leaf shuriken -> bleed over time
-      emitEvent('sfx', 'leaf');
-      G.projs.push({ type: 'maple', owner: f.idx, x: f.x + f.facing * 45, y: f.y - 95, vx: f.facing * 680, vy: 0, rot: 0, t: 1.7, dmg: 6, bleed: 3.2, hit: false });
+    case 'chien_lo': {
+      // Xoay một vòng quét dame quanh người cả hai phía; cầm mũ cối thì vòng to + dame cao hơn
+      const muCoi = f.transformT > 0;
+      const spinR = muCoi ? 235 : 155;
+      emitEvent('sfx', 'burst');
+      emitEvent('spark', { x: f.x, y: f.y - 95, col: muCoi ? '#a3e635' : '#65a30d', n: muCoi ? 30 : 20, spd: muCoi ? 420 : 320 });
+      f.atkDur = 0.52; f.secDur = 0.52;
+      hitPropsAround(f.x, f.y - 60, spinR, muCoi ? 22 : 15, f.facing);
+      if (Math.abs(opp.x - f.x) <= spinR && Math.abs(opp.y - f.y) < 115 && opp.state !== 'ko') {
+        const dirS = Math.sign(opp.x - f.x) || f.facing;
+        const spinOk = applyHit(f, opp, muCoi ? 10 : 8, dirS * (muCoi ? 520 : 400), muCoi ? 240 : 150, { heavy: muCoi, knockdown: muCoi, sparkCol: muCoi ? '#a3e635' : '#65a30d', sfx: 'heavy' });
+        if (spinOk) emitEvent('pop', { x: opp.x, y: opp.y - 185, txt: muCoi ? '🪖 XOAY MŨ CỐI!' : 'XOAY VÒNG!', col: '#a3e635' });
+      } else {
+        emitEvent('pop', { x: f.x, y: f.y - 185, txt: 'XOAY HỤT!', col: '#94a3b8' });
+      }
       break;
+    }
     case 'cuong_duc':
       // Throws spicy red kimchi jar -> eye-burn stun
       emitEvent('sfx', 'kimchi');
@@ -1693,8 +1705,8 @@ function computeCPUInput(dt) {
   }
 
   // Secondary skill when ready & in good range (theo vai tầm đánh)
-  const secRange = { thay_toan: 175, quy_long: 340, quang_thap: 150, chien_lo: 760, cuong_duc: 460, duy_tri: 380 }[cpu.charId] || 520;
-  const secMin = (cpu.charId === 'thay_toan' || cpu.charId === 'quang_thap' || cpu.charId === 'quy_long') ? 0 : (cpu.charId === 'duy_tri' ? 70 : 130);
+  const secRange = { thay_toan: 175, quy_long: 340, quang_thap: 150, chien_lo: 210, cuong_duc: 460, duy_tri: 380 }[cpu.charId] || 520;
+  const secMin = (cpu.charId === 'thay_toan' || cpu.charId === 'quang_thap' || cpu.charId === 'quy_long' || cpu.charId === 'chien_lo') ? 0 : (cpu.charId === 'duy_tri' ? 70 : 130);
   if (cpu.secCd <= 0 && dist < secRange && dist > secMin && Math.random() < 0.03) {
     edge.sec = 1;
     return { inp, edge };
@@ -1989,7 +2001,7 @@ function updateFighter(f, opp, inp, edge, dt) {
           thay_toan:{ stun:0.4, sparkCol:'#fde047', sfx:'ruler', txt:'GÕ THƯỚC!' },
           quy_long:{ slow:1.2, sparkCol:'#eab308', sfx:'bark', txt:'MÓC BÉC GIÊ!' },
           quang_thap: f.transformT > 0 ? { slow:1.2, sparkCol:'#f9a8d4', sfx:'burst', txt:'ĐẤM HOA MÙA XUÂN!' } : { slow:1.4, sparkCol:'#22c55e', sfx:'code', txt:'ĐẤM BÀN PHÍM!' },
-          chien_lo: f.transformT > 0 ? { bleed:2.2, sparkCol:'#a3e635', sfx:'heavy', txt:'ĐẤM MŨ CỐI!' } : { bleed:2.2, sparkCol:'#ef4444', sfx:'leaf', txt:'ĐẤM LÁ PHONG!' },
+          chien_lo: f.transformT > 0 ? { sparkCol:'#a3e635', sfx:'heavy', txt:'ĐẤM MŨ CỐI!' } : { sparkCol:'#65a30d', sfx:'heavy', txt:'ĐẤM XOAY VÒNG!' },
           cuong_duc:{ chili:0.8, sparkCol:'#f97316', sfx:'kimchi', txt:'ĐẤM KIM CHI!' },
           duy_tri:{ stun:0.4, sparkCol:'#34d399', sfx:'pill', txt:'ĐẤM KIM TIÊM!' }
         }[f.charId] || {}) : {};
@@ -2888,6 +2900,21 @@ function drawFighter(f) {
     if (f.atkName.startsWith('kick') || ['launcher','sweep','airKick'].includes(f.atkName)) ctx.arc(28, -82, 68 * swooshR, -0.75, 0.85);
     else ctx.arc(30, -124, 58 * swooshR, -0.95, 0.65);
     ctx.stroke();
+    ctx.restore();
+  }
+
+  // Vòng xoay quét quanh người (chiêu phụ Chiến Lố), cầm mũ cối vòng to hơn
+  if (f.charId === 'chien_lo' && f.state === 'sec') {
+    ctx.save();
+    ctx.translate(f.x, f.y - 95 * sc);
+    const spinP = Math.min(1, f.stateT / 0.52);
+    const spinRad = (f.transformT > 0 ? 235 : 155) * sc * (0.35 + spinP * 0.65);
+    ctx.strokeStyle = f.transformT > 0 ? 'rgba(163,230,53,0.95)' : 'rgba(101,163,13,0.9)';
+    ctx.lineWidth = (f.transformT > 0 ? 13 : 9) * sc;
+    ctx.lineCap = 'round';
+    const a0 = spinP * Math.PI * 4;
+    ctx.beginPath(); ctx.ellipse(0, 0, spinRad, spinRad * 0.34, 0, a0, a0 + Math.PI * 1.25); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, spinRad, spinRad * 0.34, 0, a0 + Math.PI, a0 + Math.PI * 2.25); ctx.stroke();
     ctx.restore();
   }
 
