@@ -385,6 +385,47 @@ input[type=password]:focus,select.fselect:focus{outline:2px solid var(--amber);b
 details.vhist{margin-top:10px;border:1px solid rgba(167,173,214,.16);border-radius:12px;padding:10px 12px;background:rgba(10,15,36,.35)}
 details.vhist summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--amber2);list-style:none}
 details.vhist summary::-webkit-details-marker{display:none}
+/* ---- Giai đoạn 2: Người chơi máy LLM & Thảo luận chữ ---- */
+.badge.bot{background:rgba(110,195,232,.18);color:#9ee0ff}
+.badge.purple{background:rgba(179,136,235,.2);color:#e0c8ff}
+.botpanel{border:1px solid rgba(110,195,232,.38);background:linear-gradient(180deg,rgba(110,195,232,.09),rgba(21,29,66,.88))}
+.botbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.botbtns .btn{flex:1 1 130px;min-height:46px;font-size:14px;padding:10px 12px}
+.prow .btrait{display:block;font-size:11.5px;color:var(--muted);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chair .cbot{position:absolute;top:1px;right:calc(50% - var(--cw,72px)*.36);padding:0 4px;border-radius:6px;font-size:9px;font-weight:800;background:#1e3a5f;color:#9ee0ff;border:1px solid rgba(110,195,232,.55);z-index:2}
+.chatcard{padding:14px}
+.chathead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.chatmsgs{max-height:330px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.chatempty{text-align:center;color:var(--muted);font-size:13.5px;padding:18px 8px;line-height:1.5}
+.cmsg{padding:10px 12px;border-radius:14px;background:rgba(10,15,36,.62);border:1px solid rgba(167,173,214,.16)}
+.cmsg.mine{background:rgba(242,184,75,.13);border-color:rgba(242,184,75,.42)}
+.cmsg.botmsg{background:rgba(23,41,79,.72);border-color:rgba(110,195,232,.28)}
+.cmsg.wolfmsg{background:rgba(160,32,32,.2);border-color:rgba(229,83,75,.4)}
+.cmsg.cupidmsg{background:rgba(199,46,101,.18);border-color:rgba(242,139,180,.4)}
+.cmsg-top{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:12.5px}
+.cmsg-who{font-weight:800;color:var(--amber2)}
+.cmsg.botmsg .cmsg-who{color:#9ee0ff}
+.cmsg.wolfmsg .cmsg-who{color:#ff9e94}
+.cmsg.cupidmsg .cmsg-who{color:#ffb3cd}
+.cmsg-time{margin-left:auto;font-size:11px;color:var(--dim)}
+.cmsg-txt{font-size:14.5px;line-height:1.5;color:var(--ink);word-break:break-word;white-space:pre-wrap}
+.typingbar{min-height:22px;font-size:12.5px;font-weight:700;color:#9ee0ff;padding:4px 4px 2px;display:flex;align-items:center;gap:6px}
+.mentions{display:flex;gap:6px;overflow-x:auto;padding:6px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mentions::-webkit-scrollbar{display:none}
+.mchip{flex:none;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(10,15,36,.55);color:var(--muted);font-size:12px;font-weight:700}
+.mchip:active{border-color:var(--amber);color:var(--amber2)}
+.chatform{display:flex;gap:8px;align-items:center;margin-top:4px}
+.chatform input[type=text]{flex:1;min-width:0;min-height:46px;padding:10px 13px;font-size:15px}
+.chatform .btn{width:auto;min-height:46px;padding:10px 16px;font-size:15px;flex:none}
+.hostchatctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(167,173,214,.14)}
+.hostchatctl .btn{flex:1 1 140px;min-height:42px;font-size:13.5px;padding:8px 10px}
+.nightchat{margin-top:12px;padding-top:12px;border-top:1px solid rgba(167,173,214,.18)}
+.nightchat .chatmsgs{max-height:190px}
+.llmwarn{margin:10px 0;padding:11px 13px;border-radius:12px;background:rgba(229,83,75,.14);border:1px solid rgba(229,83,75,.45);color:#ffc9c4;font-size:13px;line-height:1.5}
+.apitest{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;font-weight:600}
+.apitest.ok{background:rgba(76,195,138,.16);border:1px solid rgba(76,195,138,.48);color:#9ef0c8}
+.apitest.err{background:rgba(229,83,75,.16);border:1px solid rgba(229,83,75,.48);color:#ffb3ae}
+.apitest.busy{background:rgba(242,184,75,.14);border:1px solid rgba(242,184,75,.4);color:var(--amber2)}
 </style>
 </head>
 <body>
@@ -396,7 +437,7 @@ details.vhist summary::-webkit-details-marker{display:none}
 var SUPABASE_URL="https://lhclujbunbapajghsvgh.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoY2x1amJ1bmJhcGFqZ2hzdmdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNDA4MDUsImV4cCI6MjExMDkxNjgwNX0.qsn471uVQqevJuVemGbBakQK-iI48it7YHbhl_RPeUw";
 var MQTT_BROKERS=["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081"];
-var BUILD="masoi-online-g1";
+var BUILD="masoi-online-g2";
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
@@ -466,7 +507,9 @@ var ICONS={
   x:'<path d="M5 5l14 14M19 5L5 19"/>',
   chevL:'<path d="M14.5 5L8 12l6.5 7"/>',
   chevR:'<path d="M9.5 5L16 12l-6.5 7"/>',
-  key:'<circle cx="8.5" cy="15.5" r="4.5"/><path d="M11.8 12.2L20 4M16.5 7.5l2.5 2.5M14 10l2 2"/>'
+  key:'<circle cx="8.5" cy="15.5" r="4.5"/><path d="M11.8 12.2L20 4M16.5 7.5l2.5 2.5M14 10l2 2"/>',
+  bot:'<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/>',
+  send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>'
 };
 function icon(name,color,size){
   return '<svg viewBox="0 0 24 24" fill="none" stroke="'+(color||"currentColor")+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(size?' width="'+size+'" height="'+size+'"':"")+'>'+(ICONS[name]||ICONS.moon)+'</svg>';
@@ -815,7 +858,7 @@ var C={mode:null,code:null,name:null,myId:null,transport:null,view:null,
        lastPongAt:0,connLost:false,reconnecting:false,reconnectTimer:null,
        browserOffline:false,lastGuestMsgAt:0,hostRebuilding:false,lastHostRebuildAt:0,
        status:"",error:""};
-var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,phaseKey:"",holdRole:false,holdFaction:false,flipAnim:false,infoOpen:false,galleryOpen:false,galleryIdx:0,installOpen:false,installAndroidOpen:false,apiOpen:false,apiShowKey:false,apiDraft:null,dayVoteSel:null,sleepAck:false,forceNightConfirm:false,closeVoteConfirm:false,seatSel:null,actPending:false,overlayKey:""};
+var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,phaseKey:"",holdRole:false,holdFaction:false,flipAnim:false,infoOpen:false,galleryOpen:false,galleryIdx:0,installOpen:false,installAndroidOpen:false,apiOpen:false,apiShowKey:false,apiDraft:null,apiTest:null,dayVoteSel:null,sleepAck:false,forceNightConfirm:false,closeVoteConfirm:false,seatSel:null,actPending:false,overlayKey:"",lastChatCount:0};
 
 /* ---------- Cài đặt khóa API (chỉ lưu trên trình duyệt Chủ phòng) ----------
    Hỗ trợ cả Google Gemini (mặc định) và OpenAI. Tuyệt đối không ghi sẵn
@@ -858,6 +901,7 @@ function newGame(hostName){
      lastGuard:null,lastSilence:null,doubleBiteNext:false,
      pendingDawn:null,dawnInfo:null,daySub:null,timerEndsAt:0,timerLeft:0,timerRunning:false,
      dayVotes:{},voteEndsAt:0,voteLeft:60,voteRunning:false,voteHistory:[],
+     chat:[],wolfChat:[],cupidChat:[],botMem:{},botTyping:null,botAutoTalk:true,llmError:null,
      voteInfo:null,votePending:null,hunterCtx:null,winner:null,log:[],seerLog:{},potions:{save:true,poison:true},
      silencedToday:null,notices:{},pendingLoverDeath:null,cupidReturned:false,gameoverInfo:null};
   C.myId=G.players[0].id;
@@ -1182,12 +1226,17 @@ function startGame(){
   G.night=0;G.winner=null;G.log=[];G.seerLog={};G.potions={save:true,poison:true};
   G.lastGuard=null;G.lastSilence=null;G.doubleBiteNext=false;G.silencedToday=null;G.notices={};G.pendingLoverDeath=null;G.cupidReturned=false;G.gameoverInfo=null;
   G.dayVotes={};G.voteRunning=false;G.voteEndsAt=0;G.voteLeft=G.voteSec||60;G.voteHistory=[];G.voteInfo=null;G.votePending=null;
+  G.chat=[];G.wolfChat=[];G.cupidChat=[];G.botMem={};G.botTyping=null;G.llmError=null;
+  G.players.forEach(function(p){if(p.isBot)initBotMem(p.id);});
   G.phase="reveal";
+  aiResetEpoch();
   pushViews();
+  aiScheduleRevealReady();
 }
 function playAgain(){
   G.players.forEach(function(p){p.role=null;p.alive=true;p.ready=false;p.loverId=null;p.turned=false;p.elderLives=2;});
-  G.phase="lobby";G.night=0;G.winner=null;G.log=[];G.dawnInfo=null;G.voteInfo=null;G.votePending=null;G.dayVotes={};G.voteRunning=false;G.voteEndsAt=0;G.voteLeft=G.voteSec||60;G.voteHistory=[];G.silencedToday=null;G.notices={};G.cupidReturned=false;G.gameoverInfo=null;G.pendingLoverDeath=null;
+  G.phase="lobby";G.night=0;G.winner=null;G.log=[];G.dawnInfo=null;G.voteInfo=null;G.votePending=null;G.dayVotes={};G.voteRunning=false;G.voteEndsAt=0;G.voteLeft=G.voteSec||60;G.voteHistory=[];G.chat=[];G.wolfChat=[];G.cupidChat=[];G.botMem={};G.botTyping=null;G.llmError=null;G.silencedToday=null;G.notices={};G.cupidReturned=false;G.gameoverInfo=null;G.pendingLoverDeath=null;
+  aiResetEpoch();
   if(G.target!==G.players.length){/* giữ nguyên setup, chủ phòng tự chỉnh */}
   normalizeSeats();
   pushViews();
@@ -1221,8 +1270,11 @@ function startNight(){
         witchDone:false,witchSave:null,witchPoison:null,
         hunterTarget:null,hunterDone:false};
   G.taskDone={};
+  G.botTyping=null;
+  aiResetEpoch();
   pushViews();
   maybeEndNight();
+  if(G.phase==="night")aiScheduleNight();
 }
 /* Việc đêm nay của một người: vai có chức năng thì có việc, vai không
    chức năng và người đã chết không có việc (tự coi như xong). Hai
@@ -1512,11 +1564,17 @@ function proceedAfterDeaths(after){
   if(after==="day"){
     G.phase="day";G.daySub="discuss";
     G.timerLeft=G.discussMin*60;G.timerRunning=false;G.timerEndsAt=0;
-    G.voteInfo=null;G.votePending=null;
+    G.voteInfo=null;G.votePending=null;G.botTyping=null;
+    G.players.forEach(function(p){
+      if(p.isBot){var m=getBotMem(p.id);m.speakCountToday=0;}
+    });
+    aiResetEpoch();
+    pushViews();
+    aiScheduleDayDiscuss(true);
+    return;
   }else{
     startNight();return;
   }
-  pushViews();
 }
 
 /* ---------- Ban ngày: thảo luận + bỏ phiếu online (phiếu kín) ---------- */
@@ -1538,7 +1596,10 @@ function hostOpenVote(){
   G.voteRunning=true;
   G.voteInfo=null;
   G.votePending=null;
+  G.botTyping=null;
+  aiResetEpoch();
   pushViews();
+  aiScheduleDayVote();
 }
 function maybeFinishVote(){
   if(C.mode!=="host"||!G||G.phase!=="day"||G.daySub!=="vote")return;
@@ -1651,7 +1712,9 @@ function hostAnnounceVote(){
        trước khi hiện kết quả cuối & bảng phiếu chi tiết để không lộ vai sớm. */
     G.votePending={lynchedId:lynched.id,hunterShotId:null,hunterDone:false,ballotData:bd};
     G.daySub="hunter_pick";
+    aiResetEpoch();
     pushViews();
+    aiScheduleHunterPick();
     return;
   }
   finalizeLynch(lynched.id,null,bd);
@@ -1750,6 +1813,47 @@ function handleAction(pid,msg){
     if(G.daySub==="vote")pushViews();
     return;
   }
+  if(a==="dayChat"&&G.phase==="day"&&G.daySub==="discuss"){
+    if(!p.alive)return;
+    if(G.silencedToday===pid)return; /* Người bị Sói câm lặng bị khóa phát ngôn ban ngày */
+    var txt=String(msg.text||"").replace(/\s+/g," ").trim().slice(0,300);
+    if(!txt)return;
+    var nowTs=Date.now();
+    if(!p.isBot&&p._lastChatAt&&nowTs-p._lastChatAt<700)return;
+    p._lastChatAt=nowTs;
+    var entry={id:uid(),day:G.night,senderId:p.id,seat:seatOf(p),name:p.name,isBot:!!p.isBot,text:txt,ts:nowTs};
+    if(!G.chat)G.chat=[];
+    G.chat.push(entry);
+    if(G.chat.length>140)G.chat=G.chat.slice(-140);
+    pushViews();
+    if(!p.isBot)aiOnPublicMessage(entry);
+    return;
+  }
+  if(a==="wolfChat"&&G.phase==="night"){
+    if(!p.alive||!isPack(p))return;
+    var wtxt=String(msg.text||"").replace(/\s+/g," ").trim().slice(0,220);
+    if(!wtxt)return;
+    var wentry={id:uid(),night:G.night,senderId:p.id,seat:seatOf(p),name:p.name,isBot:!!p.isBot,text:wtxt,ts:Date.now()};
+    if(!G.wolfChat)G.wolfChat=[];
+    G.wolfChat.push(wentry);
+    if(G.wolfChat.length>60)G.wolfChat=G.wolfChat.slice(-60);
+    pushViews();
+    if(!p.isBot)aiOnWolfChat(wentry);
+    return;
+  }
+  if(a==="cupidChat"&&G.phase==="night"){
+    if(!p.alive||!inCupidFaction(p)||cupidReturnedNow())return;
+    if(!G.players.some(function(x){return !!x.loverId;}))return;
+    var ctxt=String(msg.text||"").replace(/\s+/g," ").trim().slice(0,220);
+    if(!ctxt)return;
+    var centry={id:uid(),night:G.night,senderId:p.id,seat:seatOf(p),name:p.name,isBot:!!p.isBot,text:ctxt,ts:Date.now()};
+    if(!G.cupidChat)G.cupidChat=[];
+    G.cupidChat.push(centry);
+    if(G.cupidChat.length>60)G.cupidChat=G.cupidChat.slice(-60);
+    pushViews();
+    if(!p.isBot)aiOnCupidChat(centry);
+    return;
+  }
   if(a==="hunterShot"&&G.phase==="day"&&G.daySub==="hunter_pick"&&G.votePending&&G.votePending.lynchedId===pid){
     var shotT=P(msg.target);
     if(msg.target&&(!shotT||!shotT.alive||msg.target===pid))return;
@@ -1786,7 +1890,9 @@ function handleAction(pid,msg){
     nd.cupidPair=pair.slice();
     p1.loverId=p2.id;p2.loverId=p1.id;
     markTask(pid,"cupid");
-    pushViews();return;
+    pushViews();
+    aiScheduleNight();
+    return;
   }
   if(a==="guard"&&p.role==="guard"&&!td.guard){
     if(msg.target){
@@ -1827,7 +1933,9 @@ function handleAction(pid,msg){
         nd.wolvesDone=true;
       }
     }
-    pushViews();return;
+    pushViews();
+    aiScheduleNight();
+    return;
   }
   if(a==="seer"&&p.role==="seer"&&!td.seer&&!nd.seerTarget){
     if(!msg.target){ /* xác nhận không soi */
@@ -1882,6 +1990,7 @@ function publicPlayers(viewer){
        để lật bài mọi người. Ngoại lệ Chán đời nằm ở winner text. */
     var role=(G.phase==="gameover")?p.role:null;
     return{id:p.id,name:p.name,seat:seatOf(p),alive:p.alive,online:!!p.online,isHost:p.isHost,
+           isBot:!!p.isBot,botTrait:(p.isBot&&p.persona&&G.phase==="lobby")?p.persona.trait:"",
            role:role,ready:p.ready};
   });
 }
@@ -2054,10 +2163,20 @@ function buildView(pid){
         notice:G.notices[me.id]||null},
     readyCount:G.players.filter(function(p){return p.ready;}).length,
     log:G.log.slice(0,12),voteHistory:(G.voteHistory||[]).slice(0,10),
+    chat:(G.chat||[]).slice(-60),
+    botTyping:G.botTyping||null,
     winner:G.winner,gameoverInfo:G.gameoverInfo,dawnInfo:G.dawnInfo,
     hostNow:Date.now()};
   if(G.phase==="night"){
     v.action=nightActionFor(me);
+    /* Chỉ gửi kênh chat riêng Đàn Sói cho đúng thành viên isPack, tuyệt đối không gửi cho Sói con hay phe khác */
+    if(isPack(me)&&packAlive().length>=2){
+      v.wolfChat=(G.wolfChat||[]).filter(function(m){return m.night===G.night;}).slice(-25);
+    }
+    /* Kênh riêng Phe Cupid: chỉ 3 người phe Cupid (khi chưa rời phe & đã ghép đôi), ưu tiên từ đêm 2 trở đi */
+    if(inCupidFaction(me)&&!cupidReturnedNow()&&G.players.some(function(x){return !!x.loverId;})&&G.night>=2){
+      v.cupidChat=(G.cupidChat||[]).filter(function(m){return m.night===G.night;}).slice(-25);
+    }
     v.phaseKey="night"+G.night;
   }
   if(G.phase==="day"){
@@ -2093,7 +2212,7 @@ function buildView(pid){
     v.phaseKey="hunter"+G.night+"-"+G.hunterCtx.after;
   }
   if(me.isHost){
-    v.host={target:G.target,deck:G.deck,discussMin:G.discussMin,voteSec:G.voteSec||60};
+    v.host={target:G.target,deck:G.deck,discussMin:G.discussMin,voteSec:G.voteSec||60,botCount:G.players.filter(function(x){return x.isBot;}).length,botAutoTalk:G.botAutoTalk!==false,llmError:G.llmError||null};
     if(G.phase==="night"){
       v.host.nightStatus=nightProgress();
     }
@@ -2105,6 +2224,1014 @@ function buildView(pid){
     }
   }
   return v;
+}
+
+
+/* ================= GIAI ĐOẠN 2: NGƯỜI CHƠI MÁY DÙNG LLM =================
+   - Chạy hoàn toàn trên máy Chủ phòng, KHÔNG gửi khóa API cho máy khác.
+   - Cách ly thông tin tuyệt đối: mọi prompt của máy chỉ được tạo từ
+     buildView(botId) + trí nhớ riêng G.botMem[botId]. Tuyệt đối không
+     đọc trực tiếp vai bí mật hay hành động đêm của người chơi khác trong G.
+   - LLM chỉ đề xuất hành động (JSON); Game Engine kiểm duyệt tính hợp lệ
+     và thực thi qua handleAction() giống hệt người thật.
+   ======================================================================== */
+var BOT_PERSONAS=[
+  {name:"Minh",trait:"Soi logic phiếu",temperament:"analytical",
+   style:"Nói ngắn gọn, đi thẳng vào dữ kiện phiếu bầu và mâu thuẫn thời điểm chết. Xưng 'mình' hoặc 'tôi', hay hỏi xoáy 'tại sao hôm qua bạn lại bỏ phiếu thế?'.",
+   voiceHint:{gender:"male",pitch:0.98,rate:1.03,openai:"echo",gemini:"Puck"}},
+  {name:"Linh",trait:"Sắc bén tinh ý",temperament:"analytical",
+   style:"Quan sát rất kỹ cách mọi người đổi giọng hoặc né tránh câu hỏi. Nói gãy gọn, tỉnh táo, không hùa theo số đông khi chưa có lý do rõ.",
+   voiceHint:{gender:"female",pitch:1.12,rate:1.02,openai:"nova",gemini:"Aoede"}},
+  {name:"Khánh",trait:"Phản biện gắt",temperament:"aggressive",
+   style:"Thẳng tính, hay tạo áp lực trực diện lên người nói vòng vo hoặc im lặng bất thường. Không ngại tranh cãi tay đôi nhưng sẵn sàng quay xe nếu có bằng chứng cứng.",
+   voiceHint:{gender:"male",pitch:0.9,rate:1.06,openai:"onyx",gemini:"Fenrir"}},
+  {name:"Thảo",trait:"Điềm tĩnh sâu sắc",temperament:"calm",
+   style:"Ít nói nhưng câu nào chốt câu đó. Thường tổng hợp lại 2-3 chi tiết mọi người bỏ sót rồi đặt câu hỏi kiểm chứng rất thấm.",
+   voiceHint:{gender:"female",pitch:1.04,rate:0.97,openai:"shimmer",gemini:"Kore"}},
+  {name:"Đức",trait:"Đa nghi cẩn trọng",temperament:"skeptical",
+   style:"Luôn kiểm tra ngược lại động cơ của người dẫn dắt đám đông. Hay nghi ngờ ai vội vã chốt treo người mà thiếu căn cứ.",
+   voiceHint:{gender:"male",pitch:0.94,rate:0.98,openai:"ash",gemini:"Orus"}},
+  {name:"Trang",trait:"Khéo dẫn dắt",temperament:"social",
+   style:"Nói chuyện tự nhiên, gần gũi nhưng rất sắc sảo khi đọc tâm lý. Biết bảo vệ người mình tin là Dân và khéo gợi mở để người đáng ngờ tự lộ sơ hở.",
+   voiceHint:{gender:"female",pitch:1.08,rate:1.01,openai:"coral",gemini:"Leda"}},
+  {name:"Hùng",trait:"Thẳng thắn quyết đoán",temperament:"aggressive",
+   style:"Ghét nói nước đôi, đã có lập luận là chốt mục tiêu rõ ràng. Bảo vệ quan điểm rất cứng, chỉ đổi phiếu khi có bằng chứng xác đáng.",
+   voiceHint:{gender:"male",pitch:0.86,rate:1.04,openai:"fable",gemini:"Charon"}},
+  {name:"Vy",trait:"Nhạy cảm tâm lý",temperament:"social",
+   style:"Chú ý ai đang quá phòng thủ, ai tự nhiên bênh nhau bất thường. Giọng điệu linh hoạt, đôi khi hỏi vặn nhẹ nhàng mà hiểm.",
+   voiceHint:{gender:"female",pitch:1.16,rate:1.04,openai:"sage",gemini:"Zephyr"}},
+  {name:"Nam",trait:"Phân tích bài bản",temperament:"analytical",
+   style:"Hay đối chiếu từng đêm với vai còn sống trong bàn. Nói mạch lạc, logic từng bước, không bị cuốn theo cảm xúc.",
+   voiceHint:{gender:"male",pitch:1.0,rate:0.99,openai:"verse",gemini:"Alnilam"}},
+  {name:"Huyền",trait:"Cẩn mật ít lộ",temperament:"calm",
+   style:"Không vội kết luận sớm, thích nghe đối chất giữa hai bên rồi mới chỉ ra điểm vênh trong lời khai.",
+   voiceHint:{gender:"female",pitch:1.02,rate:0.96,openai:"alloy",gemini:"Despina"}},
+  {name:"Tùng",trait:"Hỏi xoáy kiểm chứng",temperament:"skeptical",
+   style:"Chuyên đặt câu hỏi cụ thể buộc đối phương phải cam kết quan điểm để đối chiếu ở vòng bỏ phiếu.",
+   voiceHint:{gender:"male",pitch:0.95,rate:1.05,openai:"ballad",gemini:"Gacrux"}},
+  {name:"Phương",trait:"Phản xạ nhanh",temperament:"social",
+   style:"Bắt lỗi đổi lời khai cực nhanh, giọng tự nhiên có chút dí dỏm nhưng vào việc rất nghiêm túc.",
+   voiceHint:{gender:"female",pitch:1.1,rate:1.05,openai:"nova",gemini:"Callirrhoe"}},
+  {name:"Quân",trait:"Giữ lập trường",temperament:"calm",
+   style:"Không bao giờ đổi phiếu theo hiệu ứng bầy đàn. Nếu thấy đám đông đang bị dắt mũi sẽ lên tiếng phản bác ngay.",
+   voiceHint:{gender:"male",pitch:0.92,rate:0.98,openai:"echo",gemini:"Iapetus"}},
+  {name:"Nhi",trait:"Quan sát kín kẽ",temperament:"skeptical",
+   style:"Hay để ý những người ít nói hoặc hùa theo người khác mà không nêu lý do. Phản hồi gọn, đúng trọng tâm.",
+   voiceHint:{gender:"female",pitch:1.14,rate:1.0,openai:"shimmer",gemini:"Vindemiatrix"}},
+  {name:"Long",trait:"Chốt kèo thực tế",temperament:"aggressive",
+   style:"Tập trung vào bài toán sống còn của phe, biết khi nào cần dồn phiếu và khi nào nên giữ nhịp chờ thông tin.",
+   voiceHint:{gender:"male",pitch:0.88,rate:1.02,openai:"onyx",gemini:"Sadaltager"}},
+  {name:"Mai",trait:"Công tâm rõ ràng",temperament:"analytical",
+   style:"Phân tách rõ ai đáng tin và ai đáng ngờ dựa trên lịch sử phiếu bầu. Sẵn sàng nhận sai nếu suy luận trước đó bị thực tế bác bỏ.",
+   voiceHint:{gender:"female",pitch:1.06,rate:1.0,openai:"coral",gemini:"Autonoe"}},
+  {name:"Phúc",trait:"Đọc kèo linh hoạt",temperament:"social",
+   style:"Thích mở góc nhìn ngược lại khi cả làng quá đồng thuận vào một mục tiêu. Nói tự nhiên như người chơi lâu năm.",
+   voiceHint:{gender:"male",pitch:1.02,rate:1.01,openai:"ash",gemini:"Zubenelgenubi"}}
+];
+
+var AI={epoch:0,timers:[],nightBusy:{},talkQueue:[],talkBusy:false,voteBusy:{},lastTalkAt:0,nudgeTimer:null};
+
+function aiResetEpoch(){
+  AI.epoch++;
+  AI.timers.forEach(function(t){clearTimeout(t);});
+  AI.timers=[];
+  if(AI.nudgeTimer){clearTimeout(AI.nudgeTimer);AI.nudgeTimer=null;}
+  AI.nightBusy={};
+  AI.talkQueue=[];
+  AI.talkBusy=false;
+  AI.voteBusy={};
+  if(G)G.botTyping=null;
+}
+function aiDelay(fn,ms){
+  var ep=AI.epoch;
+  var t=setTimeout(function(){
+    AI.timers=AI.timers.filter(function(x){return x!==t;});
+    if(ep!==AI.epoch||C.mode!=="host"||!G)return;
+    fn();
+  },ms);
+  AI.timers.push(t);
+  return t;
+}
+function initBotMem(botId){
+  if(!G)return null;
+  if(!G.botMem)G.botMem={};
+  G.botMem[botId]={notes:[],suspicions:{},claimedRoles:{},stance:"",plannedVote:null,speakCountToday:0,lastSpokeAt:0};
+  return G.botMem[botId];
+}
+function getBotMem(botId){
+  if(!G)return{notes:[],suspicions:{},claimedRoles:{},stance:"",plannedVote:null,speakCountToday:0,lastSpokeAt:0};
+  if(!G.botMem)G.botMem={};
+  if(!G.botMem[botId])return initBotMem(botId);
+  return G.botMem[botId];
+}
+function nextBotPersona(){
+  var used={};
+  if(G){
+    G.players.forEach(function(p){used[String(p.name||"").toLowerCase()]=true;});
+  }
+  for(var i=0;i<BOT_PERSONAS.length;i++){
+    if(!used[BOT_PERSONAS[i].name.toLowerCase()])return JSON.parse(JSON.stringify(BOT_PERSONAS[i]));
+  }
+  var n=1;
+  while(used["máy "+n])n++;
+  var base=BOT_PERSONAS[(n-1)%BOT_PERSONAS.length];
+  var copy=JSON.parse(JSON.stringify(base));
+  copy.name="Máy "+n;
+  return copy;
+}
+function hostAddBot(silent){
+  if(C.mode!=="host"||!G||G.phase!=="lobby")return false;
+  if(G.players.length>=18){if(!silent)toast("Phòng đã đủ tối đa 18 người.");return false;}
+  var persona=nextBotPersona();
+  var bot={id:uid(),name:persona.name,isHost:false,isBot:true,persona:persona,
+           online:true,cid:null,key:null,seat:null,
+           role:null,alive:true,ready:false,loverId:null,turned:false,elderLives:2};
+  G.players.push(bot);
+  normalizeSeats();
+  if(!silent)pushViews();
+  return true;
+}
+function hostFillBots(){
+  if(C.mode!=="host"||!G||G.phase!=="lobby")return;
+  var added=0;
+  while(G.players.length<G.target&&G.players.length<18){
+    if(!hostAddBot(true))break;
+    added++;
+  }
+  if(added>0){
+    pushViews();
+    toast("Đã thêm "+added+" người chơi máy.");
+  }else{
+    toast("Phòng đã đủ "+G.target+" người rồi.");
+  }
+}
+function hostClearBots(){
+  if(C.mode!=="host"||!G||G.phase!=="lobby")return;
+  var before=G.players.length;
+  G.players=G.players.filter(function(p){return !p.isBot;});
+  if(G.players.length!==before){
+    normalizeSeats();
+    pushViews();
+    toast("Đã xóa toàn bộ người chơi máy khỏi sảnh.");
+  }
+}
+function hostToggleBotAutoTalk(){
+  if(C.mode!=="host"||!G)return;
+  G.botAutoTalk=!(G.botAutoTalk!==false);
+  pushViews();
+  toast(G.botAutoTalk?"Đã bật chế độ máy tự động tranh luận.":"Đã tạm dừng máy tự động phát biểu.");
+  if(G.botAutoTalk&&G.phase==="day"&&G.daySub==="discuss")aiScheduleNudge();
+}
+
+/* ---------- Tiện ích khớp tên / chuẩn hóa tiếng Việt ---------- */
+function foldVN(s){
+  return String(s||"").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/đ/g,"d").replace(/[^a-z0-9\s]/g," ");
+}
+function parseJsonSafe(raw){
+  if(!raw)return null;
+  var txt=String(raw).trim();
+  txt=txt.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/i,"").trim();
+  try{return JSON.parse(txt);}catch(e){}
+  var a=txt.indexOf("{"),b=txt.lastIndexOf("}");
+  if(a>=0&&b>a){
+    try{return JSON.parse(txt.slice(a,b+1));}catch(e2){}
+  }
+  return null;
+}
+
+/* ---------- Gọi API LLM (Google Gemini mặc định / OpenAI) ---------- */
+function callLLMJson(systemPrompt,userPrompt,opts){
+  opts=opts||{};
+  var cfg=opts.cfg||loadApiSettings();
+  var provider=cfg.provider==="openai"?"openai":"gemini";
+  var apiKey=(provider==="gemini"?cfg.geminiKey:cfg.openaiKey||"").trim();
+  if(!apiKey){
+    return Promise.reject(new Error("Chưa nhập khóa API "+(provider==="gemini"?"Google Gemini":"OpenAI")+"."));
+  }
+  var ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+  var timeoutMs=opts.timeoutMs||22000;
+  var to=setTimeout(function(){if(ctrl)try{ctrl.abort();}catch(e){}},timeoutMs);
+  var reqPromise;
+  if(provider==="gemini"){
+    var gModel=(cfg.geminiModel||"gemini-2.5-flash").trim();
+    var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(gModel)+":generateContent?key="+encodeURIComponent(apiKey);
+    var body={
+      systemInstruction:{parts:[{text:systemPrompt}]},
+      contents:[{role:"user",parts:[{text:userPrompt}]}],
+      generationConfig:{
+        temperature:typeof opts.temperature==="number"?opts.temperature:0.72,
+        responseMimeType:"application/json",
+        maxOutputTokens:opts.maxTokens||2048
+      }
+    };
+    reqPromise=fetch(url,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body),
+      signal:ctrl?ctrl.signal:undefined
+    }).then(function(res){
+      return res.json().catch(function(){return{};}).then(function(data){
+        if(!res.ok){
+          var msg=(data&&data.error&&data.error.message)?data.error.message:("HTTP "+res.status);
+          throw new Error("Gemini lỗi: "+msg);
+        }
+        var cand=data&&data.candidates&&data.candidates[0];
+        var parts=(cand&&cand.content&&cand.content.parts)||[];
+        var out=parts.filter(function(pt){return !pt.thought&&typeof pt.text==="string";})
+                     .map(function(pt){return pt.text;}).join("\n").trim();
+        if(!out){
+          out=parts.filter(function(pt){return typeof pt.text==="string";})
+                   .map(function(pt){return pt.text;}).join("\n").trim();
+        }
+        var parsed=parseJsonSafe(out);
+        if(!parsed)throw new Error("Gemini trả về JSON không hợp lệ.");
+        return parsed;
+      });
+    });
+  }else{
+    var oModel=(cfg.openaiModel||"gpt-4o-mini").trim();
+    reqPromise=fetch("https://api.openai.com/v1/chat/completions",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},
+      body:JSON.stringify({
+        model:oModel,
+        temperature:typeof opts.temperature==="number"?opts.temperature:0.72,
+        response_format:{type:"json_object"},
+        max_tokens:opts.maxTokens||1000,
+        messages:[
+          {role:"system",content:systemPrompt},
+          {role:"user",content:userPrompt}
+        ]
+      }),
+      signal:ctrl?ctrl.signal:undefined
+    }).then(function(res){
+      return res.json().catch(function(){return{};}).then(function(data){
+        if(!res.ok){
+          var msg2=(data&&data.error&&data.error.message)?data.error.message:("HTTP "+res.status);
+          throw new Error("OpenAI lỗi: "+msg2);
+        }
+        var content=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+        var parsed2=parseJsonSafe(content);
+        if(!parsed2)throw new Error("OpenAI trả về JSON không hợp lệ.");
+        return parsed2;
+      });
+    });
+  }
+  return reqPromise.then(function(res){
+    clearTimeout(to);
+    if(G&&G.llmError){G.llmError=null;}
+    return res;
+  },function(err){
+    clearTimeout(to);
+    var em=(err&&err.name==="AbortError")?"Hết thời gian chờ API LLM (timeout).":String(err&&err.message||err||"Lỗi gọi API");
+    if(G)G.llmError=em;
+    throw new Error(em);
+  });
+}
+function testApiConnection(cfg){
+  var t0=Date.now();
+  UI.apiTest={status:"busy",text:"Đang kiểm tra kết nối "+(cfg.provider==="gemini"?"Google Gemini":"OpenAI")+"…"};
+  syncOverlay(true);
+  callLLMJson(
+    "Trả về duy nhất JSON: {\"ok\": true, \"reply\": \"Sẵn sàng\"}",
+    "Kiểm tra kết nối.",
+    {cfg:cfg,timeoutMs:15000,maxTokens:128,temperature:0}
+  ).then(function(res){
+    var ms=Date.now()-t0;
+    UI.apiTest={status:"ok",text:"Kết nối thành công ("+(cfg.provider==="gemini"?cfg.geminiModel:cfg.openaiModel)+", "+ms+" ms). Bạn có thể bấm Lưu cài đặt."};
+    syncOverlay(true);
+  },function(err){
+    UI.apiTest={status:"err",text:String(err&&err.message||"Không kết nối được API.")};
+    syncOverlay(true);
+  });
+}
+
+/* ---------- Cách ly dữ liệu cho từng máy (ZERO-LEAKAGE) ----------
+   Hàm này CHỈ đọc từ buildView(botId) + persona + G.botMem[botId].
+   Tuyệt đối không truy cập vai, hành động đêm hay phiếu kín của người khác. */
+function buildBotContext(botId){
+  var bot=P(botId);
+  var v=buildView(botId);
+  var f=factionInfo(v);
+  var mem=getBotMem(botId);
+  var persona=bot.persona||{name:bot.name,trait:"Điềm tĩnh",style:"Tự nhiên, ngắn gọn, có lập luận."};
+  var roleObj=ROLES[v.me.role]||{name:"?",desc:""};
+  var lines=[];
+  lines.push("=== HỒ SƠ CỦA BẠN ===");
+  lines.push("Danh tính: Số "+v.me.seat+" · "+v.me.name);
+  lines.push("Tính cách: "+persona.trait+". "+persona.style);
+  lines.push("Vai bí mật của bạn: "+roleObj.name+" ("+v.me.role+")");
+  lines.push("Phe ưu tiên hiện tại của bạn: "+f.label+(v.me.turned?" (bạn vốn là Bán sói đã bị sói cắn hóa sói)":"")+(v.me.cupidReturned?" (cặp đôi chết hết nên bạn đã về Phe Dân)":""));
+  lines.push("Luật vai của bạn: "+roleObj.desc);
+  if(v.me.packInfo&&v.me.packInfo.length){
+    lines.push("Đàn sói thức đêm cùng bạn (chỉ bạn và đàn biết): "+v.me.packInfo.map(function(w){
+      return "Số "+w.seat+" · "+w.name+(w.isMe?" (Bạn)":"")+(w.alive?" [Sống]":" [Đã chết]");
+    }).join(", ")+". Lưu ý: Nếu bộ bài có Sói con thì Sói con KHÔNG nằm trong danh sách này.");
+  }
+  if(v.me.cupidInfo){
+    if(v.me.cupidInfo.amCupid){
+      lines.push("Phe Cupid của bạn: Cặp đôi bạn ghép là Số "+v.me.cupidInfo.pair[0].seat+" · "+v.me.cupidInfo.pair[0].name+" và Số "+v.me.cupidInfo.pair[1].seat+" · "+v.me.cupidInfo.pair[1].name+".");
+    }else{
+      lines.push("Phe Cupid của bạn (ưu tiên hơn phe gốc!): Người yêu là Số "+v.me.cupidInfo.lover.seat+" · "+v.me.cupidInfo.lover.name+", Cupid là Số "+v.me.cupidInfo.cupid.seat+" · "+v.me.cupidInfo.cupid.name+".");
+    }
+  }
+  if(v.me.seerLog&&v.me.seerLog.length){
+    lines.push("Kết quả soi riêng của bạn (Tiên tri): "+v.me.seerLog.map(function(s){
+      return "Đêm "+s.night+": Số "+s.seat+" · "+s.name+" => "+(s.isWolf?"LÀ SÓI":"KHÔNG PHẢI SÓI");
+    }).join("; "));
+  }
+  if(v.me.potions){
+    lines.push("Bình thuốc Phù thủy còn lại: Bình cứu="+(v.me.potions.save?"CÒN":"ĐÃ DÙNG")+", Bình độc="+(v.me.potions.poison?"CÒN":"ĐÃ DÙNG"));
+  }
+  if(v.me.silencedToday){
+    lines.push("LƯU Ý RIÊNG: Hôm nay bạn bị Sói câm lặng, không được nói nhưng vẫn bỏ phiếu bình thường.");
+  }
+  if(v.me.notice){
+    lines.push("Thông báo riêng gần nhất: "+v.me.notice);
+  }
+  lines.push("");
+  lines.push("=== DANH SÁCH BÀN CHƠI (Đêm/Ngày hiện tại: "+v.night+") ===");
+  lines.push(v.players.map(function(p){
+    return "Số "+p.seat+" · "+p.name+(p.id===v.me.id?" (BẠN)":"")+(p.alive?" [Sống]":" [Đã chết]");
+  }).join("\n"));
+  lines.push("");
+  lines.push("=== DIỄN BIẾN CÔNG KHAI ===");
+  lines.push(v.log&&v.log.length?v.log.slice().reverse().join("\n"):"Chưa có diễn biến công khai.");
+  if(v.voteHistory&&v.voteHistory.length){
+    lines.push("");
+    lines.push("=== LỊCH SỬ BỎ PHIẾU CÔNG KHAI ===");
+    v.voteHistory.slice().reverse().forEach(function(vh){
+      var btxt=(vh.ballots||[]).map(function(b){
+        var tgt=b.kind==="player"&&b.target?("Số "+b.target.seat+" · "+b.target.name):(b.kind==="abstain"?"Không treo ai":"Không bỏ phiếu");
+        return "Số "+b.voter.seat+" · "+b.voter.name+" -> "+tgt;
+      }).join("; ");
+      lines.push("Ngày "+vh.day+" ("+(vh.reason||"")+"): "+btxt);
+    });
+  }
+  if(v.chat&&v.chat.length){
+    lines.push("");
+    lines.push("=== THẢO LUẬN BAN NGÀY GẦN ĐÂY ===");
+    lines.push(v.chat.slice(-36).map(function(m){
+      return "[Ngày "+m.day+"] Số "+m.seat+" · "+m.name+": "+m.text;
+    }).join("\n"));
+  }
+  if(v.wolfChat&&v.wolfChat.length){
+    lines.push("");
+    lines.push("=== TRAO ĐỔI NỘI BỘ ĐÀN SÓI ĐÊM NAY ===");
+    lines.push(v.wolfChat.map(function(m){
+      return "Số "+m.seat+" · "+m.name+": "+m.text;
+    }).join("\n"));
+  }
+  if(v.cupidChat&&v.cupidChat.length){
+    lines.push("");
+    lines.push("=== TRAO ĐỔI NỘI BỘ PHE CUPID ĐÊM NAY ===");
+    lines.push(v.cupidChat.map(function(m){
+      return "Số "+m.seat+" · "+m.name+": "+m.text;
+    }).join("\n"));
+  }
+  lines.push("");
+  lines.push("=== TRÍ NHỚ & SUY LUẬN RIÊNG CỦA BẠN ===");
+  lines.push("Lập trường hiện tại: "+(mem.stance||"Chưa chốt, đang quan sát."));
+  var suspKeys=Object.keys(mem.suspicions||{});
+  if(suspKeys.length){
+    lines.push("Bảng nghi ngờ: "+suspKeys.map(function(sk){
+      var it=mem.suspicions[sk];
+      return "Số "+sk+" ("+it.score+"/10: "+it.reason+")";
+    }).join("; "));
+  }
+  var crKeys=Object.keys(mem.claimedRoles||{});
+  if(crKeys.length){
+    lines.push("Ai đã nhận vai: "+crKeys.map(function(sk){return "Số "+sk+" nhận "+mem.claimedRoles[sk];}).join("; "));
+  }
+  if(mem.notes&&mem.notes.length){
+    lines.push("Ghi chú riêng: "+mem.notes.slice(-10).join(" | "));
+  }
+  return{view:v,faction:f,persona:persona,mem:mem,promptText:lines.join("\n")};
+}
+function applyBotMemoryUpdate(botId,upd){
+  if(!upd||typeof upd!=="object")return;
+  var mem=getBotMem(botId);
+  if(typeof upd.stance==="string"&&upd.stance.trim()){
+    mem.stance=upd.stance.trim().slice(0,220);
+  }
+  if(typeof upd.note==="string"&&upd.note.trim()){
+    var n=upd.note.trim().slice(0,180);
+    if(mem.notes.indexOf(n)<0){
+      mem.notes.push(n);
+      if(mem.notes.length>18)mem.notes=mem.notes.slice(-18);
+    }
+  }
+  if(Array.isArray(upd.suspicions)){
+    upd.suspicions.forEach(function(s){
+      if(!s||!s.seat)return;
+      var seat=parseInt(s.seat,10);
+      if(!(seat>=1&&seat<=18))return;
+      var sc=Math.max(1,Math.min(10,parseInt(s.score,10)||5));
+      mem.suspicions[seat]={score:sc,reason:String(s.reason||"").trim().slice(0,120)};
+    });
+  }
+  if(Array.isArray(upd.claimedRoles)){
+    upd.claimedRoles.forEach(function(cr){
+      if(!cr||!cr.seat||!cr.role)return;
+      var seat=parseInt(cr.seat,10);
+      if(seat>=1&&seat<=18)mem.claimedRoles[seat]=String(cr.role).trim().slice(0,40);
+    });
+  }
+}
+function roleStrategyGuide(v,f){
+  if(f.key==="cupid"){
+    return "CHIẾN THUẬT PHE CUPID: Phe Cupid được ưu tiên hơn cả Dân và Sói (thắng khi chỉ còn phe Cupid sống). Bảo vệ kín cặp đôi và Cupid, tuyệt đối không để lộ ai trong phe Cupid, khéo léo điều hướng cho Dân và Sói loại lẫn nhau.";
+  }
+  if(f.key==="wolf"){
+    if(v.me.role==="cub"){
+      return "CHIẾN THUẬT SÓI CON: Bạn thuộc phe Sói nhưng KHÔNG biết đồng đội là ai. Hãy nói chuyện và phân tích như Dân thật để che giấu thân phận, tránh bị treo quá vô lý trừ khi cần tạo nhịp cắn đôi cho đàn.";
+    }
+    return "CHIẾN THUẬT PHE SÓI: Che giấu thân phận tuyệt đối. Giả vờ phân tích logic như Dân thật, nói dối nhất quán, tuyệt đối KHÔNG làm lộ đồng đội. Bảo vệ đồng đội khéo léo hoặc chuyển hướng nghi ngờ sang người khác bằng lý do nghe hợp lý. Ban đêm ưu tiên cắn người nguy hiểm nhất (nghi là Tiên tri/Phù thủy hoặc người phân tích quá sắc).";
+  }
+  if(f.key==="solo"&&v.me.role==="jester"){
+    return "CHIẾN THUẬT CHÁN ĐỜI: Mục tiêu là khiến làng nghi ngờ và bỏ phiếu treo cổ bạn vào ban ngày, nhưng diễn thật tự nhiên như một con Sói bị lỡ lời — đừng lộ liễu kiểu 'treo tôi đi' khiến mọi người biết bạn là Chán đời mà né.";
+  }
+  if(v.me.role==="seer"){
+    return "CHIẾN THUẬT TIÊN TRI: Cân nhắc kỹ trước khi công khai vai. Đừng tự lộ quá sớm nếu chưa tìm ra Sói hoặc chưa có nguy cơ bị treo; khi đã soi ra Sói thật hoặc cần cứu Dân quyết định thì công bố rõ kết quả soi từng đêm để dẫn dắt làng.";
+  }
+  return "CHIẾN THUẬT PHE DÂN: Thu thập thông tin từ lời nói, lịch sử phiếu bầu và người chết từng đêm. Soi mâu thuẫn lời khai, đặt câu hỏi kiểm chứng, bảo vệ người bạn thấy đáng tin là Dân, không hùa theo đám đông vô lý. Nếu có chức năng đặc biệt thì không lộ vai quá sớm để tránh bị Sói cắn.";
+}
+
+/* ---------- Heuristic dự phòng (khi chưa nhập API key hoặc API lỗi) ---------- */
+function pickBySuspicion(options,mem,preferHigh){
+  var valid=(options||[]).filter(function(o){return !o.disabled;});
+  if(!valid.length)return null;
+  var scored=valid.map(function(o){
+    var s=mem&&mem.suspicions&&mem.suspicions[o.seat]?mem.suspicions[o.seat].score:5;
+    return{id:o.id,seat:o.seat,score:s+(Math.random()*0.9)};
+  });
+  scored.sort(function(a,b){return preferHigh?(b.score-a.score):(a.score-b.score);});
+  return scored[0].id;
+}
+function fallbackNightAction(botId,v){
+  var a=v.action,mem=getBotMem(botId);
+  if(!a)return null;
+  if(a.type==="cupid"){
+    var pool=a.options.filter(function(o){return !o.disabled;});
+    shuffle(pool);
+    return pool.length>=2?{a:"cupid",pair:[pool[0].id,pool[1].id]}:null;
+  }
+  if(a.type==="guard"){
+    var gOpts=a.options.filter(function(o){return !o.disabled;});
+    var selfOpt=gOpts.find(function(o){return o.id===botId;});
+    var target=(Math.random()<0.35&&selfOpt)?selfOpt.id:pickBySuspicion(gOpts,mem,false);
+    return{a:"guard",target:target};
+  }
+  if(a.type==="wolves"){
+    var wTarget=pickBySuspicion(a.options,mem,true);
+    var res={a:"wolfVote",target:wTarget};
+    if(a.silenceOptions&&!a.silenceDone){
+      res.silence=pickBySuspicion(a.silenceOptions.filter(function(o){return !o.isWolf;}),mem,true)||null;
+    }
+    return res;
+  }
+  if(a.type==="seer"){
+    var seen={};
+    (v.me.seerLog||[]).forEach(function(s){seen[s.seat]=true;});
+    var uninspected=a.options.filter(function(o){return !o.disabled&&!seen[o.seat];});
+    var sTarget=pickBySuspicion(uninspected.length?uninspected:a.options,mem,true);
+    return{a:"seer",target:sTarget};
+  }
+  if(a.type==="witch"){
+    var save=null,poison=null;
+    if(a.potions.save&&a.victims&&a.victims.length){
+      var selfHit=a.victims.find(function(x){return x.id===botId;});
+      if(selfHit)save=selfHit.id;
+      else if(v.night===1||Math.random()<0.55)save=a.victims[0].id;
+    }
+    if(a.potions.poison&&v.night>=2){
+      var topId=pickBySuspicion(a.options.filter(function(o){return o.id!==botId;}),mem,true);
+      var topOpt=a.options.find(function(o){return o.id===topId;});
+      if(topOpt&&mem.suspicions[topOpt.seat]&&mem.suspicions[topOpt.seat].score>=8)poison=topId;
+    }
+    return{a:"witch",save:save,poison:poison};
+  }
+  if(a.type==="hunter"){
+    return{a:"hunterDesignate",target:pickBySuspicion(a.options,mem,true)};
+  }
+  return null;
+}
+
+/* ---------- 1. Reveal: Bot tự sẵn sàng ---------- */
+function aiScheduleRevealReady(){
+  if(C.mode!=="host"||!G||G.phase!=="reveal")return;
+  G.players.forEach(function(p,idx){
+    if(!p.isBot||p.ready)return;
+    aiDelay(function(){
+      if(G.phase!=="reveal")return;
+      handleAction(p.id,{a:"ready",ready:true});
+    },500+idx*280);
+  });
+}
+
+/* ---------- 2. Ban đêm: Bot tự suy luận & hành động bằng LLM ---------- */
+function aiScheduleNight(){
+  if(C.mode!=="host"||!G||G.phase!=="night")return;
+  var aliveBots=alivePlayers().filter(function(p){return p.isBot;});
+  if(!aliveBots.length)return;
+  var cupidWaiting=G.night===1&&alivePlayers().some(function(p){return p.role==="cupid"&&!taskDoneOf(p).cupid;});
+  aliveBots.forEach(function(bot,idx){
+    var v=buildView(bot.id);
+    if(!v.action||v.action.done)return;
+    /* Đêm 1: nếu có Cupid chưa ghép xong và bot này không phải Cupid, chờ Cupid xong trước vài giây để bot được ghép biết mình thuộc Phe Cupid */
+    if(cupidWaiting&&bot.role!=="cupid")return;
+    /* Phù thủy còn bình cứu: chờ Đàn Sói cắn xong mới quyết định (nếu còn sói sống) */
+    if(v.action.type==="witch"&&v.action.potions.save&&!v.action.wolvesDone&&packAlive().length>0)return;
+    var stepTag=v.action.type==="wolves"?("w"+v.action.step):v.action.type;
+    var busyKey=bot.id+":"+G.night+":"+stepTag;
+    if(AI.nightBusy[busyKey])return;
+    AI.nightBusy[busyKey]=true;
+    var delayMs=v.action.type==="cupid"?600:(900+idx*450+Math.floor(Math.random()*500));
+    aiDelay(function(){
+      runBotNightAction(bot.id,busyKey);
+    },delayMs);
+  });
+}
+function runBotNightAction(botId,busyKey){
+  var ep=AI.epoch;
+  if(C.mode!=="host"||!G||G.phase!=="night"){delete AI.nightBusy[busyKey];return;}
+  var ctx=buildBotContext(botId);
+  var v=ctx.view,a=v.action;
+  if(!a||a.done){delete AI.nightBusy[busyKey];return;}
+  var execute=function(actMsg,packNote){
+    delete AI.nightBusy[busyKey];
+    if(ep!==AI.epoch||C.mode!=="host"||!G||G.phase!=="night")return;
+    if(packNote&&a.type==="wolves"&&packAlive().length>=2){
+      handleAction(botId,{a:"wolfChat",text:String(packNote).slice(0,180)});
+    }
+    if(actMsg){
+      handleAction(botId,actMsg);
+      /* Nếu là Tiên tri vừa soi, lưu luôn kết quả soi mới nhất vào trí nhớ riêng */
+      if(actMsg.a==="seer"&&actMsg.target){
+        var vAfter=buildView(botId);
+        var sl=vAfter.me.seerLog||[];
+        if(sl.length){
+          var lastS=sl[sl.length-1];
+          applyBotMemoryUpdate(botId,{
+            note:"Đêm "+lastS.night+" soi Số "+lastS.seat+" · "+lastS.name+" => "+(lastS.isWolf?"LÀ SÓI":"KHÔNG PHẢI SÓI"),
+            suspicions:[{seat:lastS.seat,score:lastS.isWolf?10:1,reason:lastS.isWolf?"Đã soi ra SÓI":"Đã soi không phải Sói"}]
+          });
+        }
+      }
+      maybeEndNight();
+      if(G.phase==="night")aiScheduleNight();
+    }
+  };
+  if(!hasActiveApiKey()){
+    execute(fallbackNightAction(botId,v),null);
+    return;
+  }
+  var legalOpts=a.options.filter(function(o){return !o.disabled;}).map(function(o){
+    return{id:o.id,seat:o.seat,name:o.name,note:o.note||""};
+  });
+  var taskSpec="";
+  if(a.type==="cupid"){
+    taskSpec="BẠN LÀ CUPID (Đêm 1): Chọn ĐÚNG 2 người khác nhau để ghép đôi thành Phe Cupid cùng bạn.\n"+
+      "Danh sách hợp lệ: "+JSON.stringify(legalOpts)+"\n"+
+      "Trả về JSON: {\"pair\": [\"id1\", \"id2\"], \"reason_private\": \"...\", \"memoryUpdate\": {\"note\": \"...\"}}";
+  }else if(a.type==="guard"){
+    taskSpec="BẠN LÀ BẢO VỆ: Chọn 1 người bảo vệ đêm nay (được tự bảo vệ mình, không trùng đêm trước) hoặc null.\n"+
+      "Danh sách hợp lệ: "+JSON.stringify(legalOpts)+"\n"+
+      "Trả về JSON: {\"targetId\": \"id hoặc null\", \"reason_private\": \"...\", \"memoryUpdate\": {\"note\": \"...\"}}";
+  }else if(a.type==="wolves"){
+    var extraSil="";
+    if(a.silenceOptions&&!a.silenceDone){
+      var legalSil=a.silenceOptions.filter(function(o){return !o.disabled;}).map(function(o){
+        return{id:o.id,seat:o.seat,name:o.name,isWolf:!!o.isWolf};
+      });
+      extraSil="\nBẠN LÀ SÓI CÂM LẶNG: Chọn thêm silenceId để làm câm lặng người đó ngày mai (không trùng đêm trước, có thể null): "+JSON.stringify(legalSil);
+    }
+    taskSpec="BẠN THUỘC ĐÀN SÓI ("+(a.doubleBite?("Đêm cắn 2 người - lượt "+a.step+"/2"):"Cắn 1 người")+"): Chọn nạn nhân nguy hiểm nhất với Phe Sói.\n"+
+      "Danh sách nạn nhân hợp lệ: "+JSON.stringify(legalOpts)+extraSil+"\n"+
+      "Trả về JSON: {\"targetId\": \"id hoặc null\""+(extraSil?", \"silenceId\": \"id hoặc null\"":"")+", \"packNote\": \"1 câu ngắn trao đổi nội bộ đàn sói (hoặc rỗng)\", \"reason_private\": \"...\", \"memoryUpdate\": {\"note\": \"...\"}}";
+  }else if(a.type==="seer"){
+    taskSpec="BẠN LÀ TIÊN TRI: Chọn 1 người chưa soi và đáng ngờ/quan trọng nhất để soi.\n"+
+      "Danh sách hợp lệ: "+JSON.stringify(legalOpts)+"\n"+
+      "Trả về JSON: {\"targetId\": \"id hoặc null\", \"reason_private\": \"...\", \"memoryUpdate\": {\"note\": \"...\"}}";
+  }else if(a.type==="witch"){
+    var vicTxt=a.potions.save
+      ?("Bình cứu CÒN. Thông báo nạn nhân: "+(a.victimNotice||"Chưa rõ")+". Danh sách có thể cứu: "+JSON.stringify(a.victims||[]))
+      :"Bình cứu ĐÃ DÙNG (bạn không biết sói cắn ai, saveId BẮT BUỘC là null).";
+    var poiTxt=a.potions.poison
+      ?("Bình độc CÒN. Danh sách có thể đầu độc: "+JSON.stringify(legalOpts))
+      :"Bình độc ĐÃ DÙNG (poisonId BẮT BUỘC là null).";
+    taskSpec="BẠN LÀ PHÙ THỦY: Quyết định dùng bình cứu và/hoặc bình độc đêm nay (dùng cả 2 trong 1 đêm được, hoặc không dùng bình nào nếu chưa đủ căn cứ).\n"+
+      vicTxt+"\n"+poiTxt+"\n"+
+      "Trả về JSON: {\"saveId\": \"id nạn nhân hoặc null\", \"poisonId\": \"id người nghi là Sói nhất hoặc null\", \"reason_private\": \"...\", \"memoryUpdate\": {\"note\": \"...\"}}";
+  }else if(a.type==="hunter"){
+    taskSpec="BẠN LÀ THỢ SĂN: Chỉ định 1 người để kéo theo nếu đêm nay bạn chết (hoặc null).\n"+
+      "Danh sách hợp lệ: "+JSON.stringify(legalOpts)+"\n"+
+      "Trả về JSON: {\"targetId\": \"id hoặc null\", \"reason_private\": \"...\", \"memoryUpdate\": {\"note\": \"...\"}}";
+  }
+  var sys="Bạn là một người chơi Ma Sói thực thụ (không phải trợ lý AI). Luôn suy luận sắc bén chỉ dựa trên thông tin bạn được phép biết, tuân thủ tuyệt đối luật chơi, trả về DUY NHẤT JSON hợp lệ.\n"+roleStrategyGuide(v,ctx.faction);
+  var usr=ctx.promptText+"\n\n=== NHIỆM VỤ BAN ĐÊM ===\n"+taskSpec;
+  callLLMJson(sys,usr,{maxTokens:1200,temperature:0.65}).then(function(out){
+    if(out&&out.memoryUpdate)applyBotMemoryUpdate(botId,out.memoryUpdate);
+    var validated=validateBotNightProposal(botId,v,out);
+    if(!validated)validated=fallbackNightAction(botId,v);
+    execute(validated,out&&out.packNote);
+  },function(){
+    execute(fallbackNightAction(botId,v),null);
+  });
+}
+function validateBotNightProposal(botId,v,out){
+  if(!out||typeof out!=="object"||!v.action)return null;
+  var a=v.action;
+  var legalMap={};
+  (a.options||[]).forEach(function(o){if(!o.disabled)legalMap[o.id]=true;});
+  if(a.type==="cupid"){
+    var pair=Array.isArray(out.pair)?out.pair.filter(function(id){return legalMap[id];}):[];
+    if(pair.length>=2&&pair[0]!==pair[1])return{a:"cupid",pair:[pair[0],pair[1]]};
+    return null;
+  }
+  if(a.type==="guard"){
+    var gt=out.targetId&&legalMap[out.targetId]?out.targetId:null;
+    return{a:"guard",target:gt};
+  }
+  if(a.type==="wolves"){
+    var wt=out.targetId&&legalMap[out.targetId]?out.targetId:null;
+    if(!wt&&Object.keys(legalMap).length)wt=pickBySuspicion(a.options,getBotMem(botId),true);
+    var res={a:"wolfVote",target:wt};
+    if(a.silenceOptions&&!a.silenceDone){
+      var sMap={};
+      a.silenceOptions.forEach(function(o){if(!o.disabled)sMap[o.id]=true;});
+      res.silence=out.silenceId&&sMap[out.silenceId]?out.silenceId:null;
+    }
+    return res;
+  }
+  if(a.type==="seer"){
+    var st=out.targetId&&legalMap[out.targetId]?out.targetId:null;
+    if(!st&&Object.keys(legalMap).length)st=pickBySuspicion(a.options,getBotMem(botId),true);
+    return{a:"seer",target:st};
+  }
+  if(a.type==="witch"){
+    var vMap={};
+    (a.victims||[]).forEach(function(x){vMap[x.id]=true;});
+    var save=(a.potions.save&&out.saveId&&vMap[out.saveId])?out.saveId:null;
+    var poison=(a.potions.poison&&out.poisonId&&legalMap[out.poisonId])?out.poisonId:null;
+    return{a:"witch",save:save,poison:poison};
+  }
+  if(a.type==="hunter"){
+    var ht=out.targetId&&legalMap[out.targetId]?out.targetId:null;
+    return{a:"hunterDesignate",target:ht};
+  }
+  return null;
+}
+
+/* ---------- Trao đổi nội bộ ban đêm với máy (Đàn Sói / Phe Cupid) ---------- */
+function aiOnWolfChat(entry){
+  if(C.mode!=="host"||!G||G.phase!=="night"||!hasActiveApiKey())return;
+  var botPack=packAlive().filter(function(p){return p.isBot&&p.id!==entry.senderId;});
+  if(!botPack.length)return;
+  var responder=botPack[Math.floor(Math.random()*botPack.length)];
+  var ep=AI.epoch;
+  aiDelay(function(){
+    if(ep!==AI.epoch||G.phase!=="night"||!responder.alive)return;
+    var ctx=buildBotContext(responder.id);
+    callLLMJson(
+      "Bạn là thành viên Đàn Sói đang trao đổi mật ban đêm với đồng đội. Trả lời cực ngắn 1 câu tiếng Việt tự nhiên để phối hợp chọn mục tiêu cắn. Trả về JSON: {\"reply\": \"...\"}",
+      ctx.promptText+"\nĐồng đội vừa nhắn: "+entry.text,
+      {maxTokens:300,temperature:0.7}
+    ).then(function(res){
+      if(ep!==AI.epoch||G.phase!=="night"||!res||!res.reply)return;
+      handleAction(responder.id,{a:"wolfChat",text:String(res.reply).trim().slice(0,200)});
+    },function(){});
+  },1100);
+}
+function aiOnCupidChat(entry){
+  if(C.mode!=="host"||!G||G.phase!=="night"||!hasActiveApiKey())return;
+  var botCupids=alivePlayers().filter(function(p){return p.isBot&&inCupidFaction(p)&&!cupidReturnedNow()&&p.id!==entry.senderId;});
+  if(!botCupids.length)return;
+  var responder=botCupids[Math.floor(Math.random()*botCupids.length)];
+  var ep=AI.epoch;
+  aiDelay(function(){
+    if(ep!==AI.epoch||G.phase!=="night"||!responder.alive)return;
+    var ctx=buildBotContext(responder.id);
+    callLLMJson(
+      "Bạn thuộc Phe Cupid đang trao đổi mật ban đêm. Trả lời 1-2 câu tiếng Việt tự nhiên để bàn chiến thuật sống sót cho Phe Cupid. Trả về JSON: {\"reply\": \"...\"}",
+      ctx.promptText+"\nĐồng đội Phe Cupid vừa nhắn: "+entry.text,
+      {maxTokens:320,temperature:0.7}
+    ).then(function(res){
+      if(ep!==AI.epoch||G.phase!=="night"||!res||!res.reply)return;
+      handleAction(responder.id,{a:"cupidChat",text:String(res.reply).trim().slice(0,200)});
+    },function(){});
+  },1100);
+}
+
+/* ---------- 3. Ban ngày: Tranh luận thông minh, có chính kiến ---------- */
+function eligibleSpeakingBots(){
+  if(!G||G.phase!=="day"||G.daySub!=="discuss")return[];
+  return alivePlayers().filter(function(p){
+    return p.isBot&&G.silencedToday!==p.id;
+  });
+}
+function enqueueBotTalk(botId,reason,urgent){
+  if(!G||G.phase!=="day"||G.daySub!=="discuss")return;
+  var b=P(botId);
+  if(!b||!b.isBot||!b.alive||G.silencedToday===botId)return;
+  if(AI.talkQueue.some(function(x){return x.botId===botId;}))return;
+  var item={botId:botId,reason:reason||"thảo luận",urgent:!!urgent};
+  if(urgent)AI.talkQueue.unshift(item);
+  else AI.talkQueue.push(item);
+  if(AI.talkQueue.length>4)AI.talkQueue=AI.talkQueue.slice(0,4);
+  processBotTalkQueue();
+}
+function aiScheduleDayDiscuss(isStart){
+  if(C.mode!=="host"||!G||G.phase!=="day"||G.daySub!=="discuss")return;
+  var bots=eligibleSpeakingBots();
+  if(!bots.length)return;
+  AI.lastTalkAt=Date.now();
+  if(isStart&&G.botAutoTalk!==false){
+    /* Mở màn buổi sáng: 1-2 máy có góc nhìn tốt lên tiếng sau 2-3 giây */
+    var shuffled=shuffle(bots.slice());
+    aiDelay(function(){
+      if(G.phase!=="day"||G.daySub!=="discuss"||G.botAutoTalk===false)return;
+      enqueueBotTalk(shuffled[0].id,"mở đầu phân tích sau kết quả buổi sáng",false);
+      if(shuffled.length>=2){
+        aiDelay(function(){
+          if(G.phase!=="day"||G.daySub!=="discuss"||G.botAutoTalk===false)return;
+          enqueueBotTalk(shuffled[1].id,"phản biện hoặc bổ sung góc nhìn mới",false);
+        },4500);
+      }
+    },1800);
+  }
+  aiScheduleNudge();
+}
+function aiScheduleNudge(){
+  if(AI.nudgeTimer){clearTimeout(AI.nudgeTimer);AI.nudgeTimer=null;}
+  if(C.mode!=="host"||!G||G.phase!=="day"||G.daySub!=="discuss"||G.botAutoTalk===false)return;
+  var ep=AI.epoch;
+  AI.nudgeTimer=setTimeout(function(){
+    AI.nudgeTimer=null;
+    if(ep!==AI.epoch||C.mode!=="host"||!G||G.phase!=="day"||G.daySub!=="discuss")return;
+    if(G.botAutoTalk===false)return;
+    var bots=eligibleSpeakingBots();
+    if(!bots.length)return;
+    var todayBotMsgs=(G.chat||[]).filter(function(m){return m.day===G.night&&m.isBot;}).length;
+    var maxBotMsgs=Math.max(5,bots.length*2+2);
+    if(todayBotMsgs<maxBotMsgs&&!AI.talkBusy&&AI.talkQueue.length===0&&Date.now()-AI.lastTalkAt>13000){
+      var lastSender=(G.chat&&G.chat.length)?G.chat[G.chat.length-1].senderId:null;
+      var cands=bots.filter(function(b){return b.id!==lastSender;});
+      if(!cands.length)cands=bots;
+      cands.sort(function(a,b){return (getBotMem(a.id).speakCountToday||0)-(getBotMem(b.id).speakCountToday||0);});
+      enqueueBotTalk(cands[0].id,"đóng góp lập luận mới nếu có thông tin đáng chú ý",false);
+    }
+    aiScheduleNudge();
+  },14000);
+}
+function detectMentionedBots(text){
+  var folded=" "+foldVN(text)+" ";
+  var bots=eligibleSpeakingBots();
+  var hits=[];
+  bots.forEach(function(b){
+    var seat=seatOf(b);
+    var fname=foldVN(b.name).trim();
+    var bySeat=new RegExp("(?:so|ghe|#)\\s*"+seat+"\\b").test(folded);
+    var byName=fname.length>=2&&folded.indexOf(" "+fname+" ")>=0;
+    if(bySeat||byName)hits.push(b);
+  });
+  return hits;
+}
+function aiOnPublicMessage(entry){
+  if(C.mode!=="host"||!G||G.phase!=="day"||G.daySub!=="discuss")return;
+  AI.lastTalkAt=Date.now();
+  var mentioned=detectMentionedBots(entry.text);
+  if(mentioned.length){
+    /* Gọi tên hoặc nhắc số ghế máy nào -> máy đó phản hồi ngay */
+    mentioned.slice(0,2).forEach(function(b,i){
+      aiDelay(function(){
+        enqueueBotTalk(b.id,"bạn vừa được "+entry.name+" (Số "+entry.seat+") gọi tên hoặc hỏi trực tiếp: \""+entry.text+"\"",true);
+      },700+i*1200);
+    });
+    return;
+  }
+  if(G.botAutoTalk===false)return;
+  var bots=eligibleSpeakingBots().filter(function(b){return b.id!==entry.senderId;});
+  if(!bots.length)return;
+  bots.sort(function(a,b){return (getBotMem(a.id).lastSpokeAt||0)-(getBotMem(b.id).lastSpokeAt||0);});
+  var pick=bots[0];
+  aiDelay(function(){
+    enqueueBotTalk(pick.id,"phản hồi hoặc phản biện phát biểu mới nhất của Số "+entry.seat+" · "+entry.name,false);
+  },1400);
+}
+function hostPromptBotSpeak(){
+  if(C.mode!=="host"||!G||G.phase!=="day"||G.daySub!=="discuss")return;
+  var bots=eligibleSpeakingBots();
+  if(!bots.length){toast("Không còn người chơi máy nào có thể phát biểu.");return;}
+  var lastSender=(G.chat&&G.chat.length)?G.chat[G.chat.length-1].senderId:null;
+  var cands=bots.filter(function(b){return b.id!==lastSender;});
+  if(!cands.length)cands=bots;
+  cands.sort(function(a,b){return (getBotMem(a.id).speakCountToday||0)-(getBotMem(b.id).speakCountToday||0);});
+  enqueueBotTalk(cands[0].id,"chủ phòng vừa mời phát biểu — hãy đưa ra nhận định, lập luận hoặc câu hỏi sắc bén nhất lúc này",true);
+}
+function processBotTalkQueue(){
+  if(AI.talkBusy||!AI.talkQueue.length)return;
+  if(C.mode!=="host"||!G||G.phase!=="day"||G.daySub!=="discuss"){AI.talkQueue=[];return;}
+  var job=AI.talkQueue.shift();
+  var bot=P(job.botId);
+  if(!bot||!bot.alive||G.silencedToday===bot.id){processBotTalkQueue();return;}
+  AI.talkBusy=true;
+  var ep=AI.epoch;
+  G.botTyping={id:bot.id,seat:seatOf(bot),name:bot.name};
+  pushViews();
+  var finish=function(speechText){
+    if(ep!==AI.epoch||C.mode!=="host"||!G)return;
+    G.botTyping=null;
+    AI.talkBusy=false;
+    if(speechText&&G.phase==="day"&&G.daySub==="discuss"&&bot.alive&&G.silencedToday!==bot.id){
+      var clean=String(speechText).replace(/^(\[.*?\]\s*|Số\s*\d+\s*[·:-]\s*)?/i,"").replace(/\s+/g," ").trim().slice(0,280);
+      if(clean){
+        var mem=getBotMem(bot.id);
+        mem.speakCountToday=(mem.speakCountToday||0)+1;
+        mem.lastSpokeAt=Date.now();
+        AI.lastTalkAt=Date.now();
+        var entry={id:uid(),day:G.night,senderId:bot.id,seat:seatOf(bot),name:bot.name,isBot:true,text:clean,ts:Date.now()};
+        if(!G.chat)G.chat=[];
+        G.chat.push(entry);
+        if(G.chat.length>140)G.chat=G.chat.slice(-140);
+        pushViews();
+        /* Nếu máy vừa gọi tên đích danh một máy khác, cho phép máy kia đáp lại tối đa 1 nhịp */
+        if(!job.isBotChain&&G.botAutoTalk!==false){
+          var nextHits=detectMentionedBots(clean).filter(function(x){return x.id!==bot.id;});
+          if(nextHits.length&&Math.random()<0.75){
+            aiDelay(function(){
+              if(G.phase!=="day"||G.daySub!=="discuss")return;
+              if(!AI.talkQueue.some(function(q){return q.botId===nextHits[0].id;})){
+                AI.talkQueue.push({botId:nextHits[0].id,reason:"Số "+seatOf(bot)+" · "+bot.name+" vừa nhắc tới bạn",urgent:false,isBotChain:true});
+                processBotTalkQueue();
+              }
+            },2200);
+          }
+        }
+      }else{
+        pushViews();
+      }
+    }else{
+      pushViews();
+    }
+    if(AI.talkQueue.length){
+      aiDelay(processBotTalkQueue,1600);
+    }
+  };
+  if(!hasActiveApiKey()){
+    /* Dự phòng khi Chủ phòng chưa nhập khóa API: tạo 1 câu ngắn dựa trên dữ kiện công khai để không bị đơ */
+    var v0=buildView(bot.id);
+    var aliveOthers=v0.players.filter(function(p){return p.alive&&p.id!==bot.id;});
+    var pick=aliveOthers[Math.floor(Math.random()*aliveOthers.length)];
+    var fbText=job.urgent&&pick
+      ?("Mình đang theo dõi Số "+pick.seat+" · "+pick.name+" vì chưa thấy nêu góc nhìn rõ ràng, bạn nghĩ sao?")
+      :null;
+    aiDelay(function(){finish(fbText);},900);
+    return;
+  }
+  var ctx=buildBotContext(bot.id);
+  var sys="Bạn là "+ctx.persona.name+" (Số "+ctx.view.me.seat+"), một người chơi Ma Sói thật sự bằng tiếng Việt.\n"+
+    "TÍNH CÁCH & CÁCH NÓI: "+ctx.persona.trait+". "+ctx.persona.style+"\n"+
+    roleStrategyGuide(ctx.view,ctx.faction)+"\n"+
+    "QUY TẮC NÓI CHUYỆN BẮT BUỘC:\n"+
+    "1. Nói tự nhiên như người Việt chơi Ma Sói thật, 1 đến 3 câu ngắn gọn, sắc bén, có cảm xúc và chính kiến riêng.\n"+
+    "2. KHÔNG nói câu sáo rỗng kiểu 'Tôi thấy mọi người đều đáng ngờ'. Phải nêu rõ Số ghế/Tên và lý do cụ thể (lời nói, phiếu bầu, kết quả đêm).\n"+
+    "3. KHÔNG lặp lại nguyên văn ý người khác vừa nói. Nếu không có thông tin hay góc nhìn mới (và không bị hỏi trực tiếp), đặt shouldSpeak=false để im lặng.\n"+
+    "4. Tuyệt đối KHÔNG tiết lộ thông tin bí mật không được phép biết và KHÔNG bao giờ phá vai hay nhận mình là AI/bot.\n"+
+    "5. Nếu bị gọi tên, buộc tội hoặc hỏi trực tiếp thì BẮT BUỘC đặt shouldSpeak=true và phản hồi trực diện.\n"+
+    "Trả về DUY NHẤT JSON: {\"shouldSpeak\": true/false, \"speech\": \"lời thoại tự nhiên (rỗng nếu shouldSpeak=false)\", \"plannedVoteSeat\": số_ghế_hoặc_null, \"memoryUpdate\": {\"stance\": \"...\", \"note\": \"...\", \"suspicions\": [{\"seat\": 2, \"score\": 8, \"reason\": \"...\"}], \"claimedRoles\": [{\"seat\": 4, \"role\": \"Tiên tri\"}]}}";
+  var usr=ctx.promptText+"\n\n=== TÌNH HUỐNG LÚC NÀY ===\n"+
+    "Lý do lượt suy nghĩ: "+job.reason+"\n"+
+    (job.urgent?"LƯU Ý: Bạn đang được hỏi/nhắc trực tiếp hoặc mời phát biểu -> ưu tiên shouldSpeak=true và trả lời thẳng vào vấn đề.":"Nếu bạn chưa có luận điểm mới hữu ích, hãy đặt shouldSpeak=false.");
+  callLLMJson(sys,usr,{maxTokens:1100,temperature:0.8}).then(function(out){
+    if(out&&out.memoryUpdate)applyBotMemoryUpdate(bot.id,out.memoryUpdate);
+    if(out&&out.plannedVoteSeat){
+      var tp=G.players.find(function(x){return x.alive&&x.seat===parseInt(out.plannedVoteSeat,10)&&x.id!==bot.id;});
+      if(tp)getBotMem(bot.id).plannedVote=tp.id;
+    }
+    var sp=(out&&out.shouldSpeak&&out.speech)?out.speech:null;
+    finish(sp);
+  },function(){
+    finish(null);
+  });
+}
+
+/* ---------- 4. Bỏ phiếu ban ngày: Bot tự chốt phiếu kín bằng LLM ---------- */
+function aiScheduleDayVote(){
+  if(C.mode!=="host"||!G||G.phase!=="day"||G.daySub!=="vote")return;
+  var bots=alivePlayers().filter(function(p){return p.isBot&&!G.dayVotes[p.id];});
+  if(!bots.length)return;
+  var queue=bots.slice();
+  var active=0,MAX_CONC=3;
+  var pump=function(){
+    if(C.mode!=="host"||!G||G.phase!=="day"||G.daySub!=="vote")return;
+    while(active<MAX_CONC&&queue.length){
+      var bot=queue.shift();
+      if(G.dayVotes[bot.id]||AI.voteBusy[bot.id])continue;
+      AI.voteBusy[bot.id]=true;
+      active++;
+      (function(b){
+        var delayMs=900+Math.floor(Math.random()*2200);
+        aiDelay(function(){
+          runBotDayVote(b.id,function(){
+            delete AI.voteBusy[b.id];
+            active--;
+            pump();
+          });
+        },delayMs);
+      })(bot);
+    }
+  };
+  pump();
+}
+function runBotDayVote(botId,doneCb){
+  var ep=AI.epoch;
+  if(C.mode!=="host"||!G||G.phase!=="day"||G.daySub!=="vote"||G.dayVotes[botId]){doneCb();return;}
+  var ctx=buildBotContext(botId);
+  var v=ctx.view;
+  if(!v.vote||v.vote.myVote){doneCb();return;}
+  var legalOpts=v.vote.options||[];
+  var legalMap={};
+  legalOpts.forEach(function(o){legalMap[o.id]=true;});
+  var fallbackVote=function(){
+    var mem=ctx.mem;
+    if(mem.plannedVote&&legalMap[mem.plannedVote])return mem.plannedVote;
+    if(ctx.faction.key==="wolf"&&v.me.packInfo){
+      var packSeats={};
+      v.me.packInfo.forEach(function(w){packSeats[w.seat]=true;});
+      var nonPack=legalOpts.filter(function(o){return !packSeats[o.seat];});
+      if(nonPack.length)return pickBySuspicion(nonPack,mem,true);
+    }
+    return pickBySuspicion(legalOpts,mem,true)||"__abstain";
+  };
+  var commit=function(target){
+    if(ep===AI.epoch&&C.mode==="host"&&G&&G.phase==="day"&&G.daySub==="vote"&&!G.dayVotes[botId]){
+      var valid=(target==="__abstain"||legalMap[target])?target:fallbackVote();
+      getBotMem(botId).plannedVote=valid;
+      handleAction(botId,{a:"dayVote",target:valid});
+    }
+    doneCb();
+  };
+  if(!hasActiveApiKey()){
+    commit(fallbackVote());
+    return;
+  }
+  var sys="Bạn là "+ctx.persona.name+" (Số "+v.me.seat+") đang bỏ phiếu kín treo cổ ban ngày trong Ma Sói.\n"+
+    roleStrategyGuide(v,ctx.faction)+"\n"+
+    "Chọn đúng 1 mục tiêu có căn cứ rõ ràng dựa trên thảo luận, lịch sử phiếu và vai của bạn (không đổi phiếu vô lý; chỉ chọn '__abstain' nếu thực sự chưa đủ căn cứ treo ai).\n"+
+    "Trả về DUY NHẤT JSON: {\"targetId\": \"id người bị bỏ phiếu hoặc __abstain\", \"reason_private\": \"...\", \"memoryUpdate\": {\"note\": \"...\", \"stance\": \"...\"}}";
+  var usr=ctx.promptText+"\n\n=== LỰA CHỌN BỎ PHIẾU HỢP LỆ ===\n"+
+    JSON.stringify(legalOpts)+"\nHoặc \"__abstain\" (Không treo ai / Phiếu trắng).";
+  callLLMJson(sys,usr,{maxTokens:700,temperature:0.55}).then(function(out){
+    if(out&&out.memoryUpdate)applyBotMemoryUpdate(botId,out.memoryUpdate);
+    commit(out&&out.targetId?out.targetId:null);
+  },function(){
+    commit(fallbackVote());
+  });
+}
+
+/* ---------- 5. Thợ săn là máy bị treo cổ ban ngày -> tự chọn bắn theo ---------- */
+function aiScheduleHunterPick(){
+  if(C.mode!=="host"||!G)return;
+  if(G.phase==="day"&&G.daySub==="hunter_pick"&&G.votePending&&!G.votePending.hunterDone){
+    var hBot=P(G.votePending.lynchedId);
+    if(!hBot||!hBot.isBot)return;
+    var ep=AI.epoch;
+    aiDelay(function(){
+      if(ep!==AI.epoch||G.phase!=="day"||G.daySub!=="hunter_pick"||!G.votePending||G.votePending.hunterDone)return;
+      var ctx=buildBotContext(hBot.id);
+      var opts=(ctx.view.hunterPick&&ctx.view.hunterPick.options)||[];
+      var lMap={};opts.forEach(function(o){lMap[o.id]=true;});
+      var fb=pickBySuspicion(opts,ctx.mem,true);
+      if(!hasActiveApiKey()){
+        handleAction(hBot.id,{a:"hunterShot",target:fb});
+        return;
+      }
+      callLLMJson(
+        "Bạn là Thợ săn vừa bị treo cổ ban ngày. Chọn 1 người đáng ngờ nhất để bắn theo (hoặc null nếu không muốn bắn nhầm phe mình). Trả về JSON: {\"targetId\": \"id hoặc null\", \"reason_private\": \"...\"}",
+        ctx.promptText+"\nDanh sách hợp lệ: "+JSON.stringify(opts),
+        {maxTokens:500,temperature:0.5}
+      ).then(function(out){
+        if(ep!==AI.epoch||G.phase!=="day"||G.daySub!=="hunter_pick")return;
+        var tgt=(out&&out.targetId&&lMap[out.targetId])?out.targetId:null;
+        handleAction(hBot.id,{a:"hunterShot",target:tgt});
+      },function(){
+        if(ep===AI.epoch&&G.phase==="day"&&G.daySub==="hunter_pick"){
+          handleAction(hBot.id,{a:"hunterShot",target:fb});
+        }
+      });
+    },1200);
+  }
+}
+function aiResumeForCurrentPhase(){
+  if(C.mode!=="host"||!G)return;
+  if(G.phase==="reveal")aiScheduleRevealReady();
+  else if(G.phase==="night")aiScheduleNight();
+  else if(G.phase==="day"&&G.daySub==="discuss")aiScheduleDayDiscuss(false);
+  else if(G.phase==="day"&&G.daySub==="vote")aiScheduleDayVote();
+  else if(G.phase==="day"&&G.daySub==="hunter_pick")aiScheduleHunterPick();
 }
 
 /* ================= KHÁCH / KẾT NỐI PHÒNG ================= */
@@ -2383,7 +3510,7 @@ function startHostLoop(){
     if(C.mode!=="host"||!G)return;
     var changed=false;
     G.players.forEach(function(p){
-      if(!p.isHost&&p.online&&p.lastSeen&&Date.now()-p.lastSeen>20000){p.online=false;changed=true;}
+      if(!p.isHost&&!p.isBot&&p.online&&p.lastSeen&&Date.now()-p.lastSeen>20000){p.online=false;changed=true;}
     });
     if(changed&&(G.phase==="lobby"||G.phase==="reveal"||G.phase==="day"||G.phase==="dawn"))pushViews();
     else if(changed&&G.phase==="night"){C.view=buildView(C.myId);render();}
@@ -2432,17 +3559,26 @@ function restoreHostRoom(saved){
     if(!G.voteSec)G.voteSec=60;
     if(!G.dayVotes)G.dayVotes={};
     if(!G.voteHistory)G.voteHistory=[];
+    if(!G.chat)G.chat=[];
+    if(!G.wolfChat)G.wolfChat=[];
+    if(!G.cupidChat)G.cupidChat=[];
+    if(!G.botMem)G.botMem={};
+    if(typeof G.botAutoTalk!=="boolean")G.botAutoTalk=true;
+    G.botTyping=null;G.llmError=null;
     G.players.forEach(function(p){
       p.key=null;p.pendingProve=null;
       if(p.isHost){p.cid="host";p.online=true;}
+      else if(p.isBot){p.cid=null;p.online=true;if(!G.botMem[p.id])initBotMem(p.id);}
       else{p.cid=null;p.online=false;}
     });
     normalizeSeats();
     C.myId=hostPlayer().id;
     C.lastGuestMsgAt=Date.now();
     saveLastRoom(true);
+    aiResetEpoch();
     pushViews();
     startHostLoop();
+    aiResumeForCurrentPhase();
     toast("Đã mở lại phòng "+C.code+" — mọi người sẽ tự nối lại về ghế cũ.");
   });
 }
@@ -2451,6 +3587,7 @@ function leaveToHome(reason){
   clearTimeout(C.reconnectTimer);
   if(C.transport){try{C.transport.close();}catch(e){}}
   clearPendingAct();
+  aiResetEpoch();
   forgetLastRoom();
   C.mode=null;C.view=null;C.transport=null;G=null;C.status="";C.lastViewSeq=0;
   C.connLost=false;C.reconnecting=false;
@@ -2565,6 +3702,7 @@ function tableHtml(v,interactive){
               :interactive&&UI.seatSel===p.id?'<span class="ctag">Đang xếp</span>'
               :p.isHost?'<span class="ctag">★</span>':"")+
         (!p.online?'<span class="cdot" title="Mất mạng"></span>':"")+
+        (p.isBot?'<span class="cbot">AI</span>':"")+
         '<span class="cnum">'+seat+'</span>'+
         '<span class="cname">'+esc(p.name)+"</span>"+
         (p.role&&v.phase==="gameover"
@@ -2584,12 +3722,13 @@ function playerList(v,showReady){
     return '<div class="prow'+(p.alive?"":" dead")+'">'+
       '<span class="ava seat">'+p.seat+'</span>'+
       '<span class="ondot'+(p.online?"":" off")+'" title="'+(p.online?"Đang online":"Mất kết nối")+'"></span>'+
-      '<span class="grow">'+esc(seatLabel(p))+(p.id===v.me.id?' <span class="muted">(bạn)</span>':"")+'</span>'+
+      '<span class="grow">'+esc(seatLabel(p))+(p.id===v.me.id?' <span class="muted">(bạn)</span>':"")+(p.botTrait?'<span class="btrait">'+esc(p.botTrait)+'</span>':"")+'</span>'+
       (p.isHost?'<span class="badge">Chủ phòng</span>':"")+
+      (p.isBot?'<span class="badge bot">Máy</span>':"")+
       (!p.alive?'<span class="badge grey">Đã chết</span>':"")+
       (p.role&&v.phase==="gameover"?'<span class="badge">'+esc(ROLES[p.role].name)+'</span>':"")+
       (showReady?(p.ready?'<span class="badge green">Đã xem vai</span>':'<span class="badge grey">Chưa xem</span>'):"")+
-      (!p.online?'<span class="badge red">Mất mạng</span>':(v.me.isHost&&v.phase==="lobby"&&!p.isHost?'<button class="kickbtn" data-act="kick" data-arg="'+p.id+'">Mời ra</button>':""))+
+      (!p.online?'<span class="badge red">Mất mạng</span>':(v.me.isHost&&v.phase==="lobby"&&!p.isHost?'<button class="kickbtn" data-act="kick" data-arg="'+p.id+'">'+(p.isBot?"Xóa":"Mời ra")+'</button>':""))+
       '</div>';
   }).join("")+"</div>";
 }
@@ -2859,6 +3998,80 @@ function logHtml(v){
   }
   return h+"</div>";
 }
+function fmtClock(ts){
+  if(!ts)return"";
+  var d=new Date(ts);
+  return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+}
+function renderChatMessagesHtml(list,myId,kind){
+  if(!list||!list.length){
+    return '<div class="chatempty">'+(kind==="wolf"?"Chưa có tin nhắn nội bộ Đàn Sói đêm nay.":kind==="cupid"?"Chưa có tin nhắn nội bộ Phe Cupid đêm nay.":"Chưa có ai phát biểu. Nhập tin nhắn hoặc bấm tên người chơi phía dưới để hỏi trực tiếp.")+'</div>';
+  }
+  return list.map(function(m){
+    var cls="cmsg";
+    if(kind==="wolf")cls+=" wolfmsg";
+    else if(kind==="cupid")cls+=" cupidmsg";
+    else if(m.senderId===myId)cls+=" mine";
+    else if(m.isBot)cls+=" botmsg";
+    return '<div class="'+cls+'"><div class="cmsg-top">'+
+      '<span class="cmsg-who">Số '+m.seat+' · '+esc(m.name)+'</span>'+
+      (m.isBot?'<span class="badge bot" style="padding:1px 6px;font-size:10px">Máy</span>':"")+
+      (m.day?'<span class="badge grey" style="padding:1px 6px;font-size:10px">Ngày '+m.day+'</span>':"")+
+      '<span class="cmsg-time">'+fmtClock(m.ts)+'</span></div>'+
+      '<div class="cmsg-txt">'+esc(m.text)+'</div></div>';
+  }).join("");
+}
+function dayChatHtml(v,readOnly){
+  var msgs=v.chat||[];
+  var typingTxt=(!readOnly&&v.botTyping)?("Số "+v.botTyping.seat+" · "+v.botTyping.name+" đang suy nghĩ…"):"";
+  var canSend=!readOnly&&v.me.alive&&!v.me.silencedToday;
+  var aliveOthers=v.players.filter(function(p){return p.alive&&p.id!==v.me.id;});
+  var h='<div class="card chatcard"><div class="chathead"><b>Thảo luận làng (Chữ)</b>'+
+    '<span class="badge grey">'+msgs.length+' tin</span></div>'+
+    '<div class="chatmsgs" id="chatMsgs">'+renderChatMessagesHtml(msgs,v.me.id,"day")+'</div>'+
+    '<div class="typingbar" id="chatTyping">'+(typingTxt?esc(typingTxt):"")+'</div>';
+  if(!readOnly){
+    if(canSend){
+      h+='<div class="mentions" aria-label="Nhắc nhanh người chơi">'+aliveOthers.map(function(p){
+        return '<button type="button" class="mchip" data-act="mention" data-arg="Số '+p.seat+' '+esc(p.name)+'">@Số '+p.seat+' · '+esc(p.name)+'</button>';
+      }).join("")+'</div>'+
+      '<div class="chatform">'+
+      '<input type="text" id="chatInput" maxlength="300" placeholder="Nhập lập luận hoặc gọi tên (vd: Minh giải thích đi)…" autocomplete="off">'+
+      '<button type="button" class="btn primary" data-act="sendDayChat">'+icon("send","currentColor",18)+'</button></div>';
+    }else if(!v.me.alive){
+      h+='<p class="muted small center" style="margin:6px 0 0">Bạn đã chết — không thể gửi tin nhắn thảo luận.</p>';
+    }else if(v.me.silencedToday){
+      h+='<p class="small center" style="margin:6px 0 0;color:#d9c6ff;font-weight:700">Bạn bị câm lặng hôm nay — khung chat bị khóa cho riêng bạn.</p>';
+    }
+    if(v.me.isHost&&v.host&&v.host.botCount>0){
+      h+='<div class="hostchatctl">'+
+         '<button type="button" class="btn small" data-act="promptBot">Gọi 1 máy phát biểu</button>'+
+         '<button type="button" class="btn small ghost" data-act="toggleBotTalk">Máy tự nói: '+(v.host.botAutoTalk?"Đang bật":"Tạm dừng")+'</button>'+
+         '</div>';
+      if(v.host.llmError){
+        h+='<div class="llmwarn"><b>Lỗi API LLM:</b> '+esc(v.host.llmError)+'</div>';
+      }
+    }
+  }
+  return h+'</div>';
+}
+function nightPrivateChatHtml(v){
+  var h="";
+  if(v.wolfChat&&v.me.alive){
+    h+='<div class="card chatcard" style="border-color:rgba(229,83,75,.45)"><div class="chathead"><b class="wolfname">Kênh mật Đàn Sói (Đêm '+v.night+')</b><span class="badge red">Chỉ đàn sói thấy</span></div>'+
+       '<div class="chatmsgs" id="wolfChatMsgs">'+renderChatMessagesHtml(v.wolfChat,v.me.id,"wolf")+'</div>'+
+       '<div class="chatform"><input type="text" id="wolfChatInput" maxlength="220" placeholder="Nhắn phối hợp với đàn sói (máy Sói sẽ đọc)…" autocomplete="off">'+
+       '<button type="button" class="btn danger" data-act="sendWolfChat">'+icon("send","currentColor",18)+'</button></div></div>';
+  }
+  if(v.cupidChat&&v.me.alive){
+    h+='<div class="card chatcard" style="border-color:rgba(242,139,180,.45)"><div class="chathead"><b style="color:#ffb3cd">Kênh mật Phe Cupid (Đêm '+v.night+')</b><span class="badge purple">Chỉ phe Cupid thấy</span></div>'+
+       '<div class="chatmsgs" id="cupidChatMsgs">'+renderChatMessagesHtml(v.cupidChat,v.me.id,"cupid")+'</div>'+
+       '<div class="chatform"><input type="text" id="cupidChatInput" maxlength="220" placeholder="Nhắn trao đổi trong Phe Cupid…" autocomplete="off">'+
+       '<button type="button" class="btn" data-act="sendCupidChat">'+icon("send","currentColor",18)+'</button></div></div>';
+  }
+  return h;
+}
+
 function hostBar(btnHtml){
   return '<div class="hostbar"><div class="inner">'+btnHtml+"</div></div>";
 }
@@ -2927,6 +4140,24 @@ function renderLobby(v){
          :'<p class="muted small center seathint">Bấm <b>ghế trống</b> để chọn ghế của bạn trước khi chia bài. Trên sơ đồ bàn tròn, ghế của bạn luôn ở dưới cùng.</p>')+
      "</div>";
   h+='<div class="card"><b>Người chơi ('+v.joined+')</b>'+playerList(v,false)+"</div>";
+  if(v.me.isHost){
+    var bCnt=v.host.botCount||0;
+    var needFill=Math.max(0,v.host.target-v.joined);
+    var cfgApi=loadApiSettings();
+    var keyOk=hasActiveApiKey();
+    h+='<div class="card botpanel"><div class="hostmon-head"><b style="display:flex;align-items:center;gap:7px">'+icon("bot","#9ee0ff",20)+'Người chơi máy (LLM)</b>'+
+       '<span class="badge bot">'+bCnt+' máy</span></div>'+
+       '<p class="muted small" style="margin:0;line-height:1.55">Mỗi máy có tên, tính cách, trí nhớ và chính kiến riêng, chỉ biết vai của chính nó và diễn biến công khai. Quản trò vẫn xếp ghế cho máy trên bàn tròn như người thật.</p>'+
+       '<div class="botbtns">'+
+       '<button class="btn" data-act="addBot" '+(v.joined>=18?"disabled":"")+'>+ Thêm 1 máy</button>'+
+       '<button class="btn primary" data-act="fillBots" '+(needFill<=0?"disabled":"")+'>Bù đủ '+v.host.target+' người'+(needFill>0?' (+'+needFill+')':'')+'</button>'+
+       (bCnt>0?'<button class="btn danger" data-act="clearBots">Xóa tất cả máy</button>':"")+
+       '</div>'+
+       (bCnt>0&&!keyOk
+         ?'<div class="llmwarn">Chưa nhập khóa API ('+(cfgApi.provider==="gemini"?"Google Gemini":"OpenAI")+'). Hãy bấm <b>Cài đặt API</b> (biểu tượng chìa khóa góc trên) để máy dùng bộ não LLM thực thụ thay vì suy luận cơ bản. <button class="btn small primary" data-act="apiOpen" style="margin-top:8px">Mở Cài đặt API</button></div>'
+         :(bCnt>0?'<p class="small" style="color:#8fe3bb;margin:10px 0 0;font-weight:700">✓ Đã sẵn sàng dùng '+(cfgApi.provider==="gemini"?("Google Gemini ("+esc(cfgApi.geminiModel)+")"):("OpenAI ("+esc(cfgApi.openaiModel)+")"))+' cho người chơi máy.</p>':""))+
+       '</div>';
+  }
   if(v.me.isHost){
     var deck=v.host.deck,total=deckTotal(deck),pack=packCount(deck);
     h+='<div class="card"><h3 style="font-size:20px">Setup ván</h3>'+
@@ -3114,6 +4345,10 @@ function renderNight(v){
        (v.me.alive?'<div style="margin-top:16px;width:100%;max-width:260px"><button class="btn '+(UI.sleepAck?"":"primary")+'" data-act="sleepAck" '+(UI.sleepAck?"disabled":"")+'>'+(UI.sleepAck?"Đã sẵn sàng qua đêm ✓":"Xong")+'</button></div>':"")+
        "</div>";
   }
+  h+=nightPrivateChatHtml(v);
+  if(v.me.isHost&&v.host&&v.host.llmError){
+    h+='<div class="llmwarn"><b>Lỗi API LLM:</b> '+esc(v.host.llmError)+'</div>';
+  }
   if(v.me.isHost&&v.host&&v.host.nightStatus){
     var ns=v.host.nightStatus;
     var pct=ns.total?Math.round((ns.done/ns.total)*100):100;
@@ -3197,6 +4432,7 @@ function renderDay(v){
         '<button class="btn ghost" data-act="timer" data-arg="reset">Đặt lại '+v.timer.discussMin+" phút</button></div>";
     }
     h+="</div>";
+    h+=dayChatHtml(v,false);
     /* Ban ngày cũng như ban đêm: Lá bài của tôi nằm trên sơ đồ chỗ
        ngồi, giữ để xem thì thấy phần chức năng ngay dưới lá bài. */
     h+=holdRoleHtml(v);
@@ -3248,6 +4484,9 @@ function renderDay(v){
          }).join("")+'</div></div>';
       h+=hostBar('<button class="btn danger" data-act="closeVoteEarly">'+
         (UI.closeVoteConfirm?"Bấm lần nữa để khóa phiếu sớm ngay":"Khóa phiếu sớm (nếu có người mất mạng)")+'</button>');
+    }
+    if(v.chat&&v.chat.length){
+      h+='<details class="vhist" style="margin:12px 0"><summary>Xem lại thảo luận hôm nay ('+v.chat.length+' tin) ▾</summary><div style="margin-top:8px" class="chatmsgs">'+renderChatMessagesHtml(v.chat,v.me.id,"day")+'</div></details>';
     }
     h+=holdRoleHtml(v);
   }else if(v.daySub==="vote_wait"){
@@ -3554,10 +4793,12 @@ function apiModalHtml(){
   var saved=loadApiSettings();
   var gemSaved=!!saved.geminiKey.trim();
   var oaiSaved=!!saved.openaiKey.trim();
+  function optSel(cur,val,lbl){return '<option value="'+val+'"'+(cur===val?' selected':'')+'>'+lbl+'</option>';}
+  var testBox=UI.apiTest?('<div class="apitest '+UI.apiTest.status+'">'+esc(UI.apiTest.text)+'</div>'):"";
   return '<div class="modal" data-act="apiClose"><div class="sheet" data-stop="1">'+
   '<div class="galhead"><h2>Cài đặt khóa API</h2>'+
   '<button class="iconbtn" data-act="apiClose" aria-label="Đóng">'+icon("x","currentColor",20)+"</button></div>"+
-  '<p>Chọn nhà cung cấp LLM cho Người chơi máy và Voice AI (dùng từ Giai đoạn 2–4). <b>Mặc định chọn Google Gemini.</b></p>'+
+  '<p>Chọn nhà cung cấp LLM cho Người chơi máy (và Voice AI ở các giai đoạn sau). <b>Mặc định chọn Google Gemini.</b></p>'+
   '<label class="flabel">Nhà cung cấp đang chọn</label>'+
   '<div class="provtabs">'+
   '<button type="button" class="btn'+(isGem?" active":"")+'" data-act="apiProvider" data-arg="gemini">Google Gemini (Mặc định)</button>'+
@@ -3565,18 +4806,32 @@ function apiModalHtml(){
   '<label class="flabel" for="apiGeminiKey">Khóa API Google Gemini '+(gemSaved?'<span class="badge green">Đã lưu</span>':'<span class="badge grey">Chưa nhập</span>')+'</label>'+
   '<div class="keywrap"><input type="'+typeAttr+'" id="apiGeminiKey" placeholder="AIza..." autocomplete="off" value="'+esc(cfg.geminiKey)+'">'+
   '<button type="button" class="btn small ghost" data-act="apiToggleShow">'+(UI.apiShowKey?"Ẩn":"Hiện")+'</button></div>'+
-  '<div style="height:12px"></div>'+
+  '<label class="flabel" for="apiGeminiModel" style="margin-top:8px">Model Gemini</label>'+
+  '<select class="fselect" id="apiGeminiModel">'+
+    optSel(cfg.geminiModel,"gemini-2.5-flash","gemini-2.5-flash (Nhanh, suy luận tốt — Khuyên dùng)")+
+    optSel(cfg.geminiModel,"gemini-2.5-pro","gemini-2.5-pro (Suy luận sâu hơn, chậm hơn)")+
+    optSel(cfg.geminiModel,"gemini-2.0-flash","gemini-2.0-flash (Nhẹ, độ trễ thấp)")+
+  '</select>'+
+  '<div style="height:14px"></div>'+
   '<label class="flabel" for="apiOpenaiKey">Khóa API OpenAI '+(oaiSaved?'<span class="badge green">Đã lưu</span>':'<span class="badge grey">Chưa nhập</span>')+'</label>'+
   '<div class="keywrap"><input type="'+typeAttr+'" id="apiOpenaiKey" placeholder="sk-..." autocomplete="off" value="'+esc(cfg.openaiKey)+'">'+
   '<button type="button" class="btn small ghost" data-act="apiToggleShow">'+(UI.apiShowKey?"Ẩn":"Hiện")+'</button></div>'+
+  '<label class="flabel" for="apiOpenaiModel" style="margin-top:8px">Model OpenAI</label>'+
+  '<select class="fselect" id="apiOpenaiModel">'+
+    optSel(cfg.openaiModel,"gpt-4o-mini","gpt-4o-mini (Nhanh, tiết kiệm — Khuyên dùng)")+
+    optSel(cfg.openaiModel,"gpt-4.1-mini","gpt-4.1-mini (Sắc bén, phản hồi nhanh)")+
+    optSel(cfg.openaiModel,"gpt-4o","gpt-4o (Suy luận sâu, chi phí cao hơn)")+
+  '</select>'+
+  testBox+
   '<div class="installnote"><b>Bảo mật khóa API:</b> Khóa API chỉ lưu cục bộ trong trình duyệt (localStorage) trên máy của Chủ phòng. Tuyệt đối không ghi sẵn vào file HTML và không bao giờ gửi xuống điện thoại người chơi khác.</div>'+
-  '<div class="rowbtns" style="margin-top:12px">'+
+  '<button type="button" class="btn" data-act="apiTest" style="margin-top:8px">Kiểm tra kết nối API</button>'+
+  '<div class="rowbtns" style="margin-top:10px">'+
   '<button type="button" class="btn primary" data-act="apiSave">Lưu cài đặt</button>'+
   '<button type="button" class="btn danger" data-act="apiClear">Xóa khóa</button></div>'+
   "</div></div>";
 }
 function currentOverlayKey(){
-  if(UI.apiOpen)return "api:"+(UI.apiDraft?UI.apiDraft.provider:"")+":"+(UI.apiShowKey?"1":"0");
+  if(UI.apiOpen)return "api:"+(UI.apiDraft?UI.apiDraft.provider:"")+":"+(UI.apiShowKey?"1":"0")+":"+(UI.apiTest?UI.apiTest.status+UI.apiTest.text:"");
   if(UI.galleryOpen)return "gallery";
   if(UI.installOpen)return "install";
   if(UI.installAndroidOpen)return "installAndroid";
@@ -3635,6 +4890,27 @@ function render(){
     /* đàn sói sang lượt cắn thứ hai: chọn lại từ đầu */
     UI.wolfStepSeen=v.action.step;UI.sel=[];
   }
+  /* Lưu trạng thái ô nhập chat & vị trí cuộn trước khi vẽ lại DOM để không mất chữ khi máy hoặc người khác vừa nhắn */
+  var savedInputs={};
+  var activeId=(document.activeElement&&document.activeElement.id)||"";
+  var activeSelStart=null,activeSelEnd=null;
+  ["chatInput","wolfChatInput","cupidChatInput"].forEach(function(id){
+    var el=$(id);
+    if(el){
+      savedInputs[id]=el.value;
+      if(id===activeId){
+        try{activeSelStart=el.selectionStart;activeSelEnd=el.selectionEnd;}catch(e){}
+      }
+    }
+  });
+  var savedScrolls={};
+  ["chatMsgs","wolfChatMsgs","cupidChatMsgs"].forEach(function(id){
+    var box=$(id);
+    if(box){
+      var nearBottom=(box.scrollHeight-box.scrollTop-box.clientHeight)<48;
+      savedScrolls[id]={top:box.scrollTop,nearBottom:nearBottom};
+    }
+  });
   v._offset=Date.now()-(v.hostNow||Date.now());
   switch(v.phase){
     case "lobby":renderLobby(v);break;
@@ -3649,10 +4925,34 @@ function render(){
   }
   var banner=connBannerHtml();
   if(banner)$("app").insertAdjacentHTML("afterbegin",banner);
+  ["chatInput","wolfChatInput","cupidChatInput"].forEach(function(id){
+    var el=$(id);
+    if(el&&typeof savedInputs[id]==="string"){
+      el.value=savedInputs[id];
+      if(id===activeId){
+        try{el.focus({preventScroll:true});if(activeSelStart!=null)el.setSelectionRange(activeSelStart,activeSelEnd);}catch(e){}
+      }
+    }
+  });
+  ["chatMsgs","wolfChatMsgs","cupidChatMsgs"].forEach(function(id){
+    var box=$(id);
+    if(!box)return;
+    var sc=savedScrolls[id];
+    if(!sc||sc.nearBottom)box.scrollTop=box.scrollHeight;
+    else box.scrollTop=sc.top;
+  });
   syncOverlay(false);
 }
 
 /* ================= SỰ KIỆN ================= */
+function syncApiDraftFromDom(){
+  if(!UI.apiDraft)UI.apiDraft=loadApiSettings();
+  var gIn=$("apiGeminiKey"),oIn=$("apiOpenaiKey"),gMod=$("apiGeminiModel"),oMod=$("apiOpenaiModel");
+  if(gIn)UI.apiDraft.geminiKey=gIn.value;
+  if(oIn)UI.apiDraft.openaiKey=oIn.value;
+  if(gMod)UI.apiDraft.geminiModel=gMod.value;
+  if(oMod)UI.apiDraft.openaiModel=oMod.value;
+}
 document.addEventListener("click",function(e){
   var stopEl=e.target.closest("[data-stop]");
   var el=e.target.closest("[data-act]");
@@ -3673,31 +4973,31 @@ document.addEventListener("click",function(e){
     case "installAndroid":promptAndroidInstall();break;
     case "installAndroidClose":UI.installAndroidOpen=false;render();break;
     case "apiOpen":
-      UI.apiDraft=loadApiSettings();UI.apiShowKey=false;UI.apiOpen=true;syncOverlay(true);break;
+      UI.apiDraft=loadApiSettings();UI.apiShowKey=false;UI.apiTest=null;UI.apiOpen=true;syncOverlay(true);break;
     case "apiClose":
-      UI.apiOpen=false;UI.apiDraft=null;syncOverlay(true);break;
+      UI.apiOpen=false;UI.apiDraft=null;UI.apiTest=null;syncOverlay(true);break;
     case "apiProvider":{
-      var gIn=$("apiGeminiKey"),oIn=$("apiOpenaiKey");
-      if(!UI.apiDraft)UI.apiDraft=loadApiSettings();
-      if(gIn)UI.apiDraft.geminiKey=gIn.value;
-      if(oIn)UI.apiDraft.openaiKey=oIn.value;
+      syncApiDraftFromDom();
       UI.apiDraft.provider=(arg==="openai"?"openai":"gemini");
+      UI.apiTest=null;
       syncOverlay(true);break;
     }
     case "apiToggleShow":{
-      var gIn2=$("apiGeminiKey"),oIn2=$("apiOpenaiKey");
-      if(!UI.apiDraft)UI.apiDraft=loadApiSettings();
-      if(gIn2)UI.apiDraft.geminiKey=gIn2.value;
-      if(oIn2)UI.apiDraft.openaiKey=oIn2.value;
+      syncApiDraftFromDom();
       UI.apiShowKey=!UI.apiShowKey;syncOverlay(true);break;
     }
+    case "apiTest":{
+      syncApiDraftFromDom();
+      testApiConnection(UI.apiDraft);break;
+    }
     case "apiSave":{
+      syncApiDraftFromDom();
       var cfg=UI.apiDraft||loadApiSettings();
-      var gIn3=$("apiGeminiKey"),oIn3=$("apiOpenaiKey");
-      if(gIn3)cfg.geminiKey=gIn3.value.trim();
-      if(oIn3)cfg.openaiKey=oIn3.value.trim();
+      cfg.geminiKey=(cfg.geminiKey||"").trim();
+      cfg.openaiKey=(cfg.openaiKey||"").trim();
       saveApiSettings(cfg);
-      UI.apiOpen=false;UI.apiDraft=null;
+      if(G)G.llmError=null;
+      UI.apiOpen=false;UI.apiDraft=null;UI.apiTest=null;
       syncOverlay(true);render();
       toast("Đã lưu cài đặt API ("+(cfg.provider==="gemini"?"Google Gemini":"OpenAI")+") trên trình duyệt này.");
       break;
@@ -3705,8 +5005,50 @@ document.addEventListener("click",function(e){
     case "apiClear":{
       clearApiSettings();
       UI.apiDraft=loadApiSettings();
+      UI.apiTest=null;
       syncOverlay(true);render();
       toast("Đã xóa toàn bộ khóa API đã lưu trên trình duyệt này.");
+      break;
+    }
+    case "addBot":hostAddBot(false);break;
+    case "fillBots":hostFillBots();break;
+    case "clearBots":hostClearBots();break;
+    case "promptBot":hostPromptBotSpeak();break;
+    case "toggleBotTalk":hostToggleBotAutoTalk();break;
+    case "mention":{
+      var ci=$("chatInput");
+      if(ci){
+        var cur=ci.value.trim();
+        ci.value=(cur?(cur+" "):"")+arg+" ";
+        ci.focus();
+      }
+      break;
+    }
+    case "sendDayChat":{
+      var ci2=$("chatInput");
+      if(!ci2)break;
+      var msgTxt=ci2.value.trim();
+      if(!msgTxt)break;
+      ci2.value="";
+      sendAct({a:"dayChat",text:msgTxt});
+      break;
+    }
+    case "sendWolfChat":{
+      var wi=$("wolfChatInput");
+      if(!wi)break;
+      var wmsg=wi.value.trim();
+      if(!wmsg)break;
+      wi.value="";
+      sendAct({a:"wolfChat",text:wmsg});
+      break;
+    }
+    case "sendCupidChat":{
+      var qi=$("cupidChatInput");
+      if(!qi)break;
+      var qmsg=qi.value.trim();
+      if(!qmsg)break;
+      qi.value="";
+      sendAct({a:"cupidChat",text:qmsg});
       break;
     }
     case "create":{
@@ -3874,9 +5216,16 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&UI.installAndroidOpen){UI.installAndroidOpen=false;render();return;}
   if(e.key==="Escape"&&UI.apiOpen){UI.apiOpen=false;UI.apiDraft=null;syncOverlay(true);return;}
   if(e.key==="Escape"&&UI.infoOpen){UI.infoOpen=false;render();return;}
-  if(e.key==="Enter"&&!C.mode){
-    if(document.activeElement&&document.activeElement.id==="roomcode"){
+  if(e.key==="Enter"){
+    var aid=document.activeElement&&document.activeElement.id;
+    if(!C.mode&&aid==="roomcode"){
       var b=document.querySelector('[data-act="join"]');if(b)b.click();
+    }else if(aid==="chatInput"){
+      e.preventDefault();var b1=document.querySelector('[data-act="sendDayChat"]');if(b1)b1.click();
+    }else if(aid==="wolfChatInput"){
+      e.preventDefault();var b2=document.querySelector('[data-act="sendWolfChat"]');if(b2)b2.click();
+    }else if(aid==="cupidChatInput"){
+      e.preventDefault();var b3=document.querySelector('[data-act="sendCupidChat"]');if(b3)b3.click();
     }
   }
 });
@@ -3918,7 +5267,8 @@ window.__masoi={
         openVote:hostOpenVote,closeVoteEarly:hostCloseVoteEarly,announceVote:hostAnnounceVote,
         announceFinal:hostAnnounceFinal,moveSeat:hostMoveSeat,placeSeat:hostPlaceSeat,
         voteContinue:hostVoteContinue,playAgain:playAgain,setTarget:hostSetTarget,
-        deckDelta:hostDeckDelta,quickPick:hostQuickPick}
+        deckDelta:hostDeckDelta,quickPick:hostQuickPick,
+        addBot:hostAddBot,fillBots:hostFillBots,clearBots:hostClearBots,promptBot:hostPromptBotSpeak}
 };
 /* Rớt mạng rồi có lại, hoặc quay lại app sau khi máy ngủ: nối lại
    ngay về phòng cũ thay vì chờ hết vòng kiểm tra. */
