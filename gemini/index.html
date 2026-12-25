@@ -2062,7 +2062,7 @@ function handleAction(pid,msg){
   }
   if(a==="wolfChat"&&G.phase==="night"){
     if(!p.alive||!isPack(p))return;
-    var wtxt=String(msg.text||"").replace(/\s+/g," ").trim().slice(0,220);
+    var wtxt=String(msg.text||"").replace(/\s+/g," ").trim().slice(0,150);
     if(!wtxt)return;
     var wentry={id:uid(),night:G.night,senderId:p.id,seat:seatOf(p),name:p.name,isBot:!!p.isBot,viaVoice:!!msg.viaVoice,text:wtxt,ts:Date.now()};
     if(!G.wolfChat)G.wolfChat=[];
@@ -3580,8 +3580,12 @@ function aiScheduleDayDiscuss(isStart){
     var shuffled=shuffle(bots.slice());
     aiDelay(function(){
       if(G.phase!=="day"||G.daySub!=="discuss"||G.botAutoTalk===false)return;
-      enqueueBotTalk(shuffled[0].id,"mở đầu phân tích sau kết quả buổi sáng",false);
-    },2000);
+      enqueueBotTalk(shuffled[0].id,"mở đầu phân tích sau kết quả buổi sáng",true);
+      if(shuffled[1])aiDelay(function(){
+        if(G.phase!=="day"||G.daySub!=="discuss"||G.botAutoTalk===false)return;
+        enqueueBotTalk(shuffled[1].id,"phản biện hoặc bổ sung ý máy vừa mở đầu, nêu lập trường riêng",true);
+      },9000);
+    },1500);
   }
   aiScheduleNudge();
 }
@@ -3597,7 +3601,7 @@ function aiScheduleNudge(){
     if(!bots.length)return;
     var todayBotMsgs=(G.chat||[]).filter(function(m){return m.day===G.night&&m.isBot;}).length;
     var maxBotMsgs=Math.max(5,bots.length*2+2);
-    if(todayBotMsgs<maxBotMsgs&&!AI.talkBusy&&AI.talkQueue.length===0&&Date.now()-AI.lastTalkAt>13000){
+    if(todayBotMsgs<maxBotMsgs&&!AI.talkBusy&&AI.talkQueue.length===0&&Date.now()-AI.lastTalkAt>7000){
       var lastSender=(G.chat&&G.chat.length)?G.chat[G.chat.length-1].senderId:null;
       var cands=bots.filter(function(b){return b.id!==lastSender;});
       if(!cands.length)cands=bots;
@@ -3605,7 +3609,7 @@ function aiScheduleNudge(){
       enqueueBotTalk(cands[0].id,"đóng góp lập luận mới nếu có thông tin đáng chú ý",false);
     }
     aiScheduleNudge();
-  },14000);
+  },8000);
 }
 function isAnyHumanSpeakingInChannel(ch){
   var now=Date.now(),map=AI.humanSpeaking||{};
@@ -3679,7 +3683,7 @@ function aiOnPublicMessage(entry){
   var fTxt=foldVN(entry.text);
   var isVillageQ=/\?/.test(entry.text)||/\b(moi nguoi|ca lang|ai nghi|y kien|thay sao|the nao|ban sao)\b/.test(fTxt);
   aiDelay(function(){
-    enqueueBotTalk(pick.id,"phản hồi hoặc phản biện phát biểu mới nhất của Số "+entry.seat+" · "+entry.name+" (chỉ lên tiếng nếu thật sự có ý kiến đáng nói)",isVillageQ);
+    enqueueBotTalk(pick.id,"phản hồi hoặc phản biện phát biểu mới nhất của Số "+entry.seat+" · "+entry.name,true);
   },1100);
 }
 function hostPromptBotSpeak(){
@@ -3752,7 +3756,7 @@ function processBotTalkQueue(){
       AI.lastTalkAt=Date.now();
       /* Tiết kiệm ký tự TTS: chỉ tạo giọng nói cho máy được gọi tên/buộc tội/hỏi trực tiếp/được mời nói (urgent);
          các lượt tự bình luận phụ hoặc nói nối tiếp chỉ nhắn chữ, không tranh gọi TTS */
-      var wantVoice=!!job.urgent;
+      var wantVoice=true; /* Máy tự tranh luận cũng nói bằng giọng VieNeu như web mẫu, không chỉ nhắn chữ */
       var entry={id:uid(),day:G.night,senderId:bot.id,seat:seatOf(bot),name:bot.name,isBot:true,viaVoice:wantVoice,text:clean,ts:Date.now()};
       if(!G.chat)G.chat=[];
       G.chat.push(entry);
@@ -3768,10 +3772,10 @@ function processBotTalkQueue(){
           aiDelay(function(){
             if(ep!==AI.epoch||spEp!==AI.speechEpoch||G.phase!=="day"||G.daySub!=="discuss")return;
             if(!AI.talkQueue.some(function(q){return q.botId===nextHits[0].id;})){
-              AI.talkQueue.push({botId:nextHits[0].id,reason:"Số "+seatOf(bot)+" · "+bot.name+" vừa nhắc tới bạn",urgent:false,isBotChain:true});
+              AI.talkQueue.push({botId:nextHits[0].id,reason:"Số "+seatOf(bot)+" · "+bot.name+" vừa nhắc tới bạn",urgent:true,isBotChain:true});
               processBotTalkQueue();
             }
-          },3200);
+          },1800);
         }
       }
     }else{
@@ -3802,9 +3806,9 @@ function processBotTalkQueue(){
     "TÍNH CÁCH & CÁCH NÓI: "+ctx.persona.trait+". "+ctx.persona.style+"\n"+
     roleStrategyGuide(ctx.view,ctx.faction)+"\n"+
     "QUY TẮC NÓI CHUYỆN BẮT BUỘC (DÙNG CHO VOICE TIẾNG VIỆT):\n"+
-    "1. Viết tự nhiên đúng như văn nói miệng tiếng Việt đời thường, ngắn gọn súc tích 1 đến 2 câu (tối đa khoảng 35 từ), rõ dấu, ngắt nghỉ tự nhiên, có cảm xúc và chính kiến riêng. TUYỆT ĐỐI KHÔNG dùng dấu sao, gạch đầu dòng, ký hiệu @, ký tự đặc biệt, ngoặc vuông, chỉ dẫn giọng nói hay từ viết tắt kỹ thuật.\n"+
+    "1. Viết tự nhiên đúng như văn nói miệng tiếng Việt đời thường, CHỈ 1 câu ngắn khoảng 15-22 từ (tối đa 90 ký tự) để phát giọng nhanh, rõ dấu, có cảm xúc và chính kiến riêng. TUYỆT ĐỐI KHÔNG dùng dấu sao, gạch đầu dòng, ký hiệu @, ký tự đặc biệt, ngoặc vuông, chỉ dẫn giọng nói hay từ viết tắt kỹ thuật.\n"+
     "2. KHÔNG nói câu sáo rỗng kiểu 'Tôi thấy mọi người đều đáng ngờ' hay 'để xem thêm rồi tính'. Phải có lập trường dứt khoát: dám nghi ngờ ai, dám bảo vệ ai, nêu rõ số ghế và tên kèm lý do cụ thể (lời nói, phiếu bầu, kết quả đêm).\n"+
-    "3. KHÔNG lặp lại ý người khác vừa nói. Nếu chưa có thông tin hay góc nhìn mới thật sự đáng nói (và không bị hỏi trực tiếp), đặt shouldSpeak=false để giữ im lặng.\n"+
+    "3. CHỈ dùng đúng người chơi, lời nói, phiếu bầu và kết quả đêm có trong ngữ cảnh; TUYỆT ĐỐI KHÔNG bịa người, việc, lời khai hay kết quả không có. Nhớ ai vừa nói gì và đáp đúng ý đó. KHÔNG lặp lại ý người khác vừa nói. Nếu chưa có thông tin hay góc nhìn mới thật sự đáng nói (và không bị hỏi trực tiếp), đặt shouldSpeak=false để giữ im lặng.\n"+
     "4. Tuyệt đối KHÔNG tiết lộ thông tin bí mật không được phép biết và KHÔNG bao giờ phá vai hay nhận mình là AI/bot.\n"+
     "5. Nếu bị gọi tên, buộc tội hoặc hỏi trực tiếp thì BẮT BUỘC đặt shouldSpeak=true, tự bào chữa hợp lý, phản biện trực diện và nêu người mình đang nghi kèm lý do.\n"+
     "6. Chọn đúng sắc thái cảm xúc vào trường emotion: calm (bình tĩnh phân tích), tense (căng thẳng khi bị buộc tội và bào chữa), confident (tự tin phản biện), playful (vui vẻ pha trò nhẹ), suspicious (nghi ngờ hỏi xoáy).\n"+
@@ -3812,7 +3816,7 @@ function processBotTalkQueue(){
   var usr=ctx.promptText+"\n\n=== TÌNH HUỐNG LÚC NÀY ===\n"+
     "Lý do lượt suy nghĩ: "+job.reason+"\n"+
     (job.urgent?"LƯU Ý: Bạn đang được hỏi/nhắc trực tiếp, bị buộc tội hoặc mời phát biểu -> ưu tiên shouldSpeak=true và trả lời thẳng vào vấn đề bằng 1-2 câu ngắn sắc bén.":"Nếu bạn chưa có luận điểm mới thật sự đáng nói, hãy đặt shouldSpeak=false.");
-  callLLMJson(sys,usr,{maxTokens:1600,temperature:0.8}).then(function(out){
+  callLLMJson(sys,usr,{maxTokens:900,temperature:0.7}).then(function(out){
     if(out&&out.memoryUpdate)applyBotMemoryUpdate(bot.id,out.memoryUpdate);
     if(out&&out.plannedVoteSeat){
       var tp=G.players.find(function(x){return x.alive&&x.seat===parseInt(out.plannedVoteSeat,10)&&x.id!==bot.id;});
@@ -4102,6 +4106,7 @@ function voiceJoin(){
     V.localTrack=stream.getAudioTracks()[0]||null;
     V.joined=true;
     V.micOn=true;
+    V.sttEnabled=true; /* nói tự nhiên, máy tự nghe và trả lời, không bấm từng câu */
     V.err="";
     setupLocalVad(stream);
     startVoiceVadLoop();
@@ -4305,7 +4310,7 @@ function updateVoiceSpeakingDom(){
       bar.classList.remove("hidden");
       var vh0=BV.active.voiceHint||{};
       var edgeLabel=detectEdgeNaturalViVoice()?("Edge "+(vh0.gender==="female"?"HoaiMy":"NamMinh")):"Giọng trình duyệt";
-      var engTag=BV.active.engine==="gcloud-tts"?"Google Cloud phụ":(BV.active.engine==="gemini-tts"?"Gemini phụ":(BV.active.engine==="openai-tts"?"OpenAI phụ":edgeLabel));
+      var engTag=BV.active.engineLabel?BV.active.engineLabel:(BV.active.engine&&BV.active.engine.indexOf("vieneu")===0?"VieNeu":(BV.active.engine==="gcloud-tts"?"Google Cloud phụ":(BV.active.engine==="gemini-tts"?"Gemini phụ":(BV.active.engine==="openai-tts"?"OpenAI phụ":edgeLabel))));
       txt.textContent="Đang nói: Số "+BV.active.seat+" · "+BV.active.name+" ("+engTag+")";
     }else{
       bar.classList.add("hidden");
@@ -5252,10 +5257,23 @@ function vieneuEnsureChannel(){
         VIENEU.client=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{realtime:{params:{eventsPerSecond:50}}});
         VIENEU.ch=VIENEU.client.channel("vieneu-tts-v1",{config:{broadcast:{self:false}}});
       }catch(e){VIENEU.ready=null;resolve(null);return;}
+      VIENEU.ch.on("broadcast",{event:"tts_chunk"},function(msg){
+        var d=msg&&msg.payload; if(!d||!d.id)return;
+        var pend=VIENEU.pending[d.id]; if(!pend||!pend.onChunk)return;
+        pend.voice=d.voice||pend.voice;
+        pend.onChunk(unb64(d.data),d);
+      });
+      VIENEU.ch.on("broadcast",{event:"tts_done"},function(msg){
+        var d=msg&&msg.payload; if(!d||!d.id)return;
+        var pend=VIENEU.pending[d.id]; if(!pend)return;
+        delete VIENEU.pending[d.id];clearTimeout(pend.timer);
+        if(pend.onDone)pend.onDone(d.voice||pend.voice);
+        if(pend.resolve)pend.resolve({voice:d.voice||pend.voice});
+      });
       VIENEU.ch.on("broadcast",{event:"tts_res"},function(msg){
         var d=msg&&msg.payload; if(!d||!d.id)return;
         var pend=VIENEU.pending[d.id]; if(!pend)return;
-        if(d.error){delete VIENEU.pending[d.id];clearTimeout(pend.timer);pend.reject(new Error("máy chủ giọng lỗi"));return;}
+        if(d.error){delete VIENEU.pending[d.id];clearTimeout(pend.timer);if(pend.onError)pend.onError(new Error("máy chủ giọng lỗi"));if(pend.reject)pend.reject(new Error("máy chủ giọng lỗi"));return;}
         pend.parts[d.i]=d.data; pend.voice=d.voice||pend.voice;
         if(Object.keys(pend.parts).length>=d.n){
           delete VIENEU.pending[d.id];clearTimeout(pend.timer);
@@ -5300,6 +5318,23 @@ function synthVieneuTtsAudio(spokenText,profile){
   }).then(function(r){delete TTS_INFLIGHT[cacheKey];return r;},function(e){delete TTS_INFLIGHT[cacheKey];throw e;});
   TTS_INFLIGHT[cacheKey]=pr;
   return pr;
+}
+function vieneuStreamStart(spokenText,profile,onChunk,onDone,onError){
+  var botName=VIENEU_VOICE_BY_PROFILE[profile.id]||(profile.gender==="female"?"Linh":"Minh");
+  vieneuEnsureChannel().then(function(ch){
+    if(!ch){onError(new Error("không nối được máy chủ giọng VieNeu"));return;}
+    var id=uid()+uid();
+    var gotFirst=false;
+    var timer=setTimeout(function(){
+      delete VIENEU.pending[id];
+      if(!gotFirst)onError(new Error("máy chủ giọng VieNeu không phản hồi"));
+    },20000);
+    VIENEU.pending[id]={parts:{},voice:null,timer:timer,
+      onChunk:function(bytes,d){gotFirst=true;onChunk(bytes,d);},
+      onDone:onDone,onError:onError,resolve:null,reject:null};
+    try{ch.send({type:"broadcast",event:"tts_req",payload:{id:id,text:spokenText.slice(0,240),voice:botName,stream:true}});}
+    catch(e){delete VIENEU.pending[id];clearTimeout(timer);onError(e);}
+  });
 }
 function synthAiVoiceChunk(spokenText,profile,emotion,cfgOverride){
   var cfg=cfgOverride||loadApiSettings();
@@ -5394,6 +5429,47 @@ function processTtsQueue(){
   }
 
   var gapWait=cloudMode?Math.max(0,TTS_QUEUE.minGapMs-(Date.now()-TTS_QUEUE.lastCallAt)):90;
+  if(V.ttsMode==="vieneu"){
+    var fullText=job.chunks.join(" ");
+    var groupId2=groupId;
+    var guestPcm=[];
+    var basePayload2={t:"botSay",id:groupId2+"_0",groupId:groupId2,channel:job.channel,botId:bot.id,
+      seat:seatOf(bot),name:bot.name,text:fullText,emotion:job.emotion,engine:"vieneu-stream",
+      voiceHint:{id:job.profile.id,gender:job.profile.gender,edgeBase:job.profile.edgeBase,pitch:job.profile.pitch,rate:job.profile.rate,pauseMs:job.profile.pauseMs,gemini:job.profile.gemini,openai:job.profile.openai}};
+    var hostItem=Object.assign({},basePayload2);
+    hostItem.streamStarter=function(onChunk,onDone,onError){
+      vieneuStreamStart(fullText,job.profile,function(bytes,d){
+        guestPcm.push(bytes);
+        if(G&&G.botTyping&&G.botTyping.id===bot.id&&G.botTyping.stage==="voicing"){G.botTyping=null;pushViews();}
+        onChunk(bytes,d);
+      },function(voice){
+        onDone(voice);
+        /* Khách: gửi WAV hoàn chỉnh (khách nghe chậm hơn chủ phòng một nhịp) */
+        try{
+          var total=0;guestPcm.forEach(function(b){total+=b.length;});
+          var pcm=new Uint8Array(total),off=0;
+          guestPcm.forEach(function(b){pcm.set(b,off);off+=b.length;});
+          var wav=pcm16ToWavBytes(pcm,48000);
+          var b64=bytesToB64(wav);
+          G.players.forEach(function(p){
+            if(p.isHost||p.isBot||!isAuthorizedListenerForChannel(p,job.channel))return;
+            if(p.cid&&p.key&&p.online){
+              sendToGuest(p,Object.assign({},basePayload2,{engine:"vieneu-tts",audioB64:b64,mime:"audio/wav"}));
+            }
+          });
+        }catch(e){}
+      },function(err){
+        notifyHostTtsFallback(err);
+        onError(err);
+      });
+    };
+    G.players.forEach(function(p){
+      if(p.isHost&&isAuthorizedListenerForChannel(p,job.channel))botVoiceEnqueue(hostItem);
+    });
+    TTS_QUEUE.busy=false;
+    if(TTS_QUEUE.items.length)setTimeout(processTtsQueue,250);
+    return;
+  }
   var runChunkSeq=function(idx){
     if(idx>=job.chunks.length||job.spEp!==AI.speechEpoch||C.mode!=="host"||!G||!isBotAuthorizedToSpeakInChannel(bot,job.channel)){
       if(G&&G.botTyping&&G.botTyping.id===bot.id&&G.botTyping.stage==="voicing"){
@@ -5649,6 +5725,39 @@ function botVoicePlayNext(){
   }
   var fallbackEst=estimateSpeechMs(clean)+5500;
   BV.safetyTimer=setTimeout(function(){botVoiceFinishOne(item.id);},fallbackEst);
+  if(item.streamStarter){
+    var ac=ensureVoiceAudioCtx();
+    if(!ac){speakWithBrowserTts(item,clean,effVol,null);return;}
+    try{ac.resume();}catch(e){}
+    var gain=ac.createGain();gain.gain.value=Math.max(0,Math.min(1,effVol));gain.connect(ac.destination);
+    BV.streamGain=gain;
+    var nextAt=ac.currentTime+0.05,ended=false,started=false;
+    var checkEnd=function(){
+      if(!BV.active||BV.active.id!==item.id)return;
+      if(ended&&ac.currentTime>=nextAt-0.03){botVoiceFinishOne(item.id);return;}
+      setTimeout(checkEnd,120);
+    };
+    item.streamStarter(function(bytes,d){
+      if(!BV.active||BV.active.id!==item.id)return;
+      if(!started){started=true;item.engineLabel="VieNeu · "+(d.voice||item.name);updateVoiceSpeakingDom();}
+      var n=Math.floor(bytes.length/2);
+      if(!n)return;
+      var buf=ac.createBuffer(1,n,48000),ch0=buf.getChannelData(0),dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+      for(var i=0;i<n;i++)ch0[i]=dv.getInt16(i*2,true)/32768;
+      var src=ac.createBufferSource();src.buffer=buf;src.connect(gain);
+      var at=Math.max(nextAt,ac.currentTime+0.02);
+      src.start(at);nextAt=at+buf.duration;
+    },function(voice){
+      ended=true;checkEnd();
+    },function(err){
+      if(BV.active&&BV.active.id===item.id&&!started){
+        item.engineLabel="giọng dự phòng trình duyệt";
+        updateVoiceSpeakingDom();
+        speakWithBrowserTts(item,clean,effVol,null);
+      }else{ended=true;checkEnd();}
+    });
+    return;
+  }
   var audioSrc=item.audioUrl||(item.audioB64?("data:"+(item.mime||"audio/wav")+";base64,"+item.audioB64):null);
   if(audioSrc){
     try{
@@ -5661,12 +5770,15 @@ function botVoicePlayNext(){
       try{
         a.preservesPitch=true;
         a.webkitPreservesPitch=true;
-        a.playbackRate=Math.max(0.95,Math.min(1.06,r));
+        a.playbackRate=(item.engine&&item.engine.indexOf("vieneu")===0)?1.0:Math.max(0.95,Math.min(1.06,r));
       }catch(e){}
       a.onended=function(){botVoiceFinishOne(item.id);};
       a.onerror=function(){
         if(BV.active&&BV.active.id===item.id){
           item.audioUrl=null;item.audioB64=null;
+          item.engineLabel="giọng dự phòng trình duyệt";
+          if(C.mode==="host"&&G)G.ttsNotice="Không phát được file giọng VieNeu trên thiết bị này — đang dùng giọng dự phòng trình duyệt.";
+          updateVoiceSpeakingDom();
           speakWithBrowserTts(item,clean,effVol,null);
         }
       };
@@ -5677,6 +5789,9 @@ function botVoicePlayNext(){
       if(pr&&pr.catch)pr.catch(function(){
         if(BV.active&&BV.active.id===item.id){
           item.audioUrl=null;item.audioB64=null;
+          item.engineLabel="giọng dự phòng trình duyệt";
+          if(C.mode==="host"&&G)G.ttsNotice="Trình duyệt chặn phát file giọng VieNeu — đang dùng giọng dự phòng trình duyệt.";
+          updateVoiceSpeakingDom();
           speakWithBrowserTts(item,clean,effVol,null);
         }
       });
@@ -6015,7 +6130,7 @@ function sttEnsureStarted(ch){
     rec.interimResults=true;
     rec.maxAlternatives=1;
     /* Trên iOS Safari continuous=false ổn định hơn và tự restart mượt sau mỗi câu */
-    rec.continuous=!isIOSDevice();
+    rec.continuous=true; /* bật voice một lần rồi nói tự nhiên; iOS tự restart nhanh nếu Safari ngắt */
     rec.onstart=function(){
       if(STT.rec!==rec)return;
       STT.running=true;
@@ -6049,7 +6164,7 @@ function sttEnsureStarted(ch){
       /* Chờ người nói ngưng ~1.25 giây sau đoạn cuối mới gửi sang máy (không cắt ngang giữa câu) */
       if(STT.finalBuf){
         if(STT.commitTimer)clearTimeout(STT.commitTimer);
-        STT.commitTimer=setTimeout(sttCommitBuffer,STT.hasInterim?1700:1200);
+        STT.commitTimer=setTimeout(sttCommitBuffer,STT.hasInterim?1100:800);
       }
     };
     rec.onerror=function(ev){
@@ -6079,7 +6194,7 @@ function sttEnsureStarted(ch){
       else STT.fastEndCount=0;
       var wantCh=sttActiveChannel(C.view);
       if(wantCh&&!BV.active){
-        var delay=STT.fastEndCount>=3?2200:350;
+        var delay=STT.fastEndCount>=3?1200:150;
         STT.restartTimer=setTimeout(function(){STT.restartTimer=null;sttSyncState();},delay);
       }
       updateSttLiveDom();
@@ -6168,7 +6283,7 @@ function voiceBarHtml(v){
   /* Dải hiển thị máy AI đang nói + nút Ngắt lời 1 chạm */
   h+='<div class="botspkbar'+(BV.active?"":" hidden")+'" id="botSpkBar">'+
      '<span class="botspk-dot"></span>'+
-     '<span class="botspk-txt" id="botSpkTxt">'+(BV.active?("Đang nói: Số "+BV.active.seat+" · "+esc(BV.active.name)+" (Máy)"):"")+'</span>'+
+     '<span class="botspk-txt" id="botSpkTxt">'+(BV.active?("Đang nói: Số "+BV.active.seat+" · "+esc(BV.active.name)+" ("+esc(BV.active.engineLabel||BV.active.engine||"Máy")+")"):"")+'</span>'+
      '<button type="button" class="btn danger" data-act="bargeIn">Ngắt lời</button></div>';
   /* Dải hiển thị trực tiếp những gì micro đang nghe cho máy (cập nhật DOM không render lại) */
   h+='<div class="sttlive hidden" id="sttLiveBar"><span class="sttlive-txt" id="sttLiveTxt"></span></div>';
@@ -7174,7 +7289,7 @@ function lobbyBotVoicesHtml(v){
     ?'<p class="small" style="color:#8fe3bb;margin:0 0 8px;font-weight:700">✓ Đã nhận diện 2 giọng gốc Microsoft Edge (HoaiMy & NamMinh) — miễn phí, không giới hạn.</p>'
     :(eInfo.hasAnyEdge
       ?'<p class="small" style="color:#8fe3bb;margin:0 0 8px;font-weight:700">✓ Đang dùng giọng Microsoft Edge ('+(eInfo.hasHoaiMy?"HoaiMy":"NamMinh")+') — miễn phí, không giới hạn.</p>'
-      :'<p class="muted small" style="margin:0 0 8px;line-height:1.45">Đang dùng 8 giọng VieNeu tiếng Việt riêng cho từng máy. <b>Mẹo:</b> Mở bằng <b>Microsoft Edge</b> để nghe 2 giọng gốc <b>HoaiMy & NamMinh</b> tự nhiên nhất.</p>');
+      :'<p class="muted small" style="margin:0 0 8px;line-height:1.45">Đang dùng 8 giọng VieNeu khác vùng miền, phát dần ngay khi tạo. Bật Voice một lần rồi nói tự nhiên, máy tự nghe và trả lời.</p>');
   var h='<div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(110,195,232,.22)">'+
     '<div class="hostmon-head" style="margin-bottom:4px"><b style="font-size:14px">8 giọng tiếng Việt miễn phí ('+bots.length+' máy)</b><span class="badge bot">Khóa khi chia bài</span></div>'+
     edgeNote+
