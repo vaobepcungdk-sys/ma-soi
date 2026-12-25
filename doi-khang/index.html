@@ -337,57 +337,57 @@ function handleInstallClick() {
 const CHARS = [
   {
     id: 'thay_toan', name: 'Thầy Toàn', heightLabel: '1m60', role: 'Giáo viên',
-    scale: 0.89, speed: 342, reach: 1.00,
+    scale: 0.89, speed: 352, reach: 1.00, atkMul: 1.10, maxHp: 92, rangeLabel: 'TẦM GẦN — máu 92 thấp, nhanh nhẹn, đòn tay chân đau',
     colors: { coat: '#1e293b', shirt: '#f8fafc', tie: '#dc2626', pants: '#0f172a', accent: '#f59e0b', shoe: '#111827' },
-    secName: 'Thước kẻ gõ bàn', secShort: 'GÕ BÀN', secCd: 5.5, secDmg: 12,
-    secDesc: 'Gõ thước xuống đất tạo sóng choáng ngắn (0.9s) quanh thầy.',
-    ultName: 'Điểm danh toàn trường', ultShort: 'ĐIỂM DANH', ultDmg: 34,
-    ultDesc: 'Hô điểm danh, mưa phấn bay khắp sân đánh liên tục rồi hất văng.'
+    secName: 'Thước kẻ gõ bàn', secShort: 'GÕ BÀN', secCd: 5.0, secDmg: 10,
+    secDesc: '[Tầm gần] Gõ thước xuống đất tạo sóng choáng ngắn (0.9s) quanh thầy.',
+    ultName: 'Gọi phụ huynh', ultShort: 'PHỤ HUYNH', ultDmg: 25,
+    ultDesc: '[Tầm gần-trung] Gọi phụ huynh xuất hiện trên đầu đối thủ, cầm roi mây quất đầu nhiều nhát sao choáng.'
   },
   {
     id: 'quy_long', name: 'Quý Long', heightLabel: '1m75', role: 'Trùm béc giê',
-    scale: 1.00, speed: 326, reach: 1.03,
+    scale: 1.00, speed: 330, reach: 1.03, atkMul: 1.15, maxHp: 108, rangeLabel: 'TẦM GẦN — máu 108, đòn tay chân đau nhất, chó chỉ lao khi ở gần',
     colors: { coat: '#111827', shirt: '#f8fafc', tie: '#1e293b', pants: '#090d16', accent: '#eab308', shoe: '#1f2937' },
-    secName: 'Béc giê cắn trộm', secShort: 'BÉC GIÊ', secCd: 6.0, secDmg: 11,
-    secDesc: 'Thả 1 chó béc giê to lông đen vàng cắn chân làm chậm (-42%).',
-    ultName: 'Cả đàn béc giê sân trường', ultShort: 'ĐÀN BÉC GIÊ', ultDmg: 36,
-    ultDesc: 'Cả đàn 5 con béc giê đen vàng ùa ra đuổi cắn, hất văng cuối chiêu.'
+    secName: 'Béc giê cắn trộm', secShort: 'BÉC GIÊ', secCd: 6.0, secDmg: 10,
+    secDesc: '[Tầm gần-trung] Thả 1 chó béc giê to lông đen vàng lao cắn chân làm chậm (-42%), chỉ lao được đoạn ngắn.',
+    ultName: 'Cả đàn béc giê sân trường', ultShort: 'ĐÀN BÉC GIÊ', ultDmg: 25,
+    ultDesc: '[Tầm gần-trung] Cả đàn 5 con béc giê đen vàng ùa ra từ sau lưng đuổi cắn, hất văng cuối chiêu.'
   },
   {
     id: 'quang_thap', name: 'Quang Thập', heightLabel: '1m60', role: 'IT',
-    scale: 0.89, speed: 344, reach: 0.99,
+    scale: 0.89, speed: 354, reach: 0.99, atkMul: 1.00, maxHp: 92, rangeLabel: 'KẾT HỢP — máu 92 thấp, nhanh nhất, phụ cận chiến, biến hình tầm rộng',
     colors: { coat: '#0f172a', shirt: '#06b6d4', tie: '#22c55e', pants: '#1e293b', accent: '#22c55e', shoe: '#0ea5e9' },
-    secName: 'Gõ phím ném code', secShort: 'NÉM CODE', secCd: 5.0, secDmg: 11,
-    secDesc: 'Bắn 3 dòng code như đạn, trúng gây lag đi chậm (-45%).',
-    ultName: 'Mưa code xóa nhân vật', ultShort: 'MƯA CODE', ultDmg: 33,
-    ultDesc: 'Code xanh rơi như mưa, gây bug đảo ngược phím trái/phải 3.2s.'
+    secName: 'Gõ phím cận chiến', secShort: 'ĐẬP PHÍM', secCd: 4.5, secDmg: 10,
+    secDesc: '[Tầm gần] Vung bàn phím đập ngang, chỉ trúng khi sát người, hất lùi + lag chậm 1 giây.',
+    ultName: 'Biến hình Chiến binh mùa xuân', ultShort: 'MÙA XUÂN', ultDmg: 0,
+    ultDesc: '[Biến hình 8 giây] Hào quang hoa lá, người to hơn, chạy nhanh + dame tăng, tầm đấm đá rộng hơn rõ rệt.'
   },
   {
     id: 'chien_lo', name: 'Chiến Lố', heightLabel: '1m69', role: 'Đài Loan',
-    scale: 0.95, speed: 334, reach: 1.01,
+    scale: 0.95, speed: 336, reach: 1.01, atkMul: 0.90, maxHp: 100, rangeLabel: 'TẦM XA — máu 100 trung bình, ném xa toàn sân, tay chân nhẹ hơn',
     colors: { coat: '#7f1d1d', shirt: '#f8fafc', tie: '#1f2937', pants: '#111827', accent: '#ef4444', shoe: '#991b1b' },
-    secName: 'Lá phong người yêu cũ', secShort: 'LÁ PHONG', secCd: 5.5, secDmg: 15,
-    secDesc: 'Ném lá phong đỏ xoay như phi tiêu, gây chảy máu theo thời gian.',
-    ultName: 'Bão tuyết nhớ người yêu cũ', ultShort: 'BÃO TUYẾT', ultDmg: 32,
-    ultDesc: 'Tuyết Canada phủ trắng sân, đóng băng đối thủ đứng im 2.4s.'
+    secName: 'Lá phong người yêu cũ', secShort: 'LÁ PHONG', secCd: 6.5, secDmg: 9,
+    secDesc: '[Tầm xa] Ném lá phong đỏ xoay như phi tiêu bay khắp sân, gây chảy máu theo thời gian.',
+    ultName: 'Bão tuyết nhớ người yêu cũ', ultShort: 'BÃO TUYẾT', ultDmg: 24,
+    ultDesc: '[Tầm xa toàn sân] Tuyết Canada phủ trắng sân, đóng băng đối thủ đứng im 2.4s.'
   },
   {
     id: 'cuong_duc', name: 'Cường Đức', heightLabel: '1m80', role: 'Thầy giáo',
-    scale: 1.05, speed: 316, reach: 1.07,
+    scale: 1.05, speed: 308, reach: 1.07, atkMul: 1.05, maxHp: 115, rangeLabel: 'KẾT HỢP — máu 115 cao nhất, chậm mà trâu, kim chi tầm trung, VF3 lao dài',
     colors: { coat: '#18181b', shirt: '#ffffff', tie: '#09090b', pants: '#18181b', accent: '#f97316', shoe: '#27272a' },
-    secName: 'Ném kim chi cay', secShort: 'KIM CHI', secCd: 5.5, secDmg: 12,
-    secDesc: 'Ném kim chi đỏ vào mặt gây cay mắt choáng ngắn (1.0s).',
-    ultName: 'VF3 lao vào sân trường', ultShort: 'XE VF3', ultDmg: 36,
-    ultDesc: 'Lái VinFast VF3 lao xuyên sân trường húc đối thủ văng cực xa.'
+    secName: 'Ném kim chi cay', secShort: 'KIM CHI', secCd: 5.5, secDmg: 9,
+    secDesc: '[Tầm trung] Ném kim chi đỏ vòng cung vào mặt gây cay mắt choáng ngắn (1.0s).',
+    ultName: 'VF3 lao vào sân trường', ultShort: 'XE VF3', ultDmg: 25,
+    ultDesc: '[Lao dài] Lái VinFast VF3 lao xuyên sân trường húc đối thủ văng cực xa, nhảy lên né được.'
   },
   {
     id: 'duy_tri', name: 'Duy Trí', heightLabel: '1m68', role: 'Dược sĩ',
-    scale: 0.94, speed: 336, reach: 1.01,
+    scale: 0.94, speed: 338, reach: 1.01, atkMul: 0.92, maxHp: 100, rangeLabel: 'TẦM XA — máu 100 trung bình, ném vỉ thuốc xa, Hạnh lao dài',
     colors: { coat: '#e2e8f0', shirt: '#1e293b', tie: '#10b981', pants: '#0f172a', accent: '#10b981', shoe: '#334155' },
-    secName: 'Ném vỉ thuốc', secShort: 'VỈ THUỐC', secCd: 5.0, secDmg: 12,
-    secDesc: 'Vỉ thuốc xoay như phi tiêu, trúng gây choáng ngắn (0.85s).',
-    ultName: 'Hạnh cháy', ultShort: 'HẠNH CHÁY', ultDmg: 36,
-    ultDesc: 'Triệu hồi Hạnh bốc cháy lao thẳng qua sân, lửa cuốn hất văng xa.'
+    secName: 'Ném vỉ thuốc', secShort: 'VỈ THUỐC', secCd: 6.0, secDmg: 8,
+    secDesc: '[Tầm xa] Vỉ thuốc xoay như phi tiêu bay khắp sân, trúng gây choáng ngắn (0.85s).',
+    ultName: 'Hạnh cháy', ultShort: 'HẠNH CHÁY', ultDmg: 24,
+    ultDesc: '[Lao dài] Triệu hồi Hạnh bốc cháy lao thẳng qua sân, lửa cuốn hất văng xa.'
   }
 ];
 const CHAR_MAP = Object.fromEntries(CHARS.map(c => [c.id, c]));
@@ -882,6 +882,7 @@ function renderSelectScreen() {
     <div style="color:#38bdf8;cursor:pointer" onclick="if(APP.mode==='cpu'){cpuPickTurn=1;renderSelectScreen();}">
       <strong>${APP.mode==='guest'?'P1':'BẠN'}: ${c1.name} (${c1.heightLabel})</strong> ${APP.mode==='cpu'&&cpuPickTurn===1?'◀':''}
     </div>
+    <div style="color:#7dd3fc">🎯 <b>${c1.rangeLabel}</b></div>
     <div style="color:#cbd5e1">⚡ <b>${c1.secName}:</b> ${c1.secDesc}</div>
     <div style="color:#fde047">🔥 <b>${c1.ultName}:</b> ${c1.ultDesc}</div>
   `;
@@ -889,6 +890,7 @@ function renderSelectScreen() {
     <div style="color:#fb7185;cursor:pointer" onclick="if(APP.mode==='cpu'){cpuPickTurn=2;renderSelectScreen();}">
       ${APP.mode==='cpu'&&cpuPickTurn===2?'▶':''} <strong>${APP.mode==='cpu'?'MÁY (chạm đổi)':(APP.mode==='guest'?'BẠN':'P2')}: ${c2.name} (${c2.heightLabel})</strong>
     </div>
+    <div style="color:#7dd3fc">🎯 <b>${c2.rangeLabel}</b></div>
     <div style="color:#cbd5e1">⚡ <b>${c2.secName}:</b> ${c2.secDesc}</div>
     <div style="color:#fde047">🔥 <b>${c2.ultName}:</b> ${c2.ultDesc}</div>
   `;
@@ -1092,7 +1094,8 @@ const G = {
   winnerIdx: -1,
   cutin: null, // { type:'quylong', t:0, maxT:0.85, facing:1 }
   ghosts: [],  // dash afterimages
-  cpu: { thinkT: 0, mode: 'approach', blockT: 0, jumpT: 0 }
+  cpu: { thinkT: 0, mode: 'approach', blockT: 0, jumpT: 0 },
+  itemDropT: 8 // hẹn giờ rơi hộp sữa / bánh mì
 };
 
 // Decorative drifting hoa phượng petals
@@ -1110,7 +1113,7 @@ function makeFighter(idx, charId) {
     tx: idx === 0 ? 330 : 870, // interpolation target for guest
     ty: GROUND_Y,
     facing: idx === 0 ? 1 : -1,
-    hp: 100, hpLag: 100,
+    hp: cfg.maxHp || 100, hpLag: cfg.maxHp || 100,
     energy: 30,
     exhaustT: 0,
     secCd: 0,
@@ -1138,6 +1141,9 @@ function makeFighter(idx, charId) {
     freezeT: 0,
     reverseT: 0,
     chiliT: 0,
+    transformT: 0, // Quang Thập Chiến binh mùa xuân
+    parryT: 0, // cửa sổ phản đòn sau đỡ đúng lúc
+    dmgBuffT: 0, // bánh mì tăng dame
     // Held weapon
     heldItem: null, // 'broom'|'ruler'|'ball'|null
     animT: 0,
@@ -1184,6 +1190,7 @@ function startRound(rNum) {
   G.weather = null;
   G.projs = []; G.particles = []; G.popups = []; G.ghosts = []; G.cutin = null;
   G.fighters = [makeFighter(0, APP.p1Char), makeFighter(1, APP.p2Char)];
+  G.itemDropT = 6 + Math.random() * 4;
   spawnRoundProps();
   showBanner(`HIỆP ${rNum}`, 'SẴN SÀNG... CHIẾN!', '#fde047', 1.25);
   emitEvent('sfx', 'bell');
@@ -1237,9 +1244,12 @@ function spendEnergy(f, amt) {
 
 function calcDamageMult(attacker) {
   // Low HP comeback rage: up to +35% as HP drops toward 0
-  const lowBonus = 1 + Math.max(0, (100 - attacker.hp) / 100) * 0.35;
+  const lowBonus = 1 + Math.max(0, ((attacker.cfg.maxHp || 100) - attacker.hp) / (attacker.cfg.maxHp || 100)) * 0.35;
   const burstBonus = attacker.burstT > 0 ? 1.30 : 1.0;
-  return lowBonus * burstBonus * ((APP.mode === 'cpu' && attacker.idx === 1) ? 0.72 : 1);
+  const springBonus = attacker.transformT > 0 ? 1.35 : 1.0;
+  const parryBonus = attacker.parryT > 0 ? 1.5 : 1.0;
+  const breadBonus = attacker.dmgBuffT > 0 ? 1.3 : 1.0;
+  return lowBonus * burstBonus * springBonus * parryBonus * breadBonus * ((APP.mode === 'cpu' && attacker.idx === 1) ? 0.80 : 1);
 }
 
 function applyHit(attacker, defender, baseDmg, kbX, kbY, opts={}) {
@@ -1256,19 +1266,26 @@ function applyHit(attacker, defender, baseDmg, kbX, kbY, opts={}) {
   if (isBlocking && !isBurst && !opts.unblockable) {
     const perfect = (defender.stateT < 0.20);
     if (perfect) {
-      gainEnergy(defender, 16);
+      // PARRY: đỡ đúng lúc đòn chạm -> đối thủ khựng, mình +mana, đòn kế x1.5
+      gainEnergy(defender, 18); // parry thưởng mana lớn
+      defender.parryT = 1.1;
       emitEvent('sfx', 'pblock');
-      emitEvent('spark', { x: defender.x + defender.facing * 26, y: defender.y - 95, col: '#38bdf8', n: 14, spd: 280 });
-      emitEvent('pop', { x: defender.x, y: defender.y - 150, txt: 'ĐỠ CHUẨN! +NL', col: '#38bdf8' });
-      attacker.vx = -attacker.facing * 180;
-      G.hitStop = 0.05;
+      emitEvent('spark', { x: defender.x + defender.facing * 26, y: defender.y - 95, col: '#fde047', n: 20, spd: 340 });
+      emitEvent('pop', { x: defender.x, y: defender.y - 165, txt: '⚡ PARRY! ĐÁNH NGAY x1.5', col: '#fde047' });
+      if (Math.abs(attacker.x - defender.x) < 240 && attacker.state !== 'ult') {
+        attacker.stunT = Math.max(attacker.stunT, 0.55);
+        attacker.state = 'hurt'; attacker.stateT = 0;
+        emitEvent('pop', { x: attacker.x, y: attacker.y - 175, txt: 'KHỰNG!', col: '#fde047' });
+      }
+      attacker.vx = -attacker.facing * 220;
+      G.hitStop = 0.07;
       return false;
     } else {
       const chip = Math.max(0, Math.round(rawDmg * 0.10));
       defender.hp = Math.max(1, defender.hp - chip);
       defender.vx = Math.sign(kbX || attacker.facing) * Math.abs(kbX) * 0.35;
-      gainEnergy(defender, 6);
-      gainEnergy(attacker, 4);
+      gainEnergy(defender, 9);
+      gainEnergy(attacker, 5);
       emitEvent('sfx', 'block');
       emitEvent('spark', { x: defender.x + defender.facing * 24, y: defender.y - 90, col: '#93c5fd', n: 7, spd: 160 });
       return false;
@@ -1289,6 +1306,7 @@ function applyHit(attacker, defender, baseDmg, kbX, kbY, opts={}) {
   }
 
   defender.hp = Math.max(0, defender.hp - finalDmg);
+  if (attacker.parryT > 0) { attacker.parryT = 0; emitEvent('pop', { x: defender.x, y: defender.y - 190, txt: 'PHẢN ĐÒN!', col: '#fde047' }); }
   defender.hitFlashT = 0.16;
   defender.heldItem = defender.heldItem; // keep item unless knocked down
 
@@ -1319,12 +1337,12 @@ function applyHit(attacker, defender, baseDmg, kbX, kbY, opts={}) {
 
   // Energy & Combo
   if (!opts.noEnergy) {
-    gainEnergy(attacker, opts.energyGain || 9);
-    gainEnergy(defender, 7);
+    gainEnergy(attacker, opts.energyGain || 10);
+    gainEnergy(defender, 8);
   }
   attacker.comboCount++;
   attacker.comboShowT = 2.0;
-  if (attacker.comboCount >= 5 && defender.hp > 0) {
+  if (attacker.comboCount >= 5 && defender.hp > 0 && !opts.noComboEscape) {
     defender.invulnT = Math.max(defender.invulnT, 0.75);
     defender.vx = dir * Math.max(Math.abs(defender.vx), 430);
     attacker.comboCount = 0; attacker.comboSeq = '';
@@ -1377,42 +1395,55 @@ function triggerSecondarySkill(f, opp) {
       // Ruler slams concrete -> shockwave stun around teacher
       emitEvent('sfx', 'ruler');
       G.shake = Math.max(G.shake, 10);
-      G.projs.push({ type: 'shockwave', owner: f.idx, x: f.x, y: GROUND_Y, vx: 0, vy: 0, r: 24, maxR: 210, t: 0.38, maxT: 0.38, hit: false });
+      G.projs.push({ type: 'shockwave', owner: f.idx, x: f.x, y: GROUND_Y, vx: 0, vy: 0, r: 24, maxR: 185, t: 0.38, maxT: 0.38, hit: false });
       hitPropsAround(f.x, GROUND_Y - 30, 175, 18, f.facing);
       break;
     case 'quy_long':
       // Summons 1 German Shepherd running low to bite opponent's leg & slow
       emitEvent('sfx', 'bark');
-      G.projs.push({ type: 'dog', owner: f.idx, x: f.x + f.facing * 48, y: GROUND_Y, vx: f.facing * 590, vy: 0, facing: f.facing, t: 1.6, dmg: 6, slow: 2.8, hit: false, anim: 0 });
+      G.projs.push({ type: 'dog', owner: f.idx, x: f.x + f.facing * 48, y: GROUND_Y, vx: f.facing * 590, vy: 0, facing: f.facing, t: 0.58, dmg: 10, slow: 2.8, hit: false, anim: 0 });
       break;
-    case 'quang_thap':
-      // Fires 3 green code projectiles causing lag/slow
+    case 'quang_thap': {
+      // Gõ phím cận chiến: vung bàn phím đập ngang, CHỈ trúng khi sát người
       emitEvent('sfx', 'code');
-      ['rm -rf', '404!', 'null'].forEach((txt, i) => {
-        G.projs.push({ type: 'code', owner: f.idx, x: f.x + f.facing * (45 + i * 24), y: f.y - 88 + (i - 1) * 14, vx: f.facing * (540 + i * 35), vy: 0, txt, t: 1.4, dmg: 2, slow: 2.6, hit: false });
-      });
+      const reachK = (f.transformT > 0 ? 205 : 152);
+      const inFront = Math.sign(opp.x - f.x) === f.facing || Math.abs(opp.x - f.x) < 42;
+      emitEvent('spark', { x: f.x + f.facing * 78, y: f.y - 105, col: f.transformT > 0 ? '#f9a8d4' : '#22c55e', n: 12, spd: 260 });
+      if (inFront && Math.abs(opp.x - f.x) <= reachK && Math.abs(opp.y - f.y) < 105) {
+        const ok = applyHit(f, opp, 10, f.facing * 430, 180, { slow: 1.0, heavy: true, sparkCol: '#22c55e', sfx: 'heavy' });
+        if (ok) emitEvent('pop', { x: opp.x, y: opp.y - 180, txt: 'LAG 1 GIÂY!', col: '#22c55e' });
+      } else {
+        emitEvent('pop', { x: f.x + f.facing * 90, y: f.y - 150, txt: 'HỤT! SÁT MỚI TRÚNG', col: '#94a3b8' });
+      }
+      hitPropsAround(f.x + f.facing * 80, f.y - 80, 75, 14, f.facing);
       break;
+    }
     case 'chien_lo':
       // Spinning red maple leaf shuriken -> bleed over time
       emitEvent('sfx', 'leaf');
-      G.projs.push({ type: 'maple', owner: f.idx, x: f.x + f.facing * 45, y: f.y - 95, vx: f.facing * 640, vy: 0, rot: 0, t: 1.5, dmg: 4, bleed: 3.2, hit: false });
+      G.projs.push({ type: 'maple', owner: f.idx, x: f.x + f.facing * 45, y: f.y - 95, vx: f.facing * 680, vy: 0, rot: 0, t: 1.7, dmg: 6, bleed: 3.2, hit: false });
       break;
     case 'cuong_duc':
       // Throws spicy red kimchi jar -> eye-burn stun
       emitEvent('sfx', 'kimchi');
-      G.projs.push({ type: 'kimchi', owner: f.idx, x: f.x + f.facing * 44, y: f.y - 108, vx: f.facing * 560, vy: -140, rot: 0, t: 1.4, dmg: 6, hit: false });
+      G.projs.push({ type: 'kimchi', owner: f.idx, x: f.x + f.facing * 44, y: f.y - 108, vx: f.facing * 560, vy: -140, rot: 0, t: 0.88, dmg: 9, hit: false });
       break;
     case 'duy_tri':
       // Spinning blister pill pack -> short stun
       emitEvent('sfx', 'pill');
-      G.projs.push({ type: 'pill', owner: f.idx, x: f.x + f.facing * 45, y: f.y - 92, vx: f.facing * 620, vy: 0, rot: 0, t: 1.45, dmg: 6, hit: false });
+      G.projs.push({ type: 'pill', owner: f.idx, x: f.x + f.facing * 45, y: f.y - 92, vx: f.facing * 650, vy: 0, rot: 0, t: 1.7, dmg: 8, hit: false });
       break;
   }
 }
 
 function triggerUltimateSkill(f, opp) {
   if (f.energy < 99.5 || f.stunT > 0 || f.freezeT > 0) return;
+  if (f.charId === 'thay_toan' && Math.abs(opp.x - f.x) > 620) {
+    emitEvent('pop', { x: f.x, y: f.y - 175, txt: 'XA QUÁ! LẠI GẦN MỚI GỌI ĐƯỢC', col: '#fde047' });
+    return;
+  }
   spendEnergy(f, 100);
+  f.exhaustT = 0; // dùng chiêu chính xong tích lại ngay, không bị khóa mana
   f.state = 'ult'; f.stateT = 0; f.atkDur = 0.78; f.ultDur = 0.78; f.invulnT = 0.78;
   G.hitStop = 0.24;
   G.shake = 14;
@@ -1421,26 +1452,32 @@ function triggerUltimateSkill(f, opp) {
 
   switch (f.charId) {
     case 'thay_toan':
-      // Chalk rain across whole yard + multi-hit + launch at end
-      G.weather = { type: 'chalk', t: 1.85, tick: 0.16, hits: 0, owner: f.idx };
+      // Gọi phụ huynh: phụ huynh hiện trên đầu đối thủ, roi mây quất đầu nhiều nhát
+      emitEvent('sfx', 'ruler');
+      emitEvent('pop', { x: opp.x, y: opp.y - 265, txt: 'PHỤ HUYNH ĐẾN RỒI!', col: '#fde047' });
+      G.weather = { type: 'parent', t: 1.95, tick: 0.12, hits: 0, owner: f.idx };
       break;
     case 'quy_long':
       // Dramatic 2.5D Cut-in + Stampede of 5 German Shepherds!
       emitEvent('cutin', { type: 'quylong', facing: f.facing });
       emitEvent('sfx', 'bark');
       for (let i = 0; i < 5; i++) {
-        const startX = f.facing === 1 ? -40 - i * 115 : W + 40 + i * 115;
+        const startX = f.x - f.facing * (70 + i * 95);
         G.projs.push({
           type: 'dog', owner: f.idx, x: startX, y: GROUND_Y,
           vx: f.facing * (660 + i * 25), vy: 0, facing: f.facing,
-          t: 2.6, dmg: i === 4 ? 6 : 3, slow: 0, hit: false, anim: i * 1.3, isUlt: true, isFinal: i === 4
+          t: 1.15, dmg: i === 4 ? 9 : 4, slow: 0, hit: false, anim: i * 1.3, isUlt: true, isFinal: i === 4
         });
       }
       break;
     case 'quang_thap':
-      // Matrix green code rain + reverse controls bug!
-      emitEvent('sfx', 'code');
-      G.weather = { type: 'code', t: 1.9, tick: 0.22, hits: 0, owner: f.idx };
+      // Biến hình Chiến binh mùa xuân 8 giây: nhanh hơn, dame cao hơn, tầm đấm đá rộng hơn
+      f.transformT = 8.0;
+      f.exhaustT = 0;
+      emitEvent('sfx', 'burst');
+      emitEvent('spark', { x: f.x, y: f.y - 110, col: '#f9a8d4', n: 30, spd: 340 });
+      emitEvent('spark', { x: f.x, y: f.y - 80, col: '#86efac', n: 22, spd: 280 });
+      emitEvent('pop', { x: f.x, y: f.y - 230, txt: '🌸 CHIẾN BINH MÙA XUÂN!', col: '#f9a8d4' });
       break;
     case 'chien_lo':
       // Canadian blizzard covering yard + freezes opponent solid!
@@ -1451,13 +1488,13 @@ function triggerUltimateSkill(f, opp) {
       // VinFast VF3 charges across the entire schoolyard!
       emitEvent('sfx', 'horn');
       const sx = f.facing === 1 ? -140 : W + 140;
-      G.projs.push({ type: 'vf3', owner: f.idx, x: sx, y: GROUND_Y, vx: f.facing * 920, vy: 0, facing: f.facing, t: 2.1, dmg: 18, hit: false });
+      G.projs.push({ type: 'vf3', owner: f.idx, x: sx, y: GROUND_Y, vx: f.facing * 920, vy: 0, facing: f.facing, t: 2.1, dmg: 25, hit: false });
       break;
     case 'duy_tri':
       // Summons flaming Hanh streaking across the schoolyard!
       emitEvent('sfx', 'fire');
       const hx = f.facing === 1 ? Math.max(-70, f.x - 160) : Math.min(W + 70, f.x + 160);
-      G.projs.push({ type: 'hanh', owner: f.idx, x: hx, y: GROUND_Y - 105, vx: f.facing * 860, vy: 0, facing: f.facing, t: 2.0, dmg: 18, hit: false, anim: 0 });
+      G.projs.push({ type: 'hanh', owner: f.idx, x: hx, y: GROUND_Y - 105, vx: f.facing * 860, vy: 0, facing: f.facing, t: 2.0, dmg: 24, hit: false, anim: 0 });
       break;
   }
 }
@@ -1491,9 +1528,20 @@ function tryPickOrThrowItem(f) {
       type: 'item_' + t, itemType: t, owner: f.idx,
       x: f.x + f.facing * 40, y: f.y - 95,
       vx: f.facing * (t === 'ball' ? 680 : 610), vy: t === 'ball' ? -95 : -55,
-      rot: 0, t: 1.8, dmg: 7, hit: false
+      rot: 0, t: 1.8, dmg: 9, hit: false
     });
     return true;
+  }
+  // Bấm Nhặt cạnh hộp sữa/bánh mì cũng ăn luôn
+  for (let i = 0; i < G.items.length; i++) {
+    const it = G.items[i];
+    if ((it.type === 'milk' || it.type === 'bread') && Math.abs(it.x - f.x) < 86 && it.y >= GROUND_Y - 40) {
+      if (it.type === 'milk') { const heal = Math.min(14, (f.cfg.maxHp || 100) - f.hp); f.hp += heal; emitEvent('pop', { x: f.x, y: f.y - 185, txt: '🥛 +' + Math.round(heal) + ' MÁU', col: '#7dd3fc' }); }
+      else { f.dmgBuffT = 6; emitEvent('pop', { x: f.x, y: f.y - 185, txt: '🍞 +30% DAME 6s', col: '#fbbf24' }); }
+      emitEvent('sfx', 'pickup');
+      G.items.splice(i, 1);
+      return true;
+    }
   }
   // Try pickup nearby ground item
   for (let i = 0; i < G.items.length; i++) {
@@ -1603,12 +1651,13 @@ function computeCPUInput(dt) {
   }
 
   // Activate Burst when HP < 55% or opponent < 35%
-  if (cpu.burstAvail && (cpu.hp < 55 || p1.hp < 35) && dist < 340 && Math.random() < 0.04) {
+  if (cpu.burstAvail && (cpu.hp < (cpu.cfg.maxHp||100) * 0.55 || p1.hp < (p1.cfg.maxHp||100) * 0.35) && dist < 340 && Math.random() < 0.04) {
     edge.burst = 1;
   }
 
-  // Unleash Ultimate when full energy!
-  if (cpu.energy >= 100 && cpu.stunT <= 0 && cpu.freezeT <= 0 && dist < 680 && Math.random() < 0.025) {
+  // Unleash Ultimate when full energy! (theo vai tầm đánh)
+  const ultRange = { thay_toan: 600, quy_long: 520, quang_thap: 9999, chien_lo: 9999, cuong_duc: 9999, duy_tri: 9999 }[cpu.charId] || 680;
+  if (cpu.energy >= 100 && cpu.stunT <= 0 && cpu.freezeT <= 0 && dist < ultRange && Math.random() < 0.025) {
     edge.ult = 1;
     return { inp, edge };
   }
@@ -1633,9 +1682,10 @@ function computeCPUInput(dt) {
     }
   }
 
-  // Secondary skill when ready & in good range
-  const secRange = cpu.charId === 'thay_toan' ? 170 : 520;
-  if (cpu.secCd <= 0 && dist < secRange && dist > (cpu.charId === 'thay_toan' ? 20 : 120) && Math.random() < 0.02) {
+  // Secondary skill when ready & in good range (theo vai tầm đánh)
+  const secRange = { thay_toan: 175, quy_long: 340, quang_thap: 150, chien_lo: 760, cuong_duc: 460, duy_tri: 760 }[cpu.charId] || 520;
+  const secMin = (cpu.charId === 'thay_toan' || cpu.charId === 'quang_thap' || cpu.charId === 'quy_long') ? 0 : 130;
+  if (cpu.secCd <= 0 && dist < secRange && dist > secMin && Math.random() < 0.03) {
     edge.sec = 1;
     return { inp, edge };
   }
@@ -1657,6 +1707,10 @@ function computeCPUInput(dt) {
     if (cpu.exhaustT > 0 && Math.random() < 0.4) {
       if (dirToP1 > 0) inp.left = 1; else inp.right = 1;
     }
+  } else if ((cpu.charId === 'chien_lo' || cpu.charId === 'duy_tri') && dist < 250 && Math.random() < 0.75) {
+    // Tầm xa: giữ khoảng cách để ném
+    if (dirToP1 > 0 && cpu.x > LEFT_OOB + 70) inp.left = 1;
+    else if (dirToP1 < 0 && cpu.x < RIGHT_OOB - 70) inp.right = 1;
   } else {
     // Approach opponent (avoid walking into OOB)
     if (dirToP1 > 0 && cpu.x < RIGHT_OOB - 70) inp.right = 1;
@@ -1774,6 +1828,7 @@ function stepSimulation(rawDt) {
   updateWeather(dt);
   updateProjectiles(dt);
   updateItems(dt);
+  updateConsumableDrops(dt);
 }
 
 function updateFightersPhysicsOnly(dt) {
@@ -1800,6 +1855,13 @@ function updateFighter(f, opp, inp, edge, dt) {
     if (f.comboShowT <= 0) f.comboCount = 0;
   }
   if (f.burstT > 0) f.burstT = Math.max(0, f.burstT - dt);
+  if (f.parryT > 0) f.parryT = Math.max(0, f.parryT - dt);
+  if (f.dmgBuffT > 0) f.dmgBuffT = Math.max(0, f.dmgBuffT - dt);
+  if (f.transformT > 0) {
+    f.transformT = Math.max(0, f.transformT - dt);
+    if (Math.random() < 0.55) G.particles.push({ x: f.x + (Math.random() - 0.5) * 90, y: f.y - Math.random() * 190, vx: (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 60, sz: 4 + Math.random() * 5, col: Math.random() < 0.6 ? '#f9a8d4' : '#86efac', t: 0.55, maxT: 0.55 });
+    if (f.transformT <= 0) emitEvent('pop', { x: f.x, y: f.y - 210, txt: 'HẾT BIẾN HÌNH', col: '#cbd5e1' });
+  }
   if (f.dashCd > 0) f.dashCd = Math.max(0, f.dashCd - dt);
   if (f.dashT > 0) f.dashT = Math.max(0, f.dashT - dt);
   if (f.exhaustT > 0) {
@@ -1807,7 +1869,7 @@ function updateFighter(f, opp, inp, edge, dt) {
     if (f.exhaustT <= 0) f.energy = 25;
   } else {
     // gentle passive recovery
-    f.energy = Math.min(100, f.energy + 2.2 * dt);
+    f.energy = Math.min(100, f.energy + 2.0 * dt); // hồi mana theo thời gian
   }
 
   // Debuff timers
@@ -1873,21 +1935,21 @@ function updateFighter(f, opp, inp, edge, dt) {
     // Active hitbox frame for melee attacks
     if (f.state === 'atk' && !f.atkHitDone && f.stateT >= f.atkDur * 0.32) {
       f.atkHitDone = true;
-      const reach = (f.atkName.startsWith('kick') || f.atkName === 'launcher' || f.atkName === 'sweep' || f.atkName === 'airKick' ? 108 : f.atkName === 'dashPunch' ? 112 : 94) * f.cfg.reach;
+      const reach = (f.atkName.startsWith('kick') || f.atkName === 'launcher' || f.atkName === 'sweep' || f.atkName === 'airKick' ? 108 : f.atkName === 'dashPunch' ? 112 : 94) * f.cfg.reach * (f.transformT > 0 ? 1.48 : 1);
       const hitX = f.x + f.facing * (reach * 0.6);
       const hitY = f.y - 88;
       hitPropsAround(hitX, hitY, 68, 12, f.facing);
       const inX = Math.sign(opp.x - f.x) === f.facing || Math.abs(opp.x - f.x) < 42;
       if (inX && Math.abs(opp.x - f.x) <= reach && Math.abs(opp.y - f.y) < 95) {
         const fin = { finisherP:1, launcher:1, sweep:1 }[f.atkName];
-        const dmgMap = { punch1:3, punch2:3, kick1:3, kick2:4, finisherP:5, launcher:5, sweep:5, dashPunch:4, airKick:4 };
-        const dmg = dmgMap[f.atkName] || 3;
+        const dmgMap = { punch1:5, punch2:5, kick1:6, kick2:6, finisherP:8, launcher:8, sweep:8, dashPunch:7, airKick:7 };
+        const dmg = Math.round((dmgMap[f.atkName] || 5) * (f.cfg.atkMul || 1));
         const kbX = f.atkName === 'launcher' ? 300 : f.atkName === 'sweep' ? 380 : fin ? 460 : f.atkName === 'dashPunch' ? 340 : 170;
         const kbY = f.atkName === 'launcher' ? 560 : f.atkName === 'airKick' ? 300 : fin ? 260 : 0;
         const fx = f.atkName === 'finisherP' ? ({
           thay_toan:{ stun:0.4, sparkCol:'#fde047', sfx:'ruler', txt:'GÕ THƯỚC!' },
           quy_long:{ slow:1.2, sparkCol:'#eab308', sfx:'bark', txt:'MÓC BÉC GIÊ!' },
-          quang_thap:{ slow:1.4, sparkCol:'#22c55e', sfx:'code', txt:'ĐẤM CODE!' },
+          quang_thap: f.transformT > 0 ? { slow:1.2, sparkCol:'#f9a8d4', sfx:'burst', txt:'ĐẤM HOA MÙA XUÂN!' } : { slow:1.4, sparkCol:'#22c55e', sfx:'code', txt:'ĐẤM BÀN PHÍM!' },
           chien_lo:{ bleed:2.2, sparkCol:'#ef4444', sfx:'leaf', txt:'ĐẤM LÁ PHONG!' },
           cuong_duc:{ chili:0.8, sparkCol:'#f97316', sfx:'kimchi', txt:'ĐẤM KIM CHI!' },
           duy_tri:{ stun:0.4, sparkCol:'#34d399', sfx:'pill', txt:'ĐẤM VỈ THUỐC!' }
@@ -1915,6 +1977,7 @@ function updateFighter(f, opp, inp, edge, dt) {
       if (f.exhaustT > 0) spd *= 0.65;
       if (f.slowT > 0) spd *= 0.56;
       if (f.burstT > 0) spd *= 1.12;
+      if (f.transformT > 0) spd *= 1.30;
       f.vx = moveDir * spd;
       if (edge.jump && isGrounded) {
         f.vy = -660;
@@ -2014,24 +2077,19 @@ function updateWeather(dt) {
 
   if (w.tick <= 0 && G.phase === 'fight') {
     w.hits++;
-    if (w.type === 'chalk') {
+    if (w.type === 'parent') {
+      // Roi mây quất đầu: 7 nhát x3 + nhát cuối 4 = 25 dame
       w.tick = 0.24;
-      const isLast = w.t < 0.35;
-      applyHit(owner, opp, isLast ? 5 : 2, owner.facing * (isLast ? 540 : 80), isLast ? 410 : 40, {
-        heavy: isLast, knockdown: isLast, noEnergy: true, sparkCol: '#f8fafc', sfx: isLast ? 'heavy' : 'hit'
+      const isLast = w.hits >= 8;
+      const ok = applyHit(owner, opp, isLast ? 4 : 3, owner.facing * (isLast ? 460 : 60), isLast ? 340 : 30, {
+        heavy: isLast, knockdown: isLast, stun: isLast ? 0 : 0.30, noEnergy: true, noComboEscape: true, sparkCol: '#fde047', sfx: 'ruler'
       });
-    } else if (w.type === 'code') {
-      w.tick = 0.28;
-      const isLast = w.t < 0.38;
-      applyHit(owner, opp, isLast ? 5 : 2, owner.facing * (isLast ? 380 : 50), isLast ? 260 : 0, {
-        heavy: isLast, reverse: 3.2, noEnergy: true, sparkCol: '#22c55e', sfx: 'code'
-      });
-      if (w.hits === 2) emitEvent('pop', { x: opp.x, y: opp.y - 180, txt: 'BUG ĐẢO PHÍM!', col: '#22c55e' });
+      if (ok) emitEvent('pop', { x: opp.x, y: opp.y - 215, txt: '⭐', col: '#fde047' });
     } else if (w.type === 'snow') {
       w.tick = 0.34;
       const isLast = w.t < 0.4;
-      applyHit(owner, opp, isLast ? 4 : 2, 0, 0, {
-        heavy: isLast, freeze: 2.4, isFreezeHit: true, noEnergy: true, sparkCol: '#bae6fd', sfx: 'hit'
+      applyHit(owner, opp, isLast ? 7 : 3, 0, 0, {
+        heavy: isLast, freeze: 2.4, isFreezeHit: true, noEnergy: true, noComboEscape: true, sparkCol: '#bae6fd', sfx: 'hit'
       });
       if (w.hits === 1) emitEvent('pop', { x: opp.x, y: opp.y - 180, txt: 'ĐÓNG BĂNG!', col: '#7dd3fc' });
     }
@@ -2051,7 +2109,7 @@ function updateProjectiles(dt) {
       p.r = 24 + (p.maxR - 24) * prog;
       if (!p.hit && Math.abs(opp.x - p.x) < p.r && opp.y > GROUND_Y - 70) {
         p.hit = true;
-        applyHit(owner, opp, 6, Math.sign(opp.x - p.x || owner.facing) * 210, 260, { stun: 0.9, heavy: true, sparkCol: '#fde047' });
+        applyHit(owner, opp, 10, Math.sign(opp.x - p.x || owner.facing) * 240, 260, { stun: 0.9, heavy: true, sparkCol: '#fde047' });
       }
     } else {
       p.x += p.vx * dt; p.y += p.vy * dt;
@@ -2075,7 +2133,7 @@ function updateProjectiles(dt) {
         if (p.type === 'dog') {
           const isFin = !!p.isFinal;
           applyHit(owner, opp, p.dmg, p.facing * (isFin ? 560 : 180), isFin ? 420 : 60, {
-            slow: p.slow || 0, heavy: isFin, knockdown: isFin, noEnergy: !!p.isUlt, sparkCol: '#eab308', sfx: 'bark'
+            slow: p.slow || 0, heavy: isFin, knockdown: isFin, noEnergy: !!p.isUlt, noComboEscape: !!p.isUlt, sparkCol: '#eab308', sfx: 'bark'
           });
           if (p.slow) emitEvent('pop', { x: opp.x, y: opp.y - 175, txt: 'CHẬM CHÂN!', col: '#facc15' });
           if (!p.isUlt) p.t = 0.08;
@@ -2116,6 +2174,46 @@ function updateProjectiles(dt) {
   }
 }
 
+function updateConsumableDrops(dt) {
+  // Vật phẩm sân trường rơi ngẫu nhiên: hộp sữa hồi máu / bánh mì tăng dame
+  G.itemDropT -= dt;
+  const onField = G.items.filter(i => i.type === 'milk' || i.type === 'bread').length;
+  if (G.itemDropT <= 0) {
+    G.itemDropT = 9 + Math.random() * 6;
+    if (onField < 2) {
+      const type = Math.random() < 0.5 ? 'milk' : 'bread';
+      const x = 230 + Math.random() * (W - 460);
+      G.items.push({ id: Date.now() + Math.random(), type, x, y: GROUND_Y - 300, vx: 0, vy: 40, state: 'ground', owner: -1, rot: 0, life: 14 });
+      emitEvent('pop', { x, y: GROUND_Y - 300, txt: type === 'milk' ? '🥛 HỘP SỮA RƠI!' : '🍞 BÁNH MÌ RƠI!', col: type === 'milk' ? '#7dd3fc' : '#fbbf24' });
+      emitEvent('sfx', 'pickup');
+    }
+  }
+  // Đi qua là nhặt luôn
+  for (let i = G.items.length - 1; i >= 0; i--) {
+    const it = G.items[i];
+    if (it.type !== 'milk' && it.type !== 'bread') continue;
+    if (it.life !== undefined) { it.life -= dt; if (it.life <= 0) { G.items.splice(i, 1); continue; } }
+    if (it.y < GROUND_Y - 40) continue; // còn đang rơi
+    for (const f of G.fighters) {
+      if (f.state === 'ko') continue;
+      if (Math.abs(f.x - it.x) < 48 && Math.abs(f.y - GROUND_Y) < 80) {
+        if (it.type === 'milk') {
+          const heal = Math.min(14, (f.cfg.maxHp || 100) - f.hp);
+          f.hp += heal;
+          emitEvent('pop', { x: f.x, y: f.y - 185, txt: '🥛 +' + Math.round(heal) + ' MÁU', col: '#7dd3fc' });
+        } else {
+          f.dmgBuffT = 6;
+          emitEvent('pop', { x: f.x, y: f.y - 185, txt: '🍞 +30% DAME 6s', col: '#fbbf24' });
+        }
+        emitEvent('sfx', 'pickup');
+        emitEvent('spark', { x: it.x, y: it.y - 10, col: it.type === 'milk' ? '#7dd3fc' : '#fbbf24', n: 14, spd: 220 });
+        G.items.splice(i, 1);
+        break;
+      }
+    }
+  }
+}
+
 function updateItems(dt) {
   for (const it of G.items) {
     if (it.state !== 'ground') continue;
@@ -2145,7 +2243,7 @@ function sendAuthoritativeState(force=false) {
       x: Math.round(f.x), y: Math.round(f.y), vx: Math.round(f.vx), vy: Math.round(f.vy),
       fc: f.facing, hp: Math.round(f.hp), en: Math.round(f.energy), ex: Math.round(f.exhaustT * 10) / 10,
       cd: Math.round(f.secCd * 10) / 10, dc: Math.round(f.dashCd * 10) / 10, dT: Math.round(f.dashT * 100) / 100,
-      ba: f.burstAvail ? 1 : 0, bt: Math.round(f.burstT * 10) / 10,
+      ba: f.burstAvail ? 1 : 0, bt: Math.round(f.burstT * 10) / 10, tf: Math.round((f.transformT || 0) * 10) / 10, py: Math.round((f.parryT || 0) * 10) / 10, bf: Math.round((f.dmgBuffT || 0) * 10) / 10,
       ro: f.ringOuts, st: f.state, sT: Math.round(f.stateT * 100) / 100, ad: Math.round(f.atkDur * 100) / 100,
       an: f.atkName, cc: f.comboCount, cs: Math.round(f.comboShowT * 10) / 10,
       hf: Math.round(f.hitFlashT * 100) / 100,
@@ -2183,7 +2281,7 @@ function applyAuthoritativeSnapshot(s) {
     if (Math.hypot(f.x - d.x, f.y - d.y) > 180) { f.x = d.x; f.y = d.y; }
     f.facing = d.fc; f.hp = d.hp; f.energy = d.en; f.exhaustT = d.ex;
     f.secCd = d.cd; f.dashCd = d.dc || 0; f.dashT = d.dT || 0; f.burstAvail = !!d.ba; f.burstT = d.bt; f.ringOuts = d.ro;
-    f.state = d.st; f.stateT = d.sT; if (d.ad) f.atkDur = d.ad; f.atkName = d.an; f.comboCount = d.cc; f.comboShowT = d.cs;
+    f.state = d.st; f.stateT = d.sT; if (d.ad) f.atkDur = d.ad; f.atkName = d.an; f.comboCount = d.cc; f.comboShowT = d.cs; f.transformT = d.tf || 0; f.parryT = d.py || 0; f.dmgBuffT = d.bf || 0;
     f.hitFlashT = d.hf;
     [f.stunT, f.slowT, f.bleedT, f.freezeT, f.reverseT, f.chiliT] = d.db;
     f.heldItem = d.hi;
@@ -2210,6 +2308,9 @@ function applyAuthoritativeSnapshot(s) {
 function stepGuestInterpolation(dt) {
   for (const f of G.fighters) {
     f.animT += dt;
+    if (f.transformT > 0) f.transformT = Math.max(0, f.transformT - dt);
+    if (f.parryT > 0) f.parryT = Math.max(0, f.parryT - dt);
+    if (f.dmgBuffT > 0) f.dmgBuffT = Math.max(0, f.dmgBuffT - dt);
     const prevX = f.x;
     f.x += (f.tx - f.x) * Math.min(1, dt * 18);
     f.y += (f.ty - f.y) * Math.min(1, dt * 18);
@@ -2285,8 +2386,15 @@ function updateTouchControlsUI() {
 
   // Primary Ultimate button glow only when 100% full
   const btnUlt = document.getElementById('btnUlt');
-  if (f.energy >= 99.5) btnUlt.classList.add('ready');
+  const ultReady = f.energy >= 99.5;
+  if (ultReady) btnUlt.classList.add('ready');
   else btnUlt.classList.remove('ready');
+  if (ultReady && !updateTouchControlsUI._ultWasReady && G.phase === 'fight') {
+    if (navigator.vibrate) navigator.vibrate(70);
+    SFX.play('cancel');
+    G.popups.push({ x: f.x, y: f.y - 205, txt: '🔥 CHIÊU CHÍNH SẴN SÀNG!', col: '#fde047', t: 1.15, vy: -46 });
+  }
+  updateTouchControlsUI._ultWasReady = ultReady;
 
   // Burst button
   const btnBurst = document.getElementById('btnBurst');
@@ -2481,6 +2589,14 @@ function drawPropsAndItems() {
     ctx.strokeStyle = 'rgba(52,211,153,0.85)'; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.ellipse(0, 12, 22, 7, 0, 0, Math.PI * 2); ctx.stroke();
     drawItemGraphic(it.type);
+    if (it.type === 'milk' || it.type === 'bread') {
+      ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
+      const lbl = it.type === 'milk' ? '🥛 +MÁU' : '🍞 +DAME';
+      ctx.fillStyle = 'rgba(9,13,22,0.80)';
+      roundRect(ctx, -36, -52, 72, 18, 5, true, false);
+      ctx.fillStyle = it.type === 'milk' ? '#7dd3fc' : '#fbbf24';
+      ctx.fillText(lbl, 0, -39);
+    }
     ctx.restore();
   }
 }
@@ -2496,6 +2612,25 @@ function drawItemGraphic(type) {
     ctx.fillStyle = '#facc15'; ctx.fillRect(-28, -6, 56, 12); ctx.strokeRect(-28, -6, 56, 12);
     ctx.fillStyle = '#0f172a';
     for (let x = -22; x <= 22; x += 8) ctx.fillRect(x, -6, 1.5, 5);
+  } else if (type === 'milk') {
+    // Hộp sữa
+    ctx.fillStyle = '#f8fafc'; roundRect(ctx, -13, -16, 26, 32, 3, true, true);
+    ctx.fillStyle = '#0ea5e9'; ctx.fillRect(-13, -4, 26, 12);
+    ctx.fillStyle = '#fff'; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SỮA', 0, 5);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.moveTo(-13, -16); ctx.lineTo(0, -26); ctx.lineTo(13, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(4, -24); ctx.lineTo(12, -34); ctx.stroke();
+  } else if (type === 'bread') {
+    // Bánh mì
+    ctx.save(); ctx.rotate(-0.18);
+    const bg2 = ctx.createLinearGradient(0, -14, 0, 14);
+    bg2.addColorStop(0, '#fbbf24'); bg2.addColorStop(1, '#b45309');
+    ctx.fillStyle = bg2;
+    ctx.beginPath(); ctx.ellipse(0, 0, 27, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    for (let bx = -14; bx <= 14; bx += 14) { ctx.beginPath(); ctx.moveTo(bx - 5, -7); ctx.lineTo(bx + 5, 3); ctx.stroke(); }
+    ctx.restore();
   } else {
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#111827';
@@ -2605,8 +2740,33 @@ function drawFighter(f) {
   ctx.ellipse(f.x, GROUND_Y + 4, (isFlat ? 68 : 42) * sc * airRatio, 11 * airRatio, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  // Chiến binh mùa xuân aura: hào quang hoa lá hồng-xanh
+  if (f.transformT > 0) {
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    const pulseS = 1 + Math.sin(t * 10) * 0.10;
+    const grdS = ctx.createRadialGradient(0, -115 * sc, 12, 0, -115 * sc, 125 * sc * pulseS);
+    grdS.addColorStop(0, 'rgba(249,168,212,0.60)');
+    grdS.addColorStop(0.55, 'rgba(134,239,172,0.30)');
+    grdS.addColorStop(1, 'rgba(134,239,172,0)');
+    ctx.fillStyle = grdS;
+    ctx.beginPath();
+    ctx.ellipse(0, -115 * sc, 102 * sc * pulseS, 140 * sc * pulseS, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // cánh hoa bay quanh người
+    for (let i = 0; i < 9; i++) {
+      const ang = t * 2.6 + i * 0.7;
+      const px = Math.cos(ang) * 74 * sc, py = -105 * sc + Math.sin(ang * 1.7) * 82 * sc;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+      ctx.fillStyle = i % 3 === 0 ? '#86efac' : '#f9a8d4';
+      ctx.beginPath(); ctx.ellipse(0, 0, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   // Burst / Low-HP Rage Aura behind fighter
-  if (f.burstT > 0 || f.hp < 35) {
+  if (f.burstT > 0 || f.hp < (f.cfg.maxHp || 100) * 0.35) {
     ctx.save();
     ctx.translate(f.x, f.y);
     const pulse = 1 + Math.sin(t * 16) * 0.08;
@@ -2630,7 +2790,7 @@ function drawFighter(f) {
   const drawAlpha = (f.invulnT > 0 && f.state !== 'ult' && f.dashT <= 0 && (Math.floor(t * 20) & 1)) ? 0.62 : 1.0;
 
   // Draw the authentic 2.5D Sprite Frame!
-  const spriteScale = sc * 1.04;
+  const spriteScale = sc * 1.04 * (f.transformT > 0 ? 1.18 : 1);
   drawAtlasFrame(f.charId, frameKey, f.x, f.y, f.facing, spriteScale, drawAlpha);
 
   // Snappy additive hit-flash overlay (fast 60fps, zero offscreen filter allocation)
@@ -2656,13 +2816,29 @@ function drawFighter(f) {
     ctx.save();
     ctx.translate(f.x, f.y);
     ctx.scale(f.facing * sc, sc);
-    ctx.strokeStyle = f.burstT > 0 ? 'rgba(254,240,138,0.92)' : 'rgba(255,255,255,0.82)';
-    ctx.lineWidth = ['kick2','launcher','sweep','finisherP'].includes(f.atkName) ? 9 : 6;
+    const spring = f.transformT > 0;
+    ctx.strokeStyle = spring ? 'rgba(249,168,212,0.95)' : (f.burstT > 0 ? 'rgba(254,240,138,0.92)' : 'rgba(255,255,255,0.82)');
+    ctx.lineWidth = (['kick2','launcher','sweep','finisherP'].includes(f.atkName) ? 9 : 6) * (spring ? 1.5 : 1);
     ctx.lineCap = 'round';
     ctx.beginPath();
-    if (f.atkName.startsWith('kick') || ['launcher','sweep','airKick'].includes(f.atkName)) ctx.arc(28, -82, 68, -0.75, 0.85);
-    else ctx.arc(30, -124, 58, -0.95, 0.65);
+    const swooshR = spring ? 1.48 : 1; // tầm vung tay/chân rộng hơn khi biến hình
+    if (f.atkName.startsWith('kick') || ['launcher','sweep','airKick'].includes(f.atkName)) ctx.arc(28, -82, 68 * swooshR, -0.75, 0.85);
+    else ctx.arc(30, -124, 58 * swooshR, -0.95, 0.65);
     ctx.stroke();
+    ctx.restore();
+  }
+
+  // Bàn phím vung đập ngang (chiêu phụ Quang Thập)
+  if (f.charId === 'quang_thap' && f.state === 'sec') {
+    ctx.save();
+    ctx.translate(f.x, f.y - 112 * sc);
+    ctx.scale(f.facing * sc, sc);
+    const swingP = Math.min(1, f.stateT / 0.44);
+    ctx.rotate(-1.15 + swingP * 2.0);
+    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = f.transformT > 0 ? '#f9a8d4' : '#22c55e'; ctx.lineWidth = 3;
+    roundRect(ctx, 18, -17, 92, 34, 6, true, true);
+    ctx.fillStyle = '#e2e8f0';
+    for (let kx = 0; kx < 6; kx++) for (let ky = 0; ky < 2; ky++) ctx.fillRect(26 + kx * 14, -11 + ky * 13, 10, 9);
     ctx.restore();
   }
 
@@ -2716,6 +2892,8 @@ function drawFighter(f) {
   if (f.slowT > 0) drawBadge('▼ CHẬM', '#fbbf24');
   if (f.bleedT > 0) drawBadge('🍁 CHẢY MÁU', '#ef4444');
   if (f.exhaustT > 0) drawBadge('💧 MỆT', '#94a3b8');
+  if (f.transformT > 0) drawBadge('🌸 MÙA XUÂN ' + Math.ceil(f.transformT) + 's', '#f9a8d4');
+  if (f.dmgBuffT > 0) drawBadge('🍞 +DAME ' + Math.ceil(f.dmgBuffT) + 's', '#fbbf24');
   if (f.burstT > 0) drawBadge('💥 BÙNG NỔ', '#fde047');
 }
 
@@ -2737,6 +2915,70 @@ function drawProjectilesAndWeather() {
           ctx.fillStyle = '#dc2626'; ctx.font = '900 15px sans-serif'; ctx.fillText('VẮNG!', 0, -9);
         }
         ctx.restore();
+      }
+    } else if (w.type === 'parent') {
+      // Phụ huynh hiện trên đầu đối thủ, roi mây quất đầu + sao choáng
+      const opp = G.fighters[1 - w.owner];
+      const owner = G.fighters[w.owner];
+      if (opp) {
+        const bob = Math.sin(performance.now() * 0.012) * 5;
+        const px = opp.x, py = opp.y - 238 + bob; // chân phụ huynh ngay trên đầu đối thủ
+        const face = owner && owner.x > opp.x ? 1 : -1;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.scale(face, 1);
+        // hào quang hài
+        ctx.fillStyle = 'rgba(253,224,71,0.30)';
+        ctx.beginPath(); ctx.ellipse(0, -62, 66, 82, 0, 0, Math.PI * 2); ctx.fill();
+        // váy/áo dài phụ huynh
+        ctx.fillStyle = '#7c3aed'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-17, -96); ctx.lineTo(17, -96); ctx.lineTo(30, 0); ctx.lineTo(-30, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(-17, -70, 34, 9);
+        // đầu + búi tóc
+        ctx.fillStyle = '#fcd9b8';
+        ctx.beginPath(); ctx.arc(0, -116, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1f2937';
+        ctx.beginPath(); ctx.arc(0, -132, 20, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-14, -140, 9, 0, Math.PI * 2); ctx.fill();
+        // mặt giận
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-12, -122); ctx.lineTo(-4, -117); ctx.moveTo(12, -122); ctx.lineTo(4, -117); ctx.stroke();
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(-7, -113, 2.4, 0, Math.PI * 2); ctx.arc(7, -113, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -102, 6, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        // tay cầm roi mây quất xuống đầu đối thủ
+        const whip = Math.sin(performance.now() * 0.028); // nhịp quất
+        const armAng = -0.5 + whip * 0.85;
+        ctx.save();
+        ctx.translate(14, -92); ctx.rotate(armAng);
+        ctx.strokeStyle = '#fcd9b8'; ctx.lineWidth = 11;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(34, 20); ctx.stroke();
+        // roi mây dài cong
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(34, 20);
+        ctx.quadraticCurveTo(66, 34 + whip * 16, 62, 78 + Math.max(0, whip) * 26);
+        ctx.stroke();
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(34, 20);
+        ctx.quadraticCurveTo(62, 36 + whip * 16, 58, 76 + Math.max(0, whip) * 26);
+        ctx.stroke();
+        ctx.restore();
+        // tay kia chống nạnh
+        ctx.strokeStyle = '#fcd9b8'; ctx.lineWidth = 11;
+        ctx.beginPath(); ctx.moveTo(-14, -92); ctx.lineTo(-36, -62); ctx.lineTo(-20, -48); ctx.stroke();
+        ctx.restore();
+        // sao choáng xoay quanh đầu đối thủ
+        for (let i = 0; i < 4; i++) {
+          const ang = performance.now() * 0.008 + i * Math.PI / 2;
+          const sx = opp.x + Math.cos(ang) * 42, sy = opp.y - 196 + Math.sin(ang) * 13;
+          drawStar(ctx, sx, sy, 11, 5, '#fde047');
+        }
+        ctx.font = '900 17px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#fde047'; ctx.strokeStyle = 'rgba(15,23,42,0.85)'; ctx.lineWidth = 4;
+        ctx.strokeText('MẸ ƠI!!', opp.x, opp.y - 222);
+        ctx.fillText('MẸ ƠI!!', opp.x, opp.y - 222);
       }
     } else if (w.type === 'code') {
       ctx.fillStyle = 'rgba(2,24,14,0.38)'; ctx.fillRect(0, 0, W, H);
@@ -2967,8 +3209,8 @@ function drawPlayerHUD(f, idx, x, y, w, h) {
   roundRect(ctx, x, y, w, h, 6, true, true);
 
   // Lag bar (yellow) + Real HP bar (red)
-  const lagW = (w - 4) * (Math.max(0, f.hpLag) / 100);
-  const hpW = (w - 4) * (Math.max(0, f.hp) / 100);
+  const lagW = (w - 4) * Math.min(1, Math.max(0, f.hpLag) / (f.cfg.maxHp || 100));
+  const hpW = (w - 4) * Math.min(1, Math.max(0, f.hp) / (f.cfg.maxHp || 100));
   ctx.fillStyle = '#facc15';
   if (isRight) ctx.fillRect(x + w - 2 - lagW, y + 2, lagW, h - 4);
   else ctx.fillRect(x + 2, y + 2, lagW, h - 4);
@@ -3011,7 +3253,7 @@ function drawPlayerHUD(f, idx, x, y, w, h) {
   ctx.font = '800 12px sans-serif';
   ctx.textAlign = isRight ? 'left' : 'right';
   const infoX = isRight ? x + 56 : x + w - 56;
-  const rageTxt = f.hp < 50 ? ` • 🔥+${Math.round((100 - f.hp) * 0.35)}% ST` : '';
+  const rageTxt = f.hp < (f.cfg.maxHp||100) * 0.5 ? ` • 🔥+${Math.round(((f.cfg.maxHp||100) - f.hp) / (f.cfg.maxHp||100) * 35)}% ST` : '';
   ctx.fillStyle = f.ringOuts >= 2 ? '#fb7185' : '#e2e8f0';
   ctx.fillText(`RA SÂN: ${f.ringOuts}/3${rageTxt}`, infoX, ny - 1);
 }
