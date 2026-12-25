@@ -865,7 +865,7 @@ var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,ph
    khóa API trong mã nguồn và không bao giờ gửi khóa API xuống máy khách. */
 var API_SETTINGS_KEY="masoi-api-settings";
 function loadApiSettings(){
-  var def={provider:"gemini",geminiKey:"",openaiKey:"",geminiModel:"gemini-2.5-flash",openaiModel:"gpt-4o-mini"};
+  var def={provider:"gemini",geminiKey:"",openaiKey:"",geminiModel:"gemini-3.8-flash",openaiModel:"gpt-4o-mini"};
   try{
     var s=JSON.parse(localStorage.getItem(API_SETTINGS_KEY)||"null");
     if(s&&typeof s==="object"){
@@ -2415,7 +2415,7 @@ function callLLMJson(systemPrompt,userPrompt,opts){
   var to=setTimeout(function(){if(ctrl)try{ctrl.abort();}catch(e){}},timeoutMs);
   var reqPromise;
   if(provider==="gemini"){
-    var gModel=(cfg.geminiModel||"gemini-2.5-flash").trim();
+    var gModel=(cfg.geminiModel||"gemini-3.8-flash").trim();
     var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(gModel)+":generateContent?key="+encodeURIComponent(apiKey);
     var body={
       systemInstruction:{parts:[{text:systemPrompt}]},
@@ -4808,9 +4808,9 @@ function apiModalHtml(){
   '<button type="button" class="btn small ghost" data-act="apiToggleShow">'+(UI.apiShowKey?"Ẩn":"Hiện")+'</button></div>'+
   '<label class="flabel" for="apiGeminiModel" style="margin-top:8px">Model Gemini</label>'+
   '<select class="fselect" id="apiGeminiModel">'+
-    optSel(cfg.geminiModel,"gemini-2.5-flash","gemini-2.5-flash (Nhanh, suy luận tốt — Khuyên dùng)")+
-    optSel(cfg.geminiModel,"gemini-2.5-pro","gemini-2.5-pro (Suy luận sâu hơn, chậm hơn)")+
-    optSel(cfg.geminiModel,"gemini-2.0-flash","gemini-2.0-flash (Nhẹ, độ trễ thấp)")+
+    optSel(cfg.geminiModel,"gemini-3.8-flash","gemini-3.8-flash (Nhanh, suy luận tốt — Khuyên dùng)")+
+    optSel(cfg.geminiModel,"gemini-4-hydrogen","gemini-4-hydrogen (Suy luận sâu hơn)")+
+    optSel(cfg.geminiModel,"gemini-3.5-flash-lite","gemini-3.5-flash-lite (Nhẹ, độ trễ thấp)")+
   '</select>'+
   '<div style="height:14px"></div>'+
   '<label class="flabel" for="apiOpenaiKey">Khóa API OpenAI '+(oaiSaved?'<span class="badge green">Đã lưu</span>':'<span class="badge grey">Chưa nhập</span>')+'</label>'+
