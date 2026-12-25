@@ -32,6 +32,42 @@ button,input{font-family:inherit}
 .btn-online{background:linear-gradient(135deg,#2563eb,#1d4ed8);border:2px solid #93c5fd}
 .btn-join{background:linear-gradient(135deg,#059669,#047857);border:2px solid #6ee7b7}
 .btn-ghost{background:rgba(30,41,59,.85);border:1.5px solid rgba(148,163,184,.45);font-size:13px;padding:8px 14px}
+.btn-phoban{background:linear-gradient(135deg,#9333ea,#6d28d9);border:2px solid #d8b4fe}
+#screenPhoban{background:linear-gradient(180deg,#1e1b4b,#090d16);padding:8px 14px;justify-content:flex-start;gap:7px;overflow-y:auto}
+.pb-wrap{width:100%;max-width:1020px;display:flex;flex-direction:column;gap:7px}
+.pb-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pb-title{font-size:19px;font-weight:900;color:#e9d5ff}
+.pb-stats{margin-left:auto;font-size:13px;font-weight:800;color:#fde047;background:rgba(15,23,42,.85);border:1.5px solid #7c3aed;border-radius:99px;padding:5px 13px}
+.pb-sec{font-size:12px;font-weight:900;letter-spacing:1px;color:#c4b5fd}
+.pb-chars{display:flex;gap:6px;flex-wrap:wrap}
+.pb-char{display:flex;align-items:center;gap:6px;background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #334155;border-radius:10px;padding:4px 10px 4px 4px;cursor:pointer;font-size:12.5px;font-weight:800;color:#e2e8f0}
+.pb-char img{width:34px;height:34px;border-radius:8px;object-fit:cover}
+.pb-char.on{border-color:#a855f7;box-shadow:0 0 12px rgba(168,85,247,.55);color:#fff}
+.pb-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pb-stage{background:linear-gradient(145deg,#312e81,#0f172a);border:2px solid #4338ca;border-radius:11px;padding:7px 4px;text-align:center;cursor:pointer;color:#e0e7ff}
+.pb-stage:active{transform:scale(.96)}
+.pb-stage .n{font-size:17px;font-weight:900}
+.pb-stage .who{font-size:10.5px;font-weight:700;color:#a5b4fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-stage .rw{font-size:10.5px;font-weight:800;color:#fde047}
+.pb-stage.boss{border-color:#dc2626;background:linear-gradient(145deg,#450a0a,#0f172a)}
+.pb-stage.done{border-color:#22c55e}
+.pb-stage.lock{opacity:.38;cursor:not-allowed}
+.pb-shop{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pb-item{background:linear-gradient(145deg,#1e293b,#0f172a);border:2px solid #334155;border-radius:11px;padding:7px 5px;text-align:center;color:#e2e8f0}
+.pb-item .ico{font-size:20px}
+.pb-item .nm{font-size:11.5px;font-weight:900;line-height:1.25;min-height:28px}
+.pb-item .lv{font-size:10.5px;color:#7dd3fc;font-weight:800}
+.pb-item button{margin-top:4px;background:linear-gradient(135deg,#f59e0b,#d97706);border:none;border-radius:8px;padding:5px 10px;font-weight:900;font-size:12px;color:#111827;cursor:pointer}
+.pb-item button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:640px){.pb-stages{grid-template-columns:repeat(4,1fr)}.pb-shop{grid-template-columns:repeat(3,1fr)}}
+.pb-cores{display:flex;gap:6px;flex-wrap:wrap}
+.pb-core-chip{background:rgba(88,28,135,.55);border:1.5px solid #a855f7;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:800;color:#f3e8ff}
+#pbCorePick{display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pb-core-card{background:linear-gradient(145deg,#4c1d95,#1e1b4b);border:2px solid #a855f7;border-radius:13px;padding:10px 8px;width:150px;cursor:pointer;color:#f5f3ff;text-align:center}
+.pb-core-card:active{transform:scale(.96)}
+.pb-core-card .ico{font-size:28px}
+.pb-core-card .nm{font-weight:900;font-size:14px}
+.pb-core-card .ds{font-size:11.5px;color:#ddd6fe;line-height:1.3}
 .btn-install{background:linear-gradient(135deg,#f59e0b,#d97706);border:2px solid #fde68a;color:#111827;font-size:13px;padding:8px 14px}
 .join-row{display:flex;gap:6px;align-items:center;background:rgba(15,23,42,.82);padding:5px;border-radius:14px;border:1.5px solid rgba(148,163,184,.35)}
 .join-input{width:110px;background:#0f172a;border:1.5px solid #475569;color:#fff;border-radius:9px;padding:8px 10px;font-size:15px;font-weight:800;text-transform:uppercase;text-align:center;letter-spacing:2px;outline:none}
@@ -69,8 +105,8 @@ button,input{font-family:inherit}
 
 /* Game Screen */
 #screenGame{background:#000;overflow:hidden}
-#gameCanvas{width:100vw;height:100vh;object-fit:contain;display:block;background:#0a0f1c}
-.hud-mini{position:fixed;top:84px;right:8px;z-index:25;display:flex;gap:5px;align-items:center}
+#gameCanvas{width:100vw;width:100dvw;height:100vh;height:100dvh;display:block;background:#0a0f1c}
+.hud-mini{position:fixed;top:calc(64px + env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:25;display:flex;gap:5px;align-items:center}
 .hud-btn{background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.45);color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:800;cursor:pointer}
 .net-badge{background:rgba(15,23,42,.82);border:1px solid #38bdf8;color:#7dd3fc;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800;display:none}
 .net-badge.show{display:inline-flex;align-items:center;gap:5px}
@@ -120,7 +156,7 @@ button,input{font-family:inherit}
 /* Modals & Overlays */
 .modal{position:fixed;inset:0;background:rgba(2,6,23,.82);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.open{display:flex}
-.modal-box{background:#0f172a;border:2px solid #475569;border-radius:16px;padding:16px 20px;max-width:440px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.75)}
+.modal-box{background:#0f172a;border:2px solid #475569;border-radius:16px;padding:16px 20px;max-width:440px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.75);max-height:96dvh;overflow-y:auto}
 .modal-box h3{font-size:19px;font-weight:900;color:#fde047;margin-bottom:8px}
 .modal-box p{font-size:13.5px;color:#e2e8f0;line-height:1.5;margin-bottom:12px}
 .win-face{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #facc15;margin:6px auto 8px;display:block;box-shadow:0 0 22px rgba(250,204,21,.6)}
@@ -170,6 +206,7 @@ button,input{font-family:inherit}
   <div class="menu-actions">
     <button class="btn btn-primary" onclick="startMode('cpu')">🥊 ĐẤU VỚI MÁY</button>
     <button class="btn btn-online" onclick="createOnlineRoom()">🌐 TẠO PHÒNG ONLINE</button>
+    <button class="btn btn-phoban" onclick="pbOpen()">🗺 PHÓ BẢN</button>
     <div class="join-row">
       <input id="joinCodeInput" class="join-input" maxlength="6" placeholder="MÃ PHÒNG" autocomplete="off">
       <button class="btn btn-join" style="padding:8px 14px" onclick="joinOnlineRoom()">VÀO</button>
@@ -179,6 +216,25 @@ button,input{font-family:inherit}
     <button id="btnInstall" class="btn btn-install" onclick="handleInstallClick()">📲 Cài app</button>
     <button id="btnMuteMenu" class="btn btn-ghost" onclick="toggleMute()">🔊 Âm thanh: Bật</button>
     <button class="btn btn-ghost" onclick="openModal('modalKeys')">⌨ Phím máy tính</button>
+  </div>
+</div>
+
+<!-- PHO BAN -->
+<div id="screenPhoban" class="screen">
+  <div class="pb-wrap">
+    <div class="pb-top">
+      <button class="btn btn-ghost" style="padding:6px 12px" onclick="leaveToMenu()">← Thoát</button>
+      <div class="pb-title">🗺 PHÓ BẢN SÂN TRƯỜNG</div>
+      <div class="pb-stats" id="pbStats"></div>
+    </div>
+    <div class="pb-sec">NHÂN VẬT CỦA BẠN</div>
+    <div class="pb-chars" id="pbChars"></div>
+    <div class="pb-sec">LÕI ĐÃ CHỌN</div>
+    <div class="pb-cores" id="pbCores"></div>
+    <div class="pb-sec">CHỌN MÀN</div>
+    <div class="pb-stages" id="pbStages"></div>
+    <div class="pb-sec">CỬA HÀNG</div>
+    <div class="pb-shop" id="pbShop"></div>
   </div>
 </div>
 
@@ -237,9 +293,10 @@ button,input{font-family:inherit}
     <h3 id="endTitle">CHIẾN THẮNG!</h3>
     <img id="endFace" class="win-face" alt="">
     <p id="endDesc"></p>
+    <div id="pbCorePick"></div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-      <button class="btn btn-primary" onclick="requestRematch()">🔄 Đấu lại</button>
-      <button class="btn btn-online" onclick="backToSelect()">👤 Đổi nhân vật</button>
+      <button class="btn btn-primary" id="btnEndMain" onclick="requestRematch()">🔄 Đấu lại</button>
+      <button class="btn btn-online" id="btnEndSub" onclick="backToSelect()">👤 Đổi nhân vật</button>
       <button class="btn btn-ghost" onclick="leaveToMenu()">🏠 Màn chính</button>
     </div>
   </div>
@@ -635,14 +692,29 @@ class MiniMQTT {
 }
 
 // ==================== GLOBAL APP & NET STATE ====================
-const W = 1200, H = 675, GROUND_Y = 562;
-const PLATFORMS = [
-  { x1: 150, x2: 365, y: GROUND_Y - 94, type: 'bench' },
-  { x1: 835, x2: 1050, y: GROUND_Y - 94, type: 'bench' },
-  { x1: 468, x2: 732, y: GROUND_Y - 62, type: 'steps' }
-]; // bục ghế đá hai bên + bậc thềm giữa, nhảy lên đứng đánh được
-const LEFT_OOB = 46, RIGHT_OOB = 1154;
-const FLAG_X = 112, BOARD_X = 1088;
+let W = 1200, H = 675, GROUND_Y = 562;
+let PLATFORMS = [];
+let LEFT_OOB = 46, RIGHT_OOB = 1154;
+let FLAG_X = 112, BOARD_X = 1088;
+function fitCanvas(){
+  const vw = window.innerWidth || 1200, vh = window.innerHeight || 675;
+  const aspect = vw / vh;
+  if (aspect > 1200/675) { W = 1200; H = Math.max(470, Math.round(1200/aspect)); }
+  else { H = 675; W = Math.max(900, Math.round(675*aspect)); }
+  GROUND_Y = H - 113;
+  LEFT_OOB = 46; RIGHT_OOB = W - 46; FLAG_X = 112; BOARD_X = W - 112;
+  const cx = W/2;
+  PLATFORMS = [
+    { x1: Math.max(90,cx-450), x2: Math.max(300,cx-235), y: GROUND_Y - 94, type: 'bench' },
+    { x1: Math.min(W-300,cx+235), x2: Math.min(W-90,cx+450), y: GROUND_Y - 94, type: 'bench' },
+    { x1: cx-132, x2: cx+132, y: GROUND_Y - 62, type: 'steps' }
+  ];
+  const cv = document.getElementById('gameCanvas');
+  if (cv) { cv.width = W; cv.height = H; }
+}
+fitCanvas();
+window.addEventListener('resize', fitCanvas);
+window.addEventListener('orientationchange', () => setTimeout(fitCanvas, 120));
 
 const APP = {
   mode: 'cpu', // 'cpu' | 'host' | 'guest'
@@ -673,6 +745,196 @@ function showToast(msg) {
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+
+// ==================== PHO BAN (cay cap, mua do, 12 man) ====================
+const PB_KEY = 'doi-khang-phoban-v1';
+const PB_SHOP = [
+  { key:'hp',   ico:'❤️', nm:'+12 máu tối đa',      base:60,  max:10 },
+  { key:'dmg',  ico:'⚔️', nm:'+6% dame',            base:80,  max:10 },
+  { key:'spd',  ico:'👟', nm:'+4% tốc độ',          base:50,  max:8 },
+  { key:'cd',   ico:'⏱️', nm:'-6% hồi chiêu',       base:70,  max:6 },
+  { key:'heal', ico:'🧪', nm:'Bình máu: tự hồi khi máu thấp', base:40, max:5 }
+];
+let PB = { char:'thay_toan', level:1, xp:0, gold:0, cleared:0, items:{hp:0,dmg:0,spd:0,cd:0,heal:0}, cores:{}, cur:1, awarded:false, won:false, firstClear:false };
+function pbLoad(){ try{ const d=JSON.parse(localStorage.getItem(PB_KEY)); if(d&&d.items) PB={...PB,...d,items:{...PB.items,...d.items},cores:d.cores||{}}; }catch(e){} }
+function pbSave(){ try{ localStorage.setItem(PB_KEY, JSON.stringify({char:PB.char,level:PB.level,xp:PB.xp,gold:PB.gold,cleared:PB.cleared,items:PB.items,cores:PB.cores})); }catch(e){} }
+pbLoad();
+function pbXpNeed(lv){ return 60 + (lv-1)*45; }
+function pbPrice(it){ return Math.round(it.base * Math.pow(1.55, PB.items[it.key])); }
+const PB_STAGES = [
+  { opp:'quy_long',   cond:'',        label:'Mở màn' },
+  { opp:'duy_tri',    cond:'',        label:'Tiêm ngủ khó chịu' },
+  { opp:'cuong_duc',  cond:'',        label:'Trâu máu' },
+  { opp:'chien_lo',   cond:'',        label:'Xoay vòng quét sân' },
+  { opp:'thay_toan',  cond:'boss1',   label:'👑 BOSS: gọi phụ huynh liên tục + parry giỏi', boss:true },
+  { opp:'quang_thap', cond:'rain',    label:'🌧 Mưa trơn: chạy nhanh khó dừng' },
+  { opp:'quy_long',   cond:'noult',   label:'🚫 Cấm chiêu chính' },
+  { opp:'duy_tri',    cond:'drain',   label:'🩸 Máu tụt dần cả hai' },
+  { opp:'cuong_duc',  cond:'armor',   label:'🛡 Giáp dày' },
+  { opp:'quang_thap', cond:'bossQT',  label:'👑 BOSS: mùa xuân vĩnh viễn + glitch đảo nút', boss:true },
+  { opp:'chien_lo',   cond:'fast',    label:'💨 Tốc độ cao cả hai' },
+  { opp:'thay_toan',  cond:'narrow',  label:'🧱 Sân hẹp' },
+  { opp:'quy_long',   cond:'foeheal', label:'💚 Đối thủ hồi máu' },
+  { opp:'duy_tri',    cond:'night',   label:'🌙 Đêm tối: đối thủ dame to hơn' },
+  { opp:'cuong_duc',  cond:'bossCD',  label:'👑 BOSS: VF3 + giáp + Bùng nổ liên tục', boss:true },
+  { opp:'quang_thap', cond:'short',   label:'⏰ 30 giây/hiệp' },
+  { opp:'chien_lo',   cond:'mu',      label:'🪖 Cầm mũ cối suốt trận' },
+  { opp:'thay_toan',  cond:'one',     label:'⚡ Chỉ 1 hiệp' },
+  { opp:'quy_long',   cond:'dogs',    label:'🐕 Đàn chó hồi chiêu nhanh' },
+  { opp:'thay_toan',  cond:'boss4',   label:'👑 BOSS CUỐI: 2 pha máu + lõi ngẫu nhiên', boss:true }
+];
+const PB_CORES = [
+  { key:'fire',  ico:'🔥', nm:'Lõi Lửa',      ds:'Đòn trúng gây bỏng' },
+  { key:'ice',   ico:'❄️', nm:'Lõi Băng',     ds:'Đòn trúng làm chậm đối thủ' },
+  { key:'volt',  ico:'⚡', nm:'Lõi Sét',      ds:'Combo 5: sét đánh thêm dame' },
+  { key:'blood', ico:'🩸', nm:'Lõi Máu',      ds:'Hút máu theo dame gây ra' },
+  { key:'swift', ico:'💨', nm:'Lõi Tốc',      ds:'Lướt + nhảy đôi hồi nhanh' },
+  { key:'mana',  ico:'🔵', nm:'Lõi Mana',     ds:'Hồi mana nhanh hơn' },
+  { key:'armor', ico:'🛡️', nm:'Lõi Giáp',     ds:'Giảm dame nhận' },
+  { key:'crit',  ico:'💥', nm:'Lõi Chí Mạng', ds:'Cơ hội dame x1.8' }
+];
+function pbCoreLv(k){ return PB.cores[k]||0; }
+function pbOpponent(stage){
+  let id = PB_STAGES[stage-1].opp;
+  if(id===PB.char){ const i=CHARS.findIndex(c=>c.id===id); id=CHARS[(i+1)%CHARS.length].id; }
+  return CHAR_MAP[id];
+}
+function pbStageInfo(stage){
+  const st = PB_STAGES[stage-1], boss = !!st.boss;
+  const hpMul = (0.72 + stage*0.055) * (boss?1.45:1);
+  const dmgMul = (0.58 + stage*0.035) * (boss?1.15:1);
+  const think = Math.max(0.42, 1.3 - stage*0.045) * (boss?0.78:1);
+  const gold = Math.round((30 + stage*12) * (boss?2.4:1));
+  const xp = Math.round((24 + stage*9) * (boss?2.1:1));
+  return { boss, cond:st.cond, label:st.label, hpMul, dmgMul, think, gold, xp, opp: pbOpponent(stage) };
+}
+function pbShowCorePick(){
+  const box=document.getElementById('pbCorePick');
+  if(!(PB.won && PB.firstClear)){ box.style.display='none'; box.innerHTML=''; return; }
+  const pool=[...PB_CORES].sort(()=>Math.random()-0.5).slice(0,3);
+  box.style.display='flex';
+  box.innerHTML='<div style="width:100%;font-weight:900;color:#e9d5ff">✨ Chọn 1 lõi</div>' +
+    pool.map(c=>`<div class="pb-core-card" onclick="pbPickCore('${c.key}')"><div class="ico">${c.ico}</div><div class="nm">${c.nm}${pbCoreLv(c.key)?' Lv'+(pbCoreLv(c.key)+1):''}</div><div class="ds">${c.ds}</div></div>`).join('');
+}
+function pbPickCore(key){
+  PB.cores[key]=pbCoreLv(key)+1; PB.firstClear=false; pbSave(); SFX.play('pickup');
+  const box=document.getElementById('pbCorePick');
+  const c=PB_CORES.find(x=>x.key===key);
+  box.innerHTML=`<div style="font-weight:900;color:#fde047">${c.ico} Đã nhận ${c.nm} Lv${PB.cores[key]}!</div>`;
+}
+function pbOpen(){
+  SFX.ensure(); APP.mqtt.disconnect(); APP.mode='phoban'; APP.inGame=false;
+  closeModal('modalEnd'); pbRender(); showScreen('screenPhoban');
+}
+function pbRender(){
+  document.getElementById('pbStats').textContent =
+    `⭐ Cấp ${PB.level} (${PB.xp}/${pbXpNeed(PB.level)} XP)   🪙 ${PB.gold} vàng   🏁 ${PB.cleared}/20 màn`;
+  const ch = document.getElementById('pbChars'); ch.innerHTML='';
+  for(const c of CHARS){
+    const d=document.createElement('div');
+    d.className='pb-char'+(PB.char===c.id?' on':'');
+    d.innerHTML=`<img src="${ASSETS.cards[c.id]}" alt="">${c.name}`;
+    d.onclick=()=>{ PB.char=c.id; pbSave(); SFX.play('pickup'); pbRender(); };
+    ch.appendChild(d);
+  }
+  const co=document.getElementById('pbCores'); co.innerHTML='';
+  const owned=PB_CORES.filter(c=>pbCoreLv(c.key)>0);
+  co.innerHTML = owned.length ? owned.map(c=>`<span class="pb-core-chip">${c.ico} ${c.nm} Lv${pbCoreLv(c.key)}</span>`).join('')
+                               : '<span style="font-size:12px;color:#94a3b8">Thắng màn mới để chọn lõi</span>';
+  const st=document.getElementById('pbStages'); st.innerHTML='';
+  for(let n=1;n<=20;n++){
+    const info=pbStageInfo(n), locked=n>PB.cleared+1, done=n<=PB.cleared;
+    const d=document.createElement('div');
+    d.className='pb-stage'+(info.boss?' boss':'')+(done?' done':'')+(locked?' lock':'');
+    d.innerHTML=`<div class="n">${info.boss?'👑 ':''}Màn ${n}${done?' ✅':locked?' 🔒':''}</div><div class="who">${info.opp.name}</div><div class="who" title="${info.label}">${info.label}</div><div class="rw">🪙${info.gold} ⭐${info.xp}</div>`;
+    if(!locked) d.onclick=()=>pbStartStage(n);
+    st.appendChild(d);
+  }
+  const sh=document.getElementById('pbShop'); sh.innerHTML='';
+  for(const it of PB_SHOP){
+    const lv=PB.items[it.key], maxed=lv>=it.max, price=pbPrice(it);
+    const d=document.createElement('div'); d.className='pb-item';
+    d.innerHTML=`<div class="ico">${it.ico}</div><div class="nm">${it.nm}</div><div class="lv">Cấp ${lv}/${it.max}</div>`+
+      `<button ${maxed||PB.gold<price?'disabled':''} onclick="pbBuy('${it.key}')">${maxed?'MAX':'🪙 '+price}</button>`;
+    sh.appendChild(d);
+  }
+}
+function pbBuy(key){
+  const it=PB_SHOP.find(i=>i.key===key); if(!it) return;
+  const price=pbPrice(it);
+  if(PB.items[key]>=it.max || PB.gold<price){ showToast('Không đủ vàng!'); return; }
+  PB.gold-=price; PB.items[key]++; pbSave(); SFX.play('pickup'); pbRender();
+}
+function pbStartStage(n){
+  SFX.ensure();
+  PB.cur=n; PB.awarded=false; PB.won=false;
+  APP.mode='phoban'; APP.mqtt.disconnect();
+  APP.p1Char=PB.char; APP.p2Char=pbStageInfo(n).opp.id;
+  startMatchNow();
+}
+function pbApplyMods(){
+  if(APP.mode!=='phoban') return;
+  const info=pbStageInfo(PB.cur), me=G.fighters[0], foe=G.fighters[1];
+  const lvHp=(PB.level-1)*4, lvDmg=1+(PB.level-1)*0.02;
+  me.cfg={...me.cfg,
+    maxHp: Math.round(me.cfg.maxHp + lvHp + PB.items.hp*12),
+    speed: Math.round(me.cfg.speed * (1+PB.items.spd*0.04))};
+  me.hp=me.hpLag=me.cfg.maxHp;
+  me.pbDmg=lvDmg*(1+PB.items.dmg*0.06);
+  me.pbCd=Math.max(0.55, 1-PB.items.cd*0.06);
+  me.pbHeal=PB.items.heal; // binh mau tu kich hoat khi mau <35%, moi hiep 1 lan
+  foe.cfg={...foe.cfg,
+    maxHp: Math.round(foe.cfg.maxHp*info.hpMul),
+    speed: Math.round(foe.cfg.speed*(0.92+PB.cur*0.012))};
+  foe.hp=foe.hpLag=foe.cfg.maxHp;
+  G.pbCpuDmg=info.dmgMul; G.pbThink=info.think;
+  G.pbCond=info.cond; G.pbTickT=0; G.pbGlitchT=0; G.pbGlitchCd=6; G.pbPhase2=false;
+  G.pbWinsNeed = info.cond==='one' ? 1 : 2;
+  G.pbBlockMul = info.cond==='boss1' ? 2.6 : 1;
+  if(info.cond==='short') G.timer=30;
+  if(info.cond==='rain'||info.cond==='fast'){ const m=info.cond==='rain'?1.15:1.28;
+    me.cfg={...me.cfg,speed:Math.round(me.cfg.speed*m)}; foe.cfg={...foe.cfg,speed:Math.round(foe.cfg.speed*m)}; }
+  if(info.cond==='night') G.pbCpuDmg*=1.18;
+  if(info.cond==='armor') foe.pbArmor=0.72;
+  if(info.cond==='bossCD') foe.pbArmor=0.62;
+  
+  if(info.cond==='bossQT'||info.cond==='mu') foe.transformT=999;
+  G.pbBossCore = info.cond==='boss4' ? ['fire','ice','volt'][Math.floor(Math.random()*3)] : null;
+  // loi da chon cong don
+  me.pbCd=(me.pbCd||1)*Math.pow(0.82,pbCoreLv('swift'));
+  showBanner(`${info.boss?'👑 BOSS ':''}MÀN ${PB.cur}`, info.label, info.boss?'#f87171':'#c4b5fd', 1.35);
+}
+function pbOnMatchEnd(winIdx){
+  if(APP.mode!=='phoban') return false;
+  const info=pbStageInfo(PB.cur);
+  PB.won = winIdx===0;
+  let rewardTxt='';
+  if(PB.won && !PB.awarded){
+    PB.awarded=true;
+    const firstClear = PB.cur>PB.cleared; PB.firstClear=firstClear;
+    const gold = firstClear?info.gold:Math.round(info.gold*0.4);
+    const xp = firstClear?info.xp:Math.round(info.xp*0.4);
+    PB.gold+=gold; PB.xp+=xp;
+    if(firstClear) PB.cleared=Math.max(PB.cleared,PB.cur);
+    let lvTxt='';
+    while(PB.xp>=pbXpNeed(PB.level)){ PB.xp-=pbXpNeed(PB.level); PB.level++; lvTxt=`<br>⭐ LÊN CẤP ${PB.level}! Máu +4, dame +2%`; }
+    let clearTxt='';
+    if(PB.cur===20 && firstClear){ PB.gold+=800; clearTxt='<br>🏆 PHÁ ĐẢO PHÓ BẢN! Thưởng thêm 🪙800'; }
+    rewardTxt=`<br>🪙 +${gold} vàng &nbsp; ⭐ +${xp} XP${lvTxt}${clearTxt}`;
+    pbSave();
+  }
+  const wf=G.fighters[winIdx];
+  document.getElementById('endTitle').textContent = PB.won ? `🏆 THẮNG MÀN ${PB.cur}!` : `💀 THUA MÀN ${PB.cur}`;
+  document.getElementById('endFace').src = ASSETS.cards[wf.charId];
+  document.getElementById('endDesc').innerHTML =
+    (PB.won?`<b>${wf.cfg.name}</b> qua màn ${PB.cur}!`:`<b>${info.opp.name}</b> chặn đường ở màn ${PB.cur}.`) +
+    rewardTxt + `<br>⭐ Cấp ${PB.level} &nbsp; 🪙 ${PB.gold} vàng`;
+  document.getElementById('btnEndMain').textContent = PB.won ? (PB.cur>=20?'🔄 Đánh lại màn 20':'▶ Màn tiếp theo') : '🔄 Đánh lại màn này';
+  document.getElementById('btnEndSub').textContent = '🗺 Bản đồ phó bản';
+  openModal('modalEnd'); pbShowCorePick();
+  return true;
 }
 
 // ==================== ONLINE ROOM & SYNC ====================
@@ -763,7 +1025,7 @@ function updateNetUI(st) {
   const badge = document.getElementById('netBadge');
   const dot = document.getElementById('netDot');
   const txt = document.getElementById('netTxt');
-  if (APP.mode === 'cpu') { badge.classList.remove('show'); return; }
+  if (APP.mode === 'cpu' || APP.mode === 'phoban') { badge.classList.remove('show'); return; }
   badge.classList.add('show');
   if (st === 'connected') {
     const hasPeer = (performance.now() - APP.peerSeenAt) < 4000;
@@ -832,6 +1094,7 @@ function leaveToMenu() {
 }
 
 function confirmExitGame() {
+  if (APP.mode === 'phoban') { APP.inGame=false; pbOpen(); return; }
   if (APP.mode !== 'cpu') {
     APP.mqtt.publish('meta', { t: 'backselect', from: APP.peerId });
   }
@@ -877,7 +1140,7 @@ function renderSelectScreen() {
     card.innerHTML = `
       <img class="char-avatar" src="${ASSETS.cards[c.id]}" alt="${c.name}">
       <div class="char-info">
-        <div class="char-name-row"><span class="char-name">${c.name}</span><span class="char-h">${c.heightLabel}</span></div>
+        <div class="char-name-row"><span class="char-name">${c.name}</span></div>
         <div class="char-skill"><b>Phụ:</b> ${c.secName}</div>
         <div class="char-skill ult"><b>Chính:</b> ${c.ultName}</div>
       </div>
@@ -891,7 +1154,7 @@ function renderSelectScreen() {
   const c1 = CHAR_MAP[APP.p1Char], c2 = CHAR_MAP[APP.p2Char];
   document.getElementById('vsP1').innerHTML = `
     <div style="color:#38bdf8;cursor:pointer" onclick="if(APP.mode==='cpu'){cpuPickTurn=1;renderSelectScreen();}">
-      <strong>${APP.mode==='guest'?'P1':'BẠN'}: ${c1.name} (${c1.heightLabel})</strong> ${APP.mode==='cpu'&&cpuPickTurn===1?'◀':''}
+      <strong>${APP.mode==='guest'?'P1':'BẠN'}: ${c1.name}</strong> ${APP.mode==='cpu'&&cpuPickTurn===1?'◀':''}
     </div>
     <div style="color:#7dd3fc">🎯 <b>${c1.rangeLabel}</b></div>
     <div style="color:#cbd5e1">⚡ <b>${c1.secName}:</b> ${c1.secDesc}</div>
@@ -899,7 +1162,7 @@ function renderSelectScreen() {
   `;
   document.getElementById('vsP2').innerHTML = `
     <div style="color:#fb7185;cursor:pointer" onclick="if(APP.mode==='cpu'){cpuPickTurn=2;renderSelectScreen();}">
-      ${APP.mode==='cpu'&&cpuPickTurn===2?'▶':''} <strong>${APP.mode==='cpu'?'MÁY (chạm đổi)':(APP.mode==='guest'?'BẠN':'P2')}: ${c2.name} (${c2.heightLabel})</strong>
+      ${APP.mode==='cpu'&&cpuPickTurn===2?'▶':''} <strong>${APP.mode==='cpu'?'MÁY (chạm đổi)':(APP.mode==='guest'?'BẠN':'P2')}: ${c2.name}</strong>
     </div>
     <div style="color:#7dd3fc">🎯 <b>${c2.rangeLabel}</b></div>
     <div style="color:#cbd5e1">⚡ <b>${c2.secName}:</b> ${c2.secDesc}</div>
@@ -957,7 +1220,9 @@ function confirmStartFight() {
 
 function requestRematch() {
   closeModal('modalEnd');
-  if (APP.mode === 'cpu') {
+  if (APP.mode === 'phoban') {
+    pbStartStage(PB.won && PB.cur < 20 ? PB.cur + 1 : PB.cur);
+  } else if (APP.mode === 'cpu') {
     startMatchNow();
   } else if (APP.mode === 'host') {
     startMatchNow();
@@ -969,6 +1234,7 @@ function requestRematch() {
 }
 function backToSelect() {
   closeModal('modalEnd');
+  if (APP.mode === 'phoban') { APP.inGame=false; pbOpen(); return; }
   if (APP.mode !== 'cpu') APP.mqtt.publish('meta', { t: 'backselect', from: APP.peerId });
   APP.inGame = false; APP.p1Ready = false; APP.p2Ready = false;
   showScreen('screenSelect'); renderSelectScreen();
@@ -1207,9 +1473,10 @@ function startRound(rNum) {
   G.weather = null;
   G.projs = []; G.particles = []; G.popups = []; G.ghosts = []; G.cutin = null; G.cracks = [];
   G.fighters = [makeFighter(0, APP.p1Char), makeFighter(1, APP.p2Char)];
+  G.pbCpuDmg = null; G.pbThink = 1; pbApplyMods();
   G.itemDropT = 6 + Math.random() * 4;
   spawnRoundProps();
-  showBanner(`HIỆP ${rNum}`, 'SẴN SÀNG... CHIẾN!', '#fde047', 1.25);
+  if (APP.mode !== 'phoban') showBanner(`HIỆP ${rNum}`, 'SẴN SÀNG... CHIẾN!', '#fde047', 1.25);
   emitEvent('sfx', 'bell');
 }
 
@@ -1268,7 +1535,7 @@ function calcDamageMult(attacker) {
   const springBonus = attacker.transformT > 0 ? 1.35 : 1.0;
   const parryBonus = attacker.parryT > 0 ? 1.5 : 1.0;
   const breadBonus = attacker.dmgBuffT > 0 ? 1.3 : 1.0;
-  return lowBonus * burstBonus * springBonus * parryBonus * breadBonus * ((APP.mode === 'cpu' && attacker.idx === 1) ? 0.80 : 1);
+  return lowBonus * burstBonus * springBonus * parryBonus * breadBonus * (attacker.idx === 1 && (APP.mode === 'cpu' || APP.mode === 'phoban') ? (G.pbCpuDmg != null ? G.pbCpuDmg : 0.80) : (attacker.pbDmg || 1));
 }
 
 function applyHit(attacker, defender, baseDmg, kbX, kbY, opts={}) {
@@ -1324,7 +1591,14 @@ function applyHit(attacker, defender, baseDmg, kbX, kbY, opts={}) {
     bonusTxt = 'XUYÊN ĐỠ! ';
   }
 
+  if (defender.pbArmor) finalDmg = Math.max(1, Math.round(finalDmg * defender.pbArmor));
+  if (APP.mode==='phoban' && defender.idx===0 && pbCoreLv('armor')>0)
+    finalDmg = Math.max(1, Math.round(finalDmg * Math.pow(0.88, pbCoreLv('armor'))));
+  if (APP.mode==='phoban' && attacker.idx===0 && pbCoreLv('crit')>0 && Math.random() < 0.10*pbCoreLv('crit')) {
+    finalDmg = Math.round(finalDmg*1.8); bonusTxt = '💥 CHÍ MẠNG! ' + bonusTxt;
+  }
   defender.hp = Math.max(0, defender.hp - finalDmg);
+  if (defender.pbHeal > 0 && defender.hp > 0 && defender.hp < (defender.cfg.maxHp||100) * 0.35) { const h = Math.round((defender.cfg.maxHp||100) * 0.12 * defender.pbHeal); defender.hp = Math.min(defender.cfg.maxHp||100, defender.hp + h); defender.pbHeal = 0; emitEvent('pop', { x: defender.x, y: defender.y - 200, txt: '🧪 BÌNH MÁU +' + h, col: '#4ade80' }); }
   if (attacker.parryT > 0) { attacker.parryT = 0; emitEvent('pop', { x: defender.x, y: defender.y - 190, txt: 'PHẢN ĐÒN!', col: '#fde047' }); }
   defender.hitFlashT = 0.16;
   defender.heldItem = defender.heldItem; // keep item unless knocked down
@@ -1358,6 +1632,26 @@ function applyHit(attacker, defender, baseDmg, kbX, kbY, opts={}) {
   }
   attacker.comboCount++;
   attacker.comboShowT = 2.0;
+  if (APP.mode==='phoban' && attacker.idx===0 && defender.hp>0) {
+    if (pbCoreLv('fire')>0) { defender.burnT=Math.max(defender.burnT, 1.2+0.8*pbCoreLv('fire')); defender.burnTick=0.5; }
+    if (pbCoreLv('ice')>0) defender.slowT=Math.max(defender.slowT, 0.7+0.4*pbCoreLv('ice'));
+    if (pbCoreLv('blood')>0) attacker.hp=Math.min(attacker.cfg.maxHp||100, attacker.hp + finalDmg*0.06*pbCoreLv('blood'));
+    if (pbCoreLv('volt')>0 && attacker.comboCount%5===0) {
+      const sd=4+3*pbCoreLv('volt'); defender.hp=Math.max(0,defender.hp-sd);
+      emitEvent('pop',{x:defender.x,y:defender.y-210,txt:'⚡ SÉT -'+sd,col:'#fde047'});
+      emitEvent('spark',{x:defender.x,y:defender.y-120,col:'#fde047',n:22,spd:420});
+      if (defender.hp<=0) triggerRoundEnd(0,'K.O.!','Sét đánh hạ gục đối thủ!');
+    }
+  }
+  if (APP.mode==='phoban' && attacker.idx===1 && G.pbCond==='boss4' && defender.hp>0) {
+    if (G.pbBossCore==='fire') { defender.burnT=Math.max(defender.burnT,2.0); defender.burnTick=0.5; }
+    else if (G.pbBossCore==='ice') defender.slowT=Math.max(defender.slowT,1.2);
+    else if (G.pbBossCore==='volt' && attacker.comboCount%4===0) {
+      defender.hp=Math.max(0,defender.hp-6);
+      emitEvent('pop',{x:defender.x,y:defender.y-210,txt:'⚡ LÕI SÉT -6',col:'#fde047'});
+      if (defender.hp<=0) triggerRoundEnd(1,'K.O.!','Boss hạ gục bạn!');
+    }
+  }
   if (attacker.comboCount >= 5 && defender.hp > 0 && !opts.noComboEscape) {
     defender.invulnT = Math.max(defender.invulnT, 0.75);
     defender.vx = dir * Math.max(Math.abs(defender.vx), 430);
@@ -1400,6 +1694,7 @@ function hitPropsAround(x, y, rad, dmg, dir) {
 }
 
 function triggerSecondarySkill(f, opp, dir) {
+  if (APP.mode==='phoban' && G.pbCond==='nosec') { if(f.idx===0) emitEvent('pop',{x:f.x,y:f.y-175,txt:'🚫 CẤM CHIÊU PHỤ!',col:'#f87171'}); return; }
   const djSec = !!(f.djAir && !f.djComboUsed && f.y < (f.floorY || GROUND_Y) - 12);
   if (djSec) dir = 'up'; // phụ trên không dùng bản mạnh hơn
   f.dirVariant = djSec ? 'dj' : (dir || null);
@@ -1409,7 +1704,7 @@ function triggerSecondarySkill(f, opp, dir) {
     emitEvent('pop', { x: f.x, y: f.y - 225, txt: 'PHỤ TRÊN KHÔNG!', col: '#7dd3fc' });
     emitEvent('djump', { x: f.x, y: f.y - 60 });
   }
-  f.secCd = f.cfg.secCd;
+  f.secCd = f.cfg.secCd * (f.pbCd || 1);
   f.state = 'sec'; f.stateT = 0; f.atkDur = 0.44; f.secDur = 0.44;
   f.vx = f.facing * 60;
   emitEvent('pop', { x: f.x, y: f.y - 165, txt: f.cfg.secName.toUpperCase(), col: '#38bdf8' });
@@ -1480,6 +1775,7 @@ function triggerSecondarySkill(f, opp, dir) {
 }
 
 function triggerUltimateSkill(f, opp, dir) {
+  if (APP.mode==='phoban' && G.pbCond==='noult') { if(f.idx===0) emitEvent('pop',{x:f.x,y:f.y-175,txt:'🚫 CẤM CHIÊU CHÍNH!',col:'#f87171'}); return; }
   f.dirVariant = dir || null;
   if (f.energy < 99.5 || f.stunT > 0 || f.freezeT > 0) return;
   if (f.charId === 'thay_toan' && Math.abs(opp.x - f.x) > 620) {
@@ -1650,6 +1946,39 @@ function triggerRoundEnd(winIdx, title, sub) {
   emitEvent('banner', { t: title, s: sub, c: '#facc15', d: 2.2 });
 }
 
+
+function pbTick(dt){
+  if (APP.mode!=='phoban' || G.phase!=='fight') return;
+  const me=G.fighters[0], foe=G.fighters[1]; if(!me||!foe) return;
+  const cond=G.pbCond;
+  if (pbCoreLv('mana')>0) me.energy=Math.min(100, me.energy + 2.2*pbCoreLv('mana')*dt);
+  
+  if (cond==='boss1'||cond==='bossCD') foe.energy=Math.min(100,foe.energy+6*dt);
+  if (cond==='bossCD') foe.burstCd=Math.min(foe.burstCd,2);
+  if (cond==='bossQT'||cond==='mu') foe.transformT=999;
+  if (cond==='dogs') foe.secCd=Math.min(foe.secCd,0.8);
+  
+  if (cond==='narrow'){ for(const f of G.fighters) f.x=Math.max(300,Math.min(900,f.x)); }
+  G.pbTickT=(G.pbTickT||0)+dt;
+  if (G.pbTickT>=1){
+    G.pbTickT=0;
+    if (cond==='drain'){ for(const f of G.fighters) if(f.hp>1) f.hp=Math.max(1,f.hp-1); }
+    if (cond==='foeheal' && foe.hp>0) foe.hp=Math.min(foe.cfg.maxHp, foe.hp+2);
+  }
+  if (cond==='bossQT'){
+    G.pbGlitchCd-=dt;
+    if (G.pbGlitchCd<=0){ G.pbGlitchCd=9+Math.random()*4; G.pbGlitchT=2.0;
+      emitEvent('pop',{x:me.x,y:me.y-200,txt:'🌀 GLITCH ĐẢO NÚT!',col:'#4ade80'}); }
+    if (G.pbGlitchT>0) G.pbGlitchT-=dt;
+  }
+  if (cond==='boss4' && !G.pbPhase2 && foe.hp>0 && foe.hp < foe.cfg.maxHp*0.5){
+    G.pbPhase2=true; G.pbCpuDmg*=1.35; G.pbThink*=0.7;
+    foe.cfg={...foe.cfg,speed:Math.round(foe.cfg.speed*1.25)};
+    foe.energy=100;
+    showBanner('👑 PHA 2!', 'Boss nổi giận: nhanh hơn, dame to hơn', '#f87171', 1.4);
+    emitEvent('sfx','ult');
+  }
+}
 // ==================== SMART CPU AI ====================
 function computeCPUInput(dt) {
   const cpu = G.fighters[1];
@@ -1693,7 +2022,7 @@ function computeCPUInput(dt) {
   }
 
   // Reactive block against close melee attack
-  if (p1.state === 'atk' && dist < 130 && Math.random() < 0.16) {
+  if (p1.state === 'atk' && dist < 130 && Math.random() < 0.16 * (G.pbBlockMul || 1)) {
     G.cpu.blockT = 0.32;
   }
   if (G.cpu.blockT > 0) {
@@ -1731,7 +2060,7 @@ function computeCPUInput(dt) {
       return { inp, edge };
     }
     if (G.cpu.thinkT <= 0) {
-      G.cpu.thinkT = 0.55 + Math.random() * 0.40;
+      G.cpu.thinkT = (0.55 + Math.random() * 0.40) * (G.pbThink || 1);
       const r = Math.random();
       const rd3 = Math.random(); if (rd3 < 0.18) inp.jump = 1; else if (rd3 < 0.36) inp.block = 1;
       if (r < 0.34) edge.punch = 1;
@@ -1821,9 +2150,10 @@ function stepSimulation(rawDt) {
     if (G.phaseT < 1.35) G.slowMo = Math.min(1, G.slowMo + rawDt * 1.4);
     updateFightersPhysicsOnly(dt);
     if (G.phaseT <= 0) {
-      if (G.wins[0] >= 2 || G.wins[1] >= 2) {
+      const needW = (APP.mode==='phoban' && G.pbWinsNeed) ? G.pbWinsNeed : 2;
+      if (G.wins[0] >= needW || G.wins[1] >= needW) {
         G.phase = 'matchEnd';
-        G.winnerIdx = G.wins[0] >= 2 ? 0 : 1;
+        G.winnerIdx = G.wins[0] >= needW ? 0 : 1;
         emitEvent('sfx', 'win');
         showEndModal(G.winnerIdx);
       } else {
@@ -1846,10 +2176,11 @@ function stepSimulation(rawDt) {
 
   // Inputs for P1 & P2
   const p1In = { inp: localInp, edge: { ...localEdge } };
+  if (APP.mode==='phoban' && G.pbGlitchT>0) p1In.inp = { ...localInp, left: localInp.right, right: localInp.left };
   for (const k in localEdge) localEdge[k] = 0;
 
   let p2In;
-  if (APP.mode === 'cpu') {
+  if (APP.mode === 'cpu' || APP.mode === 'phoban') {
     p2In = computeCPUInput(dt);
   } else {
     p2In = { inp: remoteInp, edge: { ...remoteEdge } };
@@ -1868,6 +2199,7 @@ function stepSimulation(rawDt) {
     else { a.x += push; b.x -= push; }
   }
 
+  pbTick(dt);
   updateWeather(dt);
   updateProjectiles(dt);
   updateItems(dt);
@@ -2022,7 +2354,7 @@ function updateFighter(f, opp, inp, edge, dt) {
     let dd = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
     if (f.reverseT > 0) dd = -dd;
     f.dashDir = dd !== 0 ? dd : f.facing;
-    f.dashT = 0.24; f.dashCd = 1.2;
+    f.dashT = 0.24; f.dashCd = 1.2 * (f.pbCd || 1);
     f.invulnT = Math.max(f.invulnT, 0.28);
     f.state = 'dash'; f.stateT = 0;
     emitEvent('sfx', 'jump');
@@ -2493,6 +2825,10 @@ function stepGuestInterpolation(dt) {
 }
 
 function showEndModal(winIdx) {
+  if (pbOnMatchEnd(winIdx)) return;
+  document.getElementById('pbCorePick').style.display='none';
+  document.getElementById('btnEndMain').textContent='🔄 Đấu lại';
+  document.getElementById('btnEndSub').textContent='👤 Đổi nhân vật';
   const wf = G.fighters[winIdx];
   const isMe = (APP.mode === 'guest' ? winIdx === 1 : winIdx === 0);
   document.getElementById('endTitle').textContent = isMe ? '🏆 BẠN CHIẾN THẮNG!' : '💀 THẤT BẠI!';
@@ -3591,7 +3927,7 @@ function drawPlayerHUD(f, idx, x, y, w, h) {
   ctx.font = '900 16px sans-serif';
   ctx.textAlign = isRight ? 'right' : 'left';
   ctx.strokeStyle = '#090d16'; ctx.lineWidth = 4;
-  const label = `${f.cfg.name} (${f.cfg.heightLabel})`;
+  const label = f.cfg.name;
   ctx.strokeText(label, isRight ? x + w : x, ny);
   ctx.fillStyle = '#ffffff';
   ctx.fillText(label, isRight ? x + w : x, ny);
@@ -3701,6 +4037,8 @@ function renderFrame() {
     ctx.fillText(pop.txt, pop.x, pop.y);
   }
   ctx.restore();
+  if (APP.mode==='phoban' && G.pbCond==='night') { ctx.fillStyle='rgba(2,6,23,0.45)'; ctx.fillRect(0,0,W,H); }
+  if (APP.mode==='phoban' && G.pbCond==='rain') { ctx.strokeStyle='rgba(147,197,253,0.5)'; ctx.lineWidth=2; ctx.beginPath(); for(let i=0;i<60;i++){ const rx=(i*97+performance.now()*0.55)%W, ry=(i*61+performance.now()*0.9)%H; ctx.moveTo(rx,ry); ctx.lineTo(rx-6,ry+16);} ctx.stroke(); }
 
   drawHUD();
   drawUltSplash();
@@ -3796,7 +4134,7 @@ function loop(ts) {
   hbTimer += rawDt;
   if (hbTimer >= 1.5) {
     hbTimer = 0;
-    if (APP.mode !== 'cpu') {
+    if (APP.mode !== 'cpu' && APP.mode !== 'phoban') {
       updateNetUI(APP.mqtt.connected ? 'connected' : 'reconnecting');
       if (APP.mqtt.connected && !APP.inGame) {
         if (APP.mode === 'host') {
