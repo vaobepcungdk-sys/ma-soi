@@ -942,10 +942,10 @@ var UI={sel:[],silenceSel:null,wolfStepSeen:0,witchSave:null,witchPoison:null,ph
    khóa API trong mã nguồn và không bao giờ gửi khóa API xuống máy khách. */
 var API_SETTINGS_KEY="masoi-api-settings";
 var GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen"];
-var GEMINI_TTS_MODELS=["gemini-2.5-flash-preview-tts","gemini-2.5-pro-preview-tts"];
+var GEMINI_TTS_MODELS=["gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts"];
 var OPENAI_MODELS=["gpt-4o-mini","gpt-4.1-mini","gpt-4o"];
 function loadApiSettings(){
-  var def={provider:"gemini",geminiKey:"",openaiKey:"",geminiModel:"gemini-3.5-flash-lite",geminiTtsModel:"gemini-2.5-flash-preview-tts",openaiModel:"gpt-4o-mini"};
+  var def={provider:"gemini",geminiKey:"",openaiKey:"",geminiModel:"gemini-3.5-flash-lite",geminiTtsModel:"gemini-3.8-flash-lite-tts",openaiModel:"gpt-4o-mini"};
   try{
     var s=JSON.parse(localStorage.getItem(API_SETTINGS_KEY)||"null");
     if(s&&typeof s==="object"){
@@ -4625,7 +4625,7 @@ function synthGeminiTtsAudio(spokenText,profile,emotion,cfgOverride){
   if(!cfgOverride&&Date.now()<TTS_STATE.geminiCooldownUntil){
     return Promise.reject(new Error("Gemini TTS đang tạm nghỉ do quá hạn mức (429)"));
   }
-  var primary=cfg.geminiTtsModel||"gemini-2.5-flash-preview-tts";
+  var primary=cfg.geminiTtsModel||"gemini-3.8-flash-lite-tts";
   var chain=[primary];
   GEMINI_TTS_MODELS.forEach(function(m){if(chain.indexOf(m)<0)chain.push(m);});
   var cacheKey="gem:"+primary+":"+profile.gemini+":"+(emotion||"calm")+":"+foldVN(spokenText);
@@ -5060,7 +5060,7 @@ function testBotVoiceSample(){
 function testGeminiTtsInModal(cfg){
   botVoiceUnlock();
   var t0=Date.now();
-  UI.apiTest={status:"busy",text:"Đang thử tạo giọng tiếng Việt bằng Gemini TTS ("+(cfg.geminiTtsModel||"gemini-2.5-flash-preview-tts")+")…"};
+  UI.apiTest={status:"busy",text:"Đang thử tạo giọng tiếng Việt bằng Gemini TTS ("+(cfg.geminiTtsModel||"gemini-3.8-flash-lite-tts")+")…"};
   syncOverlay(true);
   var p0=VOICE_CATALOG[0];
   var sample="Chào bạn, giọng tiếng Việt Gemini đã sẵn sàng cho ván Ma Sói!";
@@ -5376,7 +5376,7 @@ function voiceBarHtml(v){
     var ttsStatusLine=v.me.isHost
       ?(V.ttsMode==="device"?"Đang ép dùng giọng dự phòng thiết bị"
         :(V.ttsMode==="openai"&&hasOai?"Đang dùng OpenAI TTS"
-        :(hasGem?("Đang dùng Gemini TTS ("+esc(cfgApi.geminiTtsModel||"gemini-2.5-flash-preview-tts")+")")
+        :(hasGem?("Đang dùng Gemini TTS ("+esc(cfgApi.geminiTtsModel||"gemini-3.8-flash-lite-tts")+")")
         :(hasOai?"Đang dùng OpenAI TTS":"Chưa có khóa API — tạm dùng giọng dự phòng trình duyệt"))))
       :"Phát giọng AI từ máy Chủ phòng (tự dự phòng nếu mạng chậm)";
     h+='<div class="vb-drawer">'+
@@ -6399,7 +6399,7 @@ function renderLobby(v){
        '</div>'+
        (bCnt>0&&!keyOk
          ?'<div class="llmwarn">Chưa nhập khóa API ('+(cfgApi.provider==="gemini"?"Google Gemini":"OpenAI")+'). Hãy bấm <b>Cài đặt API</b> (biểu tượng chìa khóa góc trên) để máy dùng bộ não LLM & giọng AI thực thụ. <button class="btn small primary" data-act="apiOpen" style="margin-top:8px">Mở Cài đặt API</button></div>'
-         :(bCnt>0?'<p class="small" style="color:#8fe3bb;margin:10px 0 0;font-weight:700">✓ Đã sẵn sàng dùng '+(cfgApi.provider==="gemini"?("Google Gemini ("+esc(cfgApi.geminiModel)+" · Giọng "+esc(cfgApi.geminiTtsModel||"gemini-2.5-flash-preview-tts")+")"):("OpenAI ("+esc(cfgApi.openaiModel)+")"))+'.</p>':""))+
+         :(bCnt>0?'<p class="small" style="color:#8fe3bb;margin:10px 0 0;font-weight:700">✓ Đã sẵn sàng dùng '+(cfgApi.provider==="gemini"?("Google Gemini ("+esc(cfgApi.geminiModel)+" · Giọng "+esc(cfgApi.geminiTtsModel||"gemini-3.8-flash-lite-tts")+")"):("OpenAI ("+esc(cfgApi.openaiModel)+")"))+'.</p>':""))+
        (v.host.ttsNotice?'<div class="llmnotice" style="margin-top:8px"><b>Thông báo giọng AI:</b> '+esc(v.host.ttsNotice)+'</div>':"")+
        (bCnt>0?lobbyBotVoicesHtml(v):"")+
        '</div>';
@@ -7066,8 +7066,8 @@ function apiModalHtml(){
   '</select>'+
   '<label class="flabel" for="apiGeminiTtsModel" style="margin-top:8px">Model Gemini TTS (Giọng nói tiếng Việt)</label>'+
   '<select class="fselect" id="apiGeminiTtsModel">'+
-    optSel(cfg.geminiTtsModel||"gemini-2.5-flash-preview-tts","gemini-2.5-flash-preview-tts","gemini-2.5-flash-preview-tts (Nhanh, tự nhiên — Mặc định)")+
-    optSel(cfg.geminiTtsModel||"gemini-2.5-flash-preview-tts","gemini-2.5-pro-preview-tts","gemini-2.5-pro-preview-tts (Biểu cảm sâu hơn, dự phòng)")+
+    optSel(cfg.geminiTtsModel||"gemini-3.8-flash-lite-tts","gemini-3.8-flash-lite-tts","gemini-3.8-flash-lite-tts (Nhanh, tự nhiên — Mặc định)")+
+    optSel(cfg.geminiTtsModel||"gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts","gemini-3.8-flash-tts (Biểu cảm sâu hơn, dự phòng)")+
   '</select>'+
   '<p class="muted small" style="margin:5px 0 0">Nếu model chính quá tải hoặc lỗi, game tự chuyển sang model dự phòng và báo rõ cho Chủ phòng.</p>'+
   '<div style="height:14px"></div>'+
